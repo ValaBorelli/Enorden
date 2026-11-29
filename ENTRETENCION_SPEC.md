@@ -196,8 +196,10 @@ Se conservará internamente la referencia de la última actualización exitosa d
 
 Cuando el usuario presione el nombre de una plataforma:
 
-- EnOrden intentará abrir su aplicación y buscar el título seleccionado.
-- Si no está instalada, intentará llevar al usuario a la tienda de aplicaciones con la búsqueda de esa plataforma.
+- EnOrden priorizará los enlaces universal/de aplicación que entregue el proveedor; si no existen, utilizará la búsqueda web específica de esa plataforma.
+- En Android, los enlaces generados usarán un Android Intent dirigido al paquete de la plataforma y Google Play como fallback cuando la aplicación no pueda abrirse.
+- En iOS y otros entornos, se utilizarán enlaces universales o web. Una web app no puede detectar de forma fiable si una aplicación está instalada; por eso no se prometerá una redirección automática a App Store cuando no exista un estado explícito de disponibilidad.
+- Si una aplicación Android abre su buscador pero no respeta el texto de búsqueda, EnOrden copiará el título al portapapeles para que el usuario pueda pegarlo manualmente.
 - El usuario seleccionará el contenido dentro de la plataforma.
 
 **Segunda etapa**
