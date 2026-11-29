@@ -77,8 +77,9 @@ Se conservará internamente la referencia de la última actualización exitosa d
 - Tipo: película, serie o indistinto.
 - Géneros: selección múltiple; los resultados pueden coincidir con cualquiera de los géneros elegidos.
 - Año: rango desde/hasta o cualquier año.
-- Plataformas disponibles: EnOrden mostrará una lista fija, propia y ordenada alfabéticamente, independiente de la consulta de listado de proveedores de TMDB. La lista inicial para Chile será: Apple TV, Crunchyroll, Curiosity Stream, Disney+, Max, MUBI, Netflix, Paramount+, Pluto TV, Prime Video y Zee5.
+- Plataformas disponibles: EnOrden mostrará una lista fija, propia y ordenada alfabéticamente, independiente de la consulta de listado de proveedores de TMDB. La lista actual para Chile será: Apple TV, BroadwayHD, Crunchyroll, Cultpix, Curiosity Stream, Dekkoo, Disney+, DOCSVILLE, Filmzie, Hoichoi, Magellan TV, Max, Mercado Play, MUBI, Netflix, Paramount+, Plex, Pluto TV, Prime Video, Sun Nxt, True Story, ViX, WeTV y WOW Presents Plus.
 - Cada opción tendrá asociados los identificadores de proveedor que utiliza el filtro del catálogo. La interfaz no consultará TMDB para construir ni ordenar esta lista; los identificadores se mantendrán como configuración estática de EnOrden.
+- La lista se amplía solo cuando se confirma un identificador de proveedor válido para la plataforma. Servicios detectados en catálogos chilenos, pero pendientes de mapear a un identificador fiable, no se agregarán como opciones hasta completar esa verificación.
 - El filtro de plataformas será temporal y aplicará únicamente a la sesión de ruleta en curso; no se guardará como preferencia permanente del usuario.
 - Los títulos elegibles deberán estar disponibles en al menos una de las plataformas seleccionadas, en la región configurada (inicialmente Chile) y bajo cualquiera de estas modalidades: suscripción incluida («flatrate»), alquiler («rent») o compra («buy»).
 - La selección de plataformas no limitará los títulos a los incluidos en una suscripción: también serán elegibles los contenidos que solo estén disponibles para alquilar o comprar en alguna de las plataformas seleccionadas.
