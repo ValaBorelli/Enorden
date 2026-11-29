@@ -2841,24 +2841,33 @@ async function entertainmentTmdbFetchPage(type,filters,page){
  }
  return entertainmentTmdbRequest('/discover/'+type,params);
 }
-async function entertainmentTmdbDiscover(filters,onProgress=()=>{}){
+let entertainmentTmdbPagination={};
+async function entertainmentTmdbDiscover(filters){
  const types=filters.type==='any'?['movie','tv']:[filters.type];
  const firstPages=await Promise.all(types.map(async type=>({type,data:await entertainmentTmdbFetchPage(type,filters,1)})));
- const totalPages=firstPages.reduce((sum,entry)=>sum+Math.min(500,Number(entry.data.total_pages)||0),0);
- let completed=firstPages.reduce((sum,entry)=>sum+(entry.data.total_pages?1:0),0);
- onProgress({completed,total:totalPages});
- const results=firstPages.flatMap(entry=>(entry.data.results||[]).map(item=>entertainmentTmdbNormalize(item,entry.type)));
- const pending=[];
- firstPages.forEach(({type,data})=>{for(let page=2;page<=Math.min(500,Number(data.total_pages)||0);page++)pending.push({type,page})});
- for(let index=0;index<pending.length;index+=4){
-  const batch=pending.slice(index,index+4);
-  const pages=await Promise.all(batch.map(async task=>({type:task.type,data:await entertainmentTmdbFetchPage(task.type,filters,task.page)})));
-  pages.forEach(entry=>{results.push(...(entry.data.results||[]).map(item=>entertainmentTmdbNormalize(item,entry.type)));completed++});
-  onProgress({completed,total:totalPages});
-  if(index+4<pending.length)await entertainmentDelay(250);
- }
+ entertainmentTmdbPagination={};
+ const results=[];
+ firstPages.forEach(({type,data})=>{
+  const totalPages=Math.min(500,Number(data.total_pages)||0);
+  entertainmentTmdbPagination[type]={nextPage:2,totalPages,exhausted:totalPages<=1};
+  results.push(...(data.results||[]).map(item=>entertainmentTmdbNormalize(item,type)));
+ });
  const unique=new Map();
  results.forEach(item=>{if(item.title)unique.set(item.id,item)});
+ return [...unique.values()];
+}
+async function entertainmentTmdbLoadNextPage(){
+ const available=Object.entries(entertainmentTmdbPagination).filter(([,state])=>!state.exhausted);
+ if(!available.length)return [];
+ const pages=await Promise.all(available.map(async ([type,state])=>{
+  const page=state.nextPage;
+  const data=await entertainmentTmdbFetchPage(type,entertainmentFilters,page);
+  state.nextPage++;
+  state.exhausted=state.nextPage>state.totalPages;
+  return (data.results||[]).map(item=>entertainmentTmdbNormalize(item,type));
+ }));
+ const unique=new Map();
+ pages.flat().forEach(item=>{if(item.title)unique.set(item.id,item)});
  return [...unique.values()];
 }
 const entertainmentProviders={
@@ -2873,7 +2882,7 @@ const entertainmentProviders={
    }).map(item=>({...item,source:'demo',posterUrl:null,trailerUrl:null,streamingProviders:[],streamingAvailabilityStatus:'error'}));
   }
  },
- tmdb:{id:'tmdb',name:'TMDB',async discover(filters,onProgress){return entertainmentTmdbDiscover(filters,onProgress)}}
+ tmdb:{id:'tmdb',name:'TMDB',async discover(filters){return entertainmentTmdbDiscover(filters)}}
 };
 const entertainmentProviderSettings={activeProvider:'tmdb'};
 function getEntertainmentProvider(){return entertainmentProviders[entertainmentProviderSettings.activeProvider]||entertainmentProviders.demo}
@@ -3032,10 +3041,8 @@ async function applyEntertainmentSetup(){
  try{
   entertainmentLoading=true;entertainmentLoadProgress={completed:0,total:0};entertainmentPool=[];renderEntertainment();
   const provider=getEntertainmentProvider();
-  entertainmentPool=await provider.discover(entertainmentFilters,progress=>{
-   entertainmentLoadProgress=progress;
-   if(progress.completed===progress.total||progress.completed%8===0)renderEntertainment();
-  });
+  entertainmentPool=await provider.discover(entertainmentFilters);
+  entertainmentLoadProgress={completed:1,total:1};
   entertainmentReady=true;entertainmentLoading=false;renderEntertainment();
   if(!entertainmentPool.length)alert('No encontramos títulos que coincidan con esos filtros. Puedes cambiar tus preferencias e intentarlo nuevamente.');
  }catch(error){
@@ -3050,11 +3057,21 @@ function cancelEntertainmentWheelAnimations(){
  [entertainmentWheelAnimation,entertainmentBallOrbitAnimation,entertainmentBallDropAnimation].forEach(animation=>{if(animation)animation.cancel()});
  entertainmentWheelAnimation=null;entertainmentBallOrbitAnimation=null;entertainmentBallDropAnimation=null;
 }
-function spinEntertainment(){
+async function spinEntertainment(){
  entertainmentResultOrigin='roulette';
- if(entertainmentWheelSpinning)return;
- const remaining=entertainmentPool.filter(item=>!entertainmentShownIds.has(item.id));
- if(!remaining.length){alert('Ya viste todos los títulos disponibles para esta búsqueda. Puedes iniciar una nueva sesión o cambiar tus preferencias.');renderEntertainment();return}
+ if(entertainmentWheelSpinning||entertainmentLoading)return;
+ let remaining=entertainmentPool.filter(item=>!entertainmentShownIds.has(item.id));
+ if(!remaining.length&&entertainmentProviderSettings.activeProvider==='tmdb'&&Object.values(entertainmentTmdbPagination).some(state=>!state.exhausted)){
+  entertainmentLoading=true;renderEntertainment();
+  try{
+   const nextItems=await entertainmentTmdbLoadNextPage();
+   const known=new Set(entertainmentPool.map(item=>item.id));
+   entertainmentPool.push(...nextItems.filter(item=>!known.has(item.id)));
+   remaining=entertainmentPool.filter(item=>!entertainmentShownIds.has(item.id));
+  }catch(error){alert('No pudimos cargar la siguiente página del catálogo. Inténtalo nuevamente.')}
+  entertainmentLoading=false;renderEntertainment();
+ }
+ if(!remaining.length){alert('Ya recorriste todos los títulos disponibles para esta búsqueda. Puedes iniciar una nueva sesión o cambiar tus preferencias.');renderEntertainment();return}
  const shuffled=[...remaining];
  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
  entertainmentWheelItems=shuffled.slice(0,Math.min(12,shuffled.length));
