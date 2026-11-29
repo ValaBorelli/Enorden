@@ -1109,6 +1109,7 @@ if(!notesOwnerId){notesOwnerId='notes-owner-'+Math.random().toString(36).slice(2
 let notesSelectedColor='note-yellow',notesSelectedScope='personal',notesModalState=null,notesTrashOpen=false,notesTrashConfirm=false,notesDragState=null;
 
 let entertainmentSetupOpen=false,entertainmentReady=false,entertainmentFilters=null,entertainmentLoading=false,entertainmentLoadProgress={completed:0,total:0};
+let entertainmentPlatformOptions=[],entertainmentPlatformOptionsLoading=false,entertainmentPlatformOptionsError=false,entertainmentSetupDraft=null;
 let entertainmentPool=[],entertainmentCurrent=null,entertainmentShownIds=new Set(),entertainmentFavorites=JSON.parse(localStorage.getItem('enorden_entertainment_favorites')||'[]');
 let entertainmentStreamingCache=(()=>{try{const value=JSON.parse(localStorage.getItem('enorden_entertainment_streaming_cache_v1')||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch{return {}}})();
 let entertainmentWheelItems=[],entertainmentWheelRotation=0,entertainmentWheelSpinning=false,entertainmentPendingWinner=null,entertainmentWheelTimer=null,entertainmentResultOpen=false;
@@ -2817,6 +2818,24 @@ async function entertainmentTmdbRequest(path,params={},attempt=0){
  if(!response.ok)throw new Error('TMDB respondió con estado '+response.status);
  return response.json();
 }
+async function entertainmentLoadPlatformOptions(){
+ if(entertainmentPlatformOptions.length||entertainmentPlatformOptionsLoading)return;
+ entertainmentPlatformOptionsLoading=true;entertainmentPlatformOptionsError=false;
+ try{
+  const responses=await Promise.all(['movie','tv'].map(type=>entertainmentTmdbRequest('/watch/providers/'+type,{watch_region:'CL'})));
+  const grouped=new Map();
+  responses.forEach(response=>(Array.isArray(response?.results)?response.results:[]).forEach(provider=>{
+   const name=String(provider?.provider_name||'').trim(),id=Number(provider?.provider_id);
+   if(!name||!Number.isInteger(id))return;
+   const key=name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+   if(!grouped.has(key))grouped.set(key,{name,ids:[],priority:Number(provider.display_priority)||999});
+   const entry=grouped.get(key);if(!entry.ids.includes(id))entry.ids.push(id);entry.priority=Math.min(entry.priority,Number(provider.display_priority)||999);
+  }));
+  entertainmentPlatformOptions=[...grouped.values()].sort((a,b)=>a.priority-b.priority||a.name.localeCompare(b.name,'es'));
+  entertainmentPlatformOptionsError=!entertainmentPlatformOptions.length;
+ }catch(error){entertainmentPlatformOptionsError=true}
+ finally{entertainmentPlatformOptionsLoading=false;if(entertainmentSetupOpen)renderEntertainment()}
+}
 function entertainmentTmdbNormalize(item,type){
  const date=type==='movie'?item.release_date:item.first_air_date;
  const genres=(Array.isArray(item.genre_ids)?item.genre_ids:[]).map(id=>entertainmentTmdbGenreLabels[type][id]).filter((value,index,array)=>value&&array.indexOf(value)===index);
@@ -2912,6 +2931,11 @@ async function entertainmentTmdbFetchPage(type,filters,page){
   if(!ids.length)return {results:[],total_pages:0};
   params.with_genres=ids.join('|');
  }
+ if(Array.isArray(filters.platforms)&&filters.platforms.length){
+  params.watch_region='CL';
+  params.with_watch_providers=filters.platforms.join('|');
+  params.with_watch_monetization_types='flatrate|rent|buy';
+ }
  return entertainmentTmdbRequest('/discover/'+type,params);
 }
 let entertainmentTmdbPagination={};
@@ -2947,6 +2971,7 @@ const entertainmentProviders={
  demo:{
   id:'demo',name:'Catálogo de demostración',
   async discover(filters){
+   if(Array.isArray(filters.platforms)&&filters.platforms.length)return [];
    return entertainmentDemoCatalog.filter(item=>{
     if(filters.type!=='any'&&item.type!==filters.type)return false;
     if(!filters.noYear&&(item.year<filters.yearFrom||item.year>filters.yearTo))return false;
@@ -3121,24 +3146,36 @@ function renderEntertainment(){
  screen.innerHTML='<div class="entertainment-page"><div class="page-heading"><h1>Entretención 🎬</h1><p>Encuentra algo para ver sin pasar media hora eligiendo.</p></div><section class="entertainment-hero"><div style="font-size:12px;letter-spacing:1.5px;font-weight:700">TU PRÓXIMA HISTORIA</div><div class="entertainment-wheel-stage'+(entertainmentWheelSpinning?' is-spinning':'')+'">'+entertainmentWheelMarkup()+'</div><p class="entertainment-subtitle">'+(entertainmentLoading?'Consultando catálogo completo… '+(entertainmentLoadProgress.total?Math.round(entertainmentLoadProgress.completed/entertainmentLoadProgress.total*100):0)+'%':entertainmentReady?'Preferencias listas. ¡Que la ruleta decida!':'Primero cuéntanos qué te gustaría ver hoy y prepararemos tu ruleta.')+'</p><button class="entertainment-spin" '+(entertainmentLoading||entertainmentReady&&remaining===0&&!entertainmentHasMore?'disabled':'')+' onclick="'+(entertainmentLoading?'':entertainmentReady?'spinEntertainment()':'openEntertainmentSetup()')+'" '+(entertainmentWheelSpinning||entertainmentLoading?'disabled':'')+'>'+(entertainmentLoading?'Cargando catálogo…':entertainmentWheelSpinning?'Girando…':entertainmentReady?(remaining?(entertainmentCurrent?'Otra oportunidad':'Girar la ruleta'):entertainmentHasMore?'Cargar más títulos':'No quedan títulos'):'Configurar ruleta')+'</button><div class="entertainment-note" style="color:#e8eee9">'+(entertainmentReady?remaining+' títulos disponibles · '+entertainmentShownIds.size+' ya mostrados':'La ruleta se activará después de configurar tus preferencias.')+'</div></section><div class="entertainment-toolbar"><button class="secondary-btn" onclick="openEntertainmentSetup()">⚙️ Cambiar preferencias</button><button class="secondary-btn" onclick="resetEntertainmentSession()">↻ Nueva sesión</button></div>'+(result&&entertainmentResultOpen?renderEntertainmentResultModal(resultMarkup,result):'')+(favoriteItems.length?'<div class="section"><div class="section-title">Mis favoritos ♥</div>'+favoriteItems.map((item,index)=>'<div class="entertainment-favorite-row"><button type="button" class="entertainment-favorite-open" onclick="openEntertainmentFavorite('+index+')"><span>🎞️</span><span><strong>'+escapeHTML(item.title||'Título guardado')+'</strong><small>'+typeLabel(item)+' · '+escapeHTML(String(item.year||''))+'</small></span></button><button class="small-btn" onclick="toggleEntertainmentFavorite(\''+escapeHTML(item.id)+'\')">Quitar</button></div>').join('')+'</div>':'<div class="section"><div class="section-title">Mis favoritos ♥</div><div class="card empty">Guarda aquí las películas y series que quieras ver más adelante.</div></div>')+'<p class="entertainment-note">'+(entertainmentProviderSettings.activeProvider==='tmdb'?'Catálogo consultado mediante TMDB. Los títulos se cargan respetando la paginación y los filtros del proveedor.':'Catálogo de demostración limitado; se utiliza como alternativa si el proveedor externo no está disponible.')+'</p></div>'+(entertainmentSetupOpen?renderEntertainmentSetupModal():'');
 }
 function renderEntertainmentSetupModal(){
- const selected=entertainmentFilters||{type:'any',genres:[],yearFrom:1980,yearTo:new Date().getFullYear(),noYear:true};
- return '<div class="entertainment-modal-layer" onclick="if(event.target===this)cancelEntertainmentSetup()"><div class="entertainment-modal" role="dialog" aria-modal="true" aria-labelledby="entertainmentSetupTitle"><div class="entertainment-modal-head"><h2 id="entertainmentSetupTitle">Entretención</h2><button class="entertainment-modal-close" onclick="cancelEntertainmentSetup()" aria-label="Cerrar">×</button></div><div class="entertainment-form-section"><strong>¿Qué quieres ver?</strong><div class="entertainment-type-options"><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="movie" '+(selected.type==='movie'?'checked':'')+'><span>🎬 Película</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="tv" '+(selected.type==='tv'?'checked':'')+'><span>📺 Serie</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="any" '+(selected.type==='any'?'checked':'')+'><span>Me da igual</span></label></div></div><div class="entertainment-form-section"><strong>¿Qué géneros te interesan hoy?</strong><div class="entertainment-genre-grid">'+entertainmentGenres.map(g=>'<label class="entertainment-genre"><input type="checkbox" name="entertainmentGenre" value="'+escapeHTML(g)+'" '+(selected.genres.includes(g)?'checked':'')+'> '+escapeHTML(g)+'</label>').join('')+'</div><p class="entertainment-note">Si eliges varios géneros, aparecerán títulos que coincidan con cualquiera de ellos o con una combinación.</p></div><div class="entertainment-form-section"><strong>¿De qué época?</strong><label class="entertainment-no-year"><input id="entertainmentNoYear" type="checkbox" '+(selected.noYear?'checked':'')+' onchange="toggleEntertainmentYearFields()"> No me importa el año</label><div class="entertainment-year-row" id="entertainmentYearFields" '+(selected.noYear?'style="opacity:.45"':'')+'><label>Desde<input id="entertainmentYearFrom" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearFrom+'" '+(selected.noYear?'disabled':'')+'></label><label>Hasta<input id="entertainmentYearTo" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearTo+'" '+(selected.noYear?'disabled':'')+'></label></div></div><div class="entertainment-modal-actions"><button class="secondary-btn" onclick="cancelEntertainmentSetup()">Cancelar</button><button class="primary-btn" onclick="applyEntertainmentSetup()">Listo</button></div></div></div>';
+ const selected=entertainmentSetupDraft||entertainmentFilters||{type:'any',genres:[],yearFrom:1980,yearTo:new Date().getFullYear(),noYear:true,platforms:[]};
+ const selectedPlatforms=Array.isArray(selected.platforms)?selected.platforms.map(String):[];
+ const platformMarkup=entertainmentPlatformOptionsLoading
+  ?'<p class="entertainment-note">Cargando plataformas disponibles en Chile…</p>'
+  :entertainmentPlatformOptionsError
+   ?'<p class="entertainment-note">No pudimos cargar la lista de plataformas. Puedes continuar sin este filtro.</p>'
+   :entertainmentPlatformOptions.map(platform=>'<label class="entertainment-genre"><input type="checkbox" name="entertainmentPlatform" value="'+platform.ids.join(',')+'" '+(platform.ids.some(id=>selectedPlatforms.includes(String(id)))?'checked':'')+'> '+escapeHTML(platform.name)+'</label>').join('');
+ return '<div class="entertainment-modal-layer" onclick="if(event.target===this)cancelEntertainmentSetup()"><div class="entertainment-modal" role="dialog" aria-modal="true" aria-labelledby="entertainmentSetupTitle"><div class="entertainment-modal-head"><h2 id="entertainmentSetupTitle">Entretención</h2><button class="entertainment-modal-close" onclick="cancelEntertainmentSetup()" aria-label="Cerrar">×</button></div><div class="entertainment-form-section"><strong>¿Qué quieres ver?</strong><div class="entertainment-type-options"><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="movie" '+(selected.type==='movie'?'checked':'')+'><span>🎬 Película</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="tv" '+(selected.type==='tv'?'checked':'')+'><span>📺 Serie</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="any" '+(selected.type==='any'?'checked':'')+'><span>Me da igual</span></label></div></div><div class="entertainment-form-section"><strong>¿Qué géneros te interesan hoy?</strong><div class="entertainment-genre-grid">'+entertainmentGenres.map(g=>'<label class="entertainment-genre"><input type="checkbox" name="entertainmentGenre" value="'+escapeHTML(g)+'" '+(selected.genres.includes(g)?'checked':'')+'> '+escapeHTML(g)+'</label>').join('')+'</div><p class="entertainment-note">Si eliges varios géneros, aparecerán títulos que coincidan con cualquiera de ellos o con una combinación.</p></div><div class="entertainment-form-section"><strong>¿En qué plataformas tienes acceso?</strong><div class="entertainment-genre-grid">'+platformMarkup+'</div><p class="entertainment-note">Puedes elegir varias. Se incluirán títulos disponibles por suscripción, alquiler o compra en al menos una de ellas. Si no eliges ninguna, no se aplicará este filtro.</p></div><div class="entertainment-form-section"><strong>¿De qué época?</strong><label class="entertainment-no-year"><input id="entertainmentNoYear" type="checkbox" '+(selected.noYear?'checked':'')+' onchange="toggleEntertainmentYearFields()"> No me importa el año</label><div class="entertainment-year-row" id="entertainmentYearFields" '+(selected.noYear?'style="opacity:.45"':'')+'><label>Desde<input id="entertainmentYearFrom" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearFrom+'" '+(selected.noYear?'disabled':'')+'></label><label>Hasta<input id="entertainmentYearTo" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearTo+'" '+(selected.noYear?'disabled':'')+'></label></div></div><div class="entertainment-modal-actions"><button class="secondary-btn" onclick="cancelEntertainmentSetup()">Cancelar</button><button class="primary-btn" onclick="applyEntertainmentSetup()">Listo</button></div></div></div>';
 }
 function toggleEntertainmentYearFields(){
  const noYear=document.getElementById('entertainmentNoYear')?.checked;
  ['entertainmentYearFrom','entertainmentYearTo'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!!noYear});
  const wrap=document.getElementById('entertainmentYearFields');if(wrap)wrap.style.opacity=noYear?'.45':'1';
 }
-function openEntertainmentSetup(){entertainmentSetupOpen=true;renderEntertainment()}
-function cancelEntertainmentSetup(){/* DECISIÓN: cancelar solo cierra la ventana; conserva filtros, catálogo, sesión y cualquier giro en curso. */entertainmentSetupOpen=false;renderEntertainment()}
+function openEntertainmentSetup(){
+ const current=entertainmentFilters||{type:'any',genres:[],yearFrom:1980,yearTo:new Date().getFullYear(),noYear:true,platforms:[]};
+ entertainmentSetupDraft={...current,genres:[...(current.genres||[])],platforms:[...(current.platforms||[])]};
+ entertainmentSetupOpen=true;renderEntertainment();entertainmentLoadPlatformOptions();
+}
+function cancelEntertainmentSetup(){/* Cancelar conserva filtros, catálogo, sesión y giros. */entertainmentSetupOpen=false;entertainmentSetupDraft=null;renderEntertainment()}
 async function applyEntertainmentSetup(){
  const type=document.querySelector('input[name="entertainmentType"]:checked')?.value||'any';
  const genres=[...document.querySelectorAll('input[name="entertainmentGenre"]:checked')].map(x=>x.value);
+ const platforms=[...document.querySelectorAll('input[name="entertainmentPlatform"]:checked')].flatMap(x=>x.value.split(',')).filter(Boolean).map(Number).filter(Number.isInteger);
  const noYear=document.getElementById('entertainmentNoYear').checked;
  const yearFrom=noYear?1888:Number(document.getElementById('entertainmentYearFrom').value);
  const yearTo=noYear?new Date().getFullYear():Number(document.getElementById('entertainmentYearTo').value);
  if(!noYear&&(!Number.isInteger(yearFrom)||!Number.isInteger(yearTo)||yearFrom<1888||yearTo>new Date().getFullYear()||yearFrom>yearTo)){alert('Revisa el rango de años.');return}
- entertainmentFilters={type,genres,yearFrom,yearTo,noYear};
+ entertainmentFilters={type,genres,yearFrom,yearTo,noYear,platforms:[...new Set(platforms)]};
+ entertainmentSetupDraft=null;
  cancelEntertainmentWheelAnimations();if(entertainmentWheelTimer)clearTimeout(entertainmentWheelTimer);entertainmentWheelTimer=null;
  entertainmentSetupOpen=false;entertainmentCurrent=null;entertainmentResultOpen=false;entertainmentShownIds=new Set();entertainmentWheelItems=[];entertainmentWheelRotation=0;entertainmentBallAngle=0;entertainmentBallLanded=false;entertainmentWheelSpinning=false;entertainmentPendingWinner=null;
  try{
