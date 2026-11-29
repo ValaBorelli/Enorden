@@ -2837,7 +2837,7 @@ async function entertainmentTmdbFetchPage(type,filters,page){
   const mapping=entertainmentTmdbGenreIds[type]||{};
   const ids=[...new Set(filters.genres.flatMap(genre=>mapping[genre]||[]))];
   if(!ids.length)return {results:[],total_pages:0};
-  params.with_genres=ids.join(',');
+  params.with_genres=ids.join('|');
  }
  return entertainmentTmdbRequest('/discover/'+type,params);
 }
