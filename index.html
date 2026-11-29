@@ -3532,7 +3532,7 @@ function showEventFields(){
  eventEndDateTouched=false;
  const type=document.getElementById('eventType').value,w=document.getElementById('eventFields');if(!type){w.innerHTML='';return}
  const ev=editingEventId!==null?events.find(e=>String(e.id)===String(editingEventId)):eventPrefill;
- eventEndDateTouched=!!ev?.endDate;
+ eventEndDateTouched=!!ev?.endDate&&((ev.repeat&&ev.repeat!=='none')?true:ev.endDate!==ev.date);
  const preset=ev?.date||keyDate(selectedDate);
  const now=eventCreationTime||new Date(),currentTime=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  w.innerHTML=
