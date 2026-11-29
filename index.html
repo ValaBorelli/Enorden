@@ -2204,10 +2204,9 @@ function renderNotifications(){
   });
   const caveatCredit='<div class="sources-credit-section"><strong>Tipografía de la pizarra</strong><p class="settings-note">Caveat — diseñada por Pablo Impallari, con contribuciones de Eugene Spizhovy. Copyright 2014 The Caveat Project Authors. Distribuida bajo SIL Open Font License 1.1. <a href="https://github.com/googlefonts/caveat" target="_blank" rel="noopener noreferrer">Repositorio oficial</a>. El texto completo de la licencia se incluye en los archivos de EnOrden.</p></div>';
   const logoUrl='https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg';
-  return '<div class="sources-credit-section"><strong>Proveedor de catálogo</strong><div class="sources-credit-entry"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" aria-label="The Movie Database"><img class="sources-credit-tmdb-logo" src="'+logoUrl+'" alt="TMDB" style="display:block;width:58px;height:auto;max-height:48px;object-fit:contain" loading="eager"></a><span>The Movie Database (TMDB)</span></div><p class="settings-note">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>'+
-   (hasJustWatch?'<div class="sources-credit-section"><strong>Fuente original de disponibilidad</strong><div class="sources-credit-entry"><span>JustWatch</span></div></div>':'')+
-   '<div class="sources-credit-section"><strong>Licencias y condiciones</strong><p class="settings-note">Las atribuciones se muestran según la procedencia real de los datos. Las condiciones específicas de cada proveedor se respetan de acuerdo con su licencia y términos aplicables.</p></div>'+
-   '<div class="sources-credit-section"><strong>Fuentes históricas</strong><p class="settings-note">No hay fuentes históricas registradas actualmente.</p></div>'+caveatCredit;
+  return '<div class="sources-credit-section"><div class="sources-credit-entry" style="display:flex;align-items:center;gap:12px;min-height:52px"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" aria-label="The Movie Database" style="display:flex;align-items:center;flex:0 0 auto"><img class="sources-credit-tmdb-logo" src="'+logoUrl+'" alt="TMDB" style="display:block;width:58px;height:auto;max-height:48px;object-fit:contain" loading="eager"></a><span style="font-weight:700">The Movie Database (TMDB)</span></div><p class="settings-note">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>'+
+   (hasJustWatch?'<div class="sources-credit-section"><strong>JustWatch</strong></div>':'')+
+   caveatCredit;
 }
 function renderSettings(){
  const isAdmin=householdRole==='admin';
@@ -2276,8 +2275,7 @@ function renderSettings(){
   <button class="secondary-btn" type="button" disabled aria-disabled="true" style="width:100%;margin-top:14px;opacity:.55;cursor:not-allowed">Contáctanos</button>
  </div></details></div></details>
  <details class="settings-accordion"><summary>Fuentes y créditos</summary><div class="accordion-content">
- <p class="settings-note">Aquí se reúnen los proveedores, las fuentes originales y las atribuciones utilizadas por los módulos de Enorden.</p>
- ${renderCentralSourceCredits()}
+  ${renderCentralSourceCredits()}
  </div></details>
  <div class="plain-heading">Código de hogar</div>
  <div class="home-code">${escapeHTML(homeCode)}</div>
