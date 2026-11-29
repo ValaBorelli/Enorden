@@ -1353,7 +1353,7 @@ function getUpcomingCalendarEvents(){
  const upcoming=[];
  for(let offset=0;offset<7;offset++){
   const day=new Date(today);day.setDate(today.getDate()+offset);
-  events.filter(ev=>eventOccursOn(ev,day)).forEach(ev=>upcoming.push({...ev,date:keyDate(day)}));
+  events.filter(ev=>eventOccursOn(ev,day)).forEach(ev=>upcoming.push({...ev,date:keyDate(day),occurrenceDate:keyDate(day)}));
  }
  return upcoming.sort((a,b)=>a.date.localeCompare(b.date)||(Number(b.allDay)-Number(a.allDay))||(a.time||'').localeCompare(b.time||''));
 }
@@ -1415,10 +1415,10 @@ function voiceSearch(){
 }
 /* El orden de módulos es fijo y está definido en el arreglo modules. */
 function renderCalendar(){
- const d=selectedDate,y=d.getFullYear(),m=d.getMonth(),on=date=>events.filter(ev=>eventOccursOn(ev,date));
+ const d=selectedDate,y=d.getFullYear(),m=d.getMonth(),on=date=>events.filter(ev=>eventOccursOn(ev,date)).map(ev=>({...ev,occurrenceDate:keyDate(date)}));
  const borderColor=list=>{const ev=list.find(x=>x.priority==='high'&&x.color);return ev?ev.color:''};
  const typeLabel={normal:'Evento normal',event_task:'Evento Tarea',birthday:'Cumpleaños',anniversary:'Aniversario',film:'Evento Film',routine:'Evento Rutina'};
- const eventCard=(ev,showDate=false)=>'<button type="button" class="card calendar-event-card" onclick="openEventDetails(\''+escapeHTML(String(ev.id))+'\')" style="display:block;width:100%;text-align:left;cursor:pointer;margin-top:10px;border-left:5px solid '+(ev.priority==='high'&&ev.color?ev.color:'var(--line)')+'"><strong>'+({birthday:'🎂 ',anniversary:'🌹 ',normal:'📌 ',event_task:'🗒 ',film:'🎬 ',routine:'🔄 '}[ev.type]||'📌 ')+escapeHTML(ev.title)+'</strong><div class="muted" style="font-size:12px;margin-top:5px">'+(showDate?new Date(ev.date+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})+' · ':'')+(ev.allDay?'Todo el día':escapeHTML(ev.time||''))+' · '+(typeLabel[ev.type]||'Evento')+'</div>'+(ev.alerts?.length?'<span class="pill">🔔 '+ev.alerts.length+' alerta(s)</span>':'')+'</button>';
+ const eventCard=(ev,showDate=false)=>'<button type="button" class="card calendar-event-card" onclick="openEventDetails(\''+escapeHTML(String(ev.id))+'\',\''+escapeHTML(ev.occurrenceDate||ev.date)+'\')" style="display:block;width:100%;text-align:left;cursor:pointer;margin-top:10px;border-left:5px solid '+(ev.priority==='high'&&ev.color?ev.color:'var(--line)')+'"><strong>'+({birthday:'🎂 ',anniversary:'🌹 ',normal:'📌 ',event_task:'🗒 ',film:'🎬 ',routine:'🔄 '}[ev.type]||'📌 ')+escapeHTML(ev.title)+'</strong><div class="muted" style="font-size:12px;margin-top:5px">'+(showDate?new Date(ev.date+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})+' · ':'')+(ev.allDay?'Todo el día':escapeHTML(ev.time||''))+' · '+(typeLabel[ev.type]||'Evento')+'</div>'+(ev.alerts?.length?'<span class="pill">🔔 '+ev.alerts.length+' alerta(s)</span>':'')+'</button>';
  const selectedKey=keyDate(d),today=new Date();today.setHours(0,0,0,0);const todayKey=keyDate(today);
  let content='';
  if(calendarView==='Año'){
@@ -3448,25 +3448,38 @@ function addTask(){saveTaskEditor()}
 function eventRepeatLabel(ev){const names=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];if(ev.repeat==='yearly')return 'Anualmente';if(ev.repeat==='monthly')return 'Cada mes';if(ev.repeat==='daily')return 'Diariamente';if(ev.repeat==='weekly')return 'Semanalmente';if(ev.repeat==='custom')return 'Personalizado: '+(ev.weekdays||[]).map(i=>names[i]).join(', ');return 'No se repite'}
 function eventDetailMarkup(ev){
  const type={normal:'Evento normal',event_task:'Evento Tarea',birthday:'Cumpleaños',anniversary:'Aniversario',film:'Evento Film'}[ev.type]||'Evento';
- const date=ev.date?new Date(ev.date+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Sin fecha';
+ const detailDate=ev.occurrenceDate||ev.date,date=detailDate?new Date(detailDate+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Sin fecha';
  const rows=[['Tipo',type],['Fecha',date],['Hora',ev.allDay?'Todo el día':(ev.time||'Sin hora')],['Repetición',eventRepeatLabel(ev)],['Alertas',ev.alerts?.length?ev.alerts.map(a=>a.amount+' '+({minutes:'minutos',hours:'horas',days:'días'}[a.unit]||a.unit)+' antes').join(', '):'Sin alertas'],['Calendario',ev.scope==='family'?'Compartido':'Personal'],['Vínculos',(ev.links||[]).length?ev.links.map(l=>({task:'Tareas',note:'Notas',expense:'Finanzas',entertainment:'Entretención'}[l.type]||l.type)+(l.label?' · '+l.label:'')).join(', '):'Ninguno'],['Prioridad',ev.priority==='high'?'Alta':'Normal']];
  return '<div class="event-detail-card" style="border-left:5px solid '+(ev.priority==='high'&&ev.color?ev.color:'var(--line)')+'"><div class="event-detail-title">'+escapeHTML(ev.title)+'</div><div class="event-detail-list">'+rows.map(r=>'<div class="event-detail-row"><span class="event-detail-label">'+r[0]+'</span><span class="event-detail-value">'+escapeHTML(r[1])+'</span></div>').join('')+'</div></div>';
 }
-function openEventDetails(id){
- const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
+function openEventDetails(id,occurrenceDate=null){
+ const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;selectedEventOccurrenceDate=occurrenceDate||ev.date;
  if(ev.type==='routine'){const r=routines.find(x=>String(x.id)===String(ev.routineId));showTaskModal('Evento Rutina','<div class="card"><strong>'+escapeHTML(ev.title)+'</strong><p class="muted">'+new Date(ev.date+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</p><p>Este evento fue generado automáticamente por la programación de la rutina.</p>'+(r?'<p>Horario de activación: '+escapeHTML(r.activationTime||'')+'</p>':'')+'</div><div class="appearance-actions"><button class="primary-btn" onclick="closeModal()">Cerrar</button></div>');return;}
  editingEventId=null;eventPrefill=null;
  document.getElementById('modalTitle').textContent='Evento';
  const sub=document.getElementById('modalSubtitle');sub.textContent='Vista previa y acciones';sub.classList.remove('hidden');
- document.getElementById('modalBody').innerHTML=eventDetailMarkup(ev)+'<div class="event-detail-actions"><button class="secondary-btn" onclick="duplicateEvent('+ev.id+')">Duplicar</button><button class="primary-btn" onclick="openEditEvent('+ev.id+')">Editar</button><button class="secondary-btn" onclick="confirmDeleteEvent('+ev.id+')">Eliminar</button><button class="secondary-btn" onclick="openEventMore('+ev.id+')">Más</button></div>';
+ document.getElementById('modalBody').innerHTML=eventDetailMarkup({...ev,occurrenceDate:selectedEventOccurrenceDate})+'<div class="event-detail-actions"><button class="secondary-btn" onclick="duplicateEvent('+ev.id+')">Duplicar</button><button class="primary-btn" onclick="openEditEvent('+ev.id+')">Editar</button><button class="secondary-btn" onclick="confirmDeleteEvent('+ev.id+',\''+escapeHTML(selectedEventOccurrenceDate||ev.date)+'\')">Eliminar</button><button class="secondary-btn" onclick="openEventMore('+ev.id+')">Más</button></div>';
  document.getElementById('backdrop').classList.add('show');
 }
-function confirmDeleteEvent(id){
- const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
+function confirmDeleteEvent(id,occurrenceDate=null){
+ const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;const date=occurrenceDate||ev.date;
+ if(ev.repeat&&ev.repeat!=='none'){
+  const pretty=date?new Date(date+'T12:00:00').toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}):'esta fecha';
+  showTaskModal('Eliminar evento recurrente','<div class="card"><strong>'+escapeHTML(ev.title)+'</strong><p>Este evento forma parte de una repetición. ¿Qué deseas eliminar?</p><p class="muted">Ocurrencia seleccionada: '+escapeHTML(pretty)+'</p></div><div class="event-detail-actions"><button type="button" class="secondary-btn" onclick="closeModal()">Cancelar</button><button type="button" class="secondary-btn" onclick="deleteEvent(\''+escapeHTML(String(id))+'\',\'one\',\''+escapeHTML(date)+'\')">Solo este evento</button><button type="button" class="primary-btn" onclick="deleteEvent(\''+escapeHTML(String(id))+'\',\'future\',\''+escapeHTML(date)+'\')">Este y todos los siguientes</button></div>');return;
+ }
  showWindowCaution({title:'¿Quieres eliminar este evento?',message:'Esta acción no se puede deshacer.',subject:ev.title,cancelLabel:'Cancelar',confirmLabel:'Sí, eliminar',danger:true,onConfirm:()=>deleteEvent(id)});
 }
-function deleteEvent(id){
+function deleteEvent(id,mode='all',occurrenceDate=null){
  const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
+ if(mode==='one'&&ev.repeat&&ev.repeat!=='none'){
+  const date=occurrenceDate||selectedEventOccurrenceDate||ev.date;ev.excludedDates=Array.isArray(ev.excludedDates)?ev.excludedDates:[];if(!ev.excludedDates.includes(date))ev.excludedDates.push(date);save();closeModal();render();return;
+ }
+ if(mode==='future'&&ev.repeat&&ev.repeat!=='none'){
+  const date=occurrenceDate||selectedEventOccurrenceDate||ev.date,previous=new Date(date+'T12:00:00');previous.setDate(previous.getDate()-1);const cutoff=keyDate(previous);
+  if(cutoff<ev.date){events=events.filter(x=>String(x.id)!==String(id));eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));}
+  else ev.endDate=cutoff;
+  save();closeModal();render();return;
+ }
  if(ev.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(ev.taskId));if(linkedTask){linkedTask.scheduledDate=null;linkedTask.calendarEventId=null;}}events=events.filter(x=>String(x.id)!==String(id));eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));save();closeModal();render();
 }
 function duplicateEvent(id){
@@ -3629,7 +3642,7 @@ function addEvent(forceDuplicate=false){
  const repeat=document.getElementById('eventRepeat').value,days=[...document.querySelectorAll('input[name="eventWeekday"]:checked')].map(x=>Number(x.value));if(repeat==='custom'&&!days.length){showWindowNotice('Falta seleccionar días','Selecciona al menos un día de la semana para la repetición personalizada.');return}
  const allDay=document.getElementById('eventAllDay').checked,scope=document.querySelector('input[name="eventScope"]:checked')?.value||'personal',priority=document.getElementById('eventPriority').value,alerts=collectEventAlerts(),links=(old?.links||eventPrefill?.links||[]).map(link=>({...link}));
  const dup=events.find(e=>String(e.id)!==String(editingEventId)&&e.date===date&&similarEventName(e.title,name));if(dup&&!forceDuplicate){showWindowCaution({title:'¿Crear un evento similar?',message:'Ya existe un evento similar en esa fecha.',subject:dup.title,cancelLabel:'Volver',confirmLabel:old?'Guardar de todas formas':'Crear de todas formas',danger:false,onConfirm:()=>addEvent(true)});return}
- const changes={title:name,type,date,time:allDay?null:document.getElementById('eventTime').value,allDay,scope,priority,color:priority==='high'?document.getElementById('eventColor').value:null,repeat,weekdays:repeat==='custom'?days:[],alerts,links};
+ const noEnd=!!document.getElementById('eventNoEndDate')?.checked,endDate=noEnd?null:(document.getElementById('eventEndDate')?.value||date);if(endDate&&endDate<date){showWindowNotice('Fecha de término inválida','La fecha de término no puede ser anterior a la fecha de inicio.');return}const changes={title:name,type,date,endDate,time:allDay?null:document.getElementById('eventTime').value,allDay,scope,priority,color:priority==='high'?document.getElementById('eventColor').value:null,repeat,weekdays:repeat==='custom'?days:[],excludedDates:old?.excludedDates||[],alerts,links};
  if(old){const previousFilmReminder=old.type==='film'?(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))):null;Object.assign(old,changes);if(old.type==='film'&&previousFilmReminder!==(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))))old.notificationSentFor='';if(old.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(old.taskId));if(linkedTask)linkedTask.scheduledDate=date;}}else{const id=Date.now();events.push({id,seriesId:'series-'+id,...changes,createdAt:new Date().toISOString()})}
  const isNewEvent=!old;
  editingEventId=null;eventPrefill=null;save();closeModal();render();
