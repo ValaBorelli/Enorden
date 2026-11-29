@@ -148,11 +148,13 @@ Se conservará internamente la referencia de la última actualización exitosa d
 - La programación no modificará el favorito ni el catálogo de Entretención.
 
 - La ficha debe adaptarse a móvil manteniendo el orden visual, la legibilidad y el póster a la izquierda siempre que el ancho lo permita.
-- En la parte inferior de la ventana se conservarán los créditos de los proveedores de datos, separados del contenido de disponibilidad.
-- La atribución del catálogo identificará a TMDB e incluirá su logotipo oficial y el aviso: “This product uses the TMDB API but is not endorsed or certified by TMDB”.
-- La atribución de disponibilidad indicará: «Disponibilidad informada por JustWatch a través de TMDB».
-- El logotipo de TMDB debe ser uno de los recursos oficiales aprobados, conservar sus colores y proporciones sin modificaciones y ocupar un lugar menos prominente que la identidad de EnOrden. Debe enlazar a https://www.themoviedb.org.
-- Los créditos no deben presentar a JustWatch como fuente de títulos, pósteres o sinopsis, ni sugerir que TMDB o JustWatch patrocinan o respaldan EnOrden.
+- La ficha de resultados no mostrará el logotipo ni el aviso general de atribución de TMDB; estos se centralizarán en Configuración → Fuentes y créditos.
+- En el pie de la ficha se mostrará, cuando la disponibilidad proceda efectivamente de JustWatch a través de TMDB, el texto exacto: «Disponibilidad informada por JustWatch a través de TMDB».
+- No se mostrarán fechas de consulta ni de actualización en la ficha ni en el pie de disponibilidad.
+- La sección centralizada Fuentes y créditos identificará a TMDB como proveedor del catálogo e incluirá su logotipo oficial, enlazado a https://www.themoviedb.org, y el aviso: “This product uses the TMDB API but is not endorsed or certified by TMDB”.
+- El logotipo de TMDB debe ser uno de los recursos oficiales aprobados, conservar sus colores y proporciones sin modificaciones y ocupar un lugar menos prominente que la identidad de EnOrden.
+- La sección centralizada podrá identificar a JustWatch como fuente original de disponibilidad, sin atribuirle títulos, pósteres ni sinopsis.
+- Los créditos no deben sugerir que TMDB o JustWatch patrocinan o respaldan EnOrden.
 - Las atribuciones aparecerán según la procedencia real de los datos, no solamente porque el módulo tenga esos proveedores configurados.
 ## 8. Idioma
 - La preferencia de idioma de tráileres se derivará del idioma global de EnOrden.
