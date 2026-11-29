@@ -65,7 +65,16 @@ Este documento reúne las reglas específicas aprobadas para el módulo Calendar
 - En repetición mensual, si el día original no existe en un mes, se utilizará el último día disponible de ese mes. Ejemplo: un evento del día 31 ocurrirá el 28 de febrero en un año no bisiesto.
 - En repetición anual, si la fecha original no existe en un año, se utilizará el último día disponible de ese mes. Ejemplo: un evento del 29 de febrero ocurrirá el 28 de febrero en años no bisiestos.
 
-## 8. Eliminación de eventos recurrentes
+## 8. Alertas de eventos
+
+- El estado «Alerta» se guarda de forma independiente de la lista de avisos anticipados.
+- Si la alerta está desactivada, no se generan notificaciones para el evento.
+- Si está activada y existen uno o más avisos anticipados, se genera una notificación por cada aviso configurado.
+- Si está activada y el usuario elimina todos los avisos anticipados, se mantiene activa y se genera una notificación exactamente a la hora de inicio del evento.
+- La vista previa y el detalle distinguen entre alerta desactivada, avisos anticipados configurados y alerta al inicio del evento.
+- Las notificaciones se registran en el centro de notificaciones de EnOrden, dentro del módulo Calendario.
+
+## 9. Eliminación de eventos recurrentes
 
 - Al eliminar una ocurrencia recurrente, EnOrden debe ofrecer únicamente dos alternativas:
   1. **Solo este evento:** elimina únicamente la ocurrencia seleccionada. Las demás ocurrencias de la misma serie se mantienen.
@@ -77,7 +86,7 @@ Este documento reúne las reglas específicas aprobadas para el módulo Calendar
 - La segunda alternativa establece el límite de la serie antes de la fecha seleccionada. Si no existen ocurrencias anteriores, se elimina la serie completa.
 - No se ofrece una opción para eliminar todas las ocurrencias pasadas y futuras en conjunto.
 
-## 9. Conservación de información
+## 10. Conservación de información
 
 - Las ocurrencias mantienen los datos del evento original.
 - Las excepciones de eliminación pertenecen a la serie del evento y no deben afectar otras series.
