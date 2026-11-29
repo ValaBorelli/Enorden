@@ -60,6 +60,7 @@ Este documento reúne las reglas específicas aprobadas para el módulo Calendar
   1. **Solo este evento:** elimina únicamente la ocurrencia seleccionada. Las demás ocurrencias de la misma serie se mantienen.
   2. **Este y todos los siguientes:** elimina la ocurrencia seleccionada y todas las ocurrencias posteriores de esa misma serie.
 - La segunda alternativa debe conservar intactas todas las ocurrencias anteriores a la fecha seleccionada, incluso si ya ocurrieron.
+- Las ocurrencias que ya ocurrieron no se pueden eliminar. Si el usuario intenta eliminar una ocurrencia pasada, EnOrden debe informarle que el historial se conserva y pedirle seleccionar una ocurrencia de hoy o futura.
 - La eliminación solo afecta a la serie del evento seleccionado. No afecta a otros eventos aunque tengan el mismo nombre o fechas similares.
 - La primera alternativa se implementa como una excepción de fecha para esa serie; no debe eliminar las demás ocurrencias.
 - La segunda alternativa establece el límite de la serie antes de la fecha seleccionada. Si no existen ocurrencias anteriores, se elimina la serie completa.
