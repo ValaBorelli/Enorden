@@ -2197,9 +2197,10 @@ function renderNotifications(){
 }function renderCentralSourceCredits(){
   const logoUrl='https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg';
   const sectionStyle='margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--line)';
+  const firstSectionStyle='margin:16px 0 22px;padding:0 0 18px;border-bottom:1px solid var(--line)';
   const headingStyle='display:block;margin:0 0 10px;font-size:15px;font-weight:700;color:var(--white)';
   const detailStyle='margin:8px 0 0;line-height:1.55';
-  return '<div class="sources-credit-section" style="'+sectionStyle+'">'+
+  return '<div class="sources-credit-section" style="'+firstSectionStyle+'">'+
     '<strong style="'+headingStyle+'">Tipografía de la pizarra</strong>'+
     '<p class="settings-note" style="'+detailStyle+'">Caveat — diseñada por Pablo Impallari, con contribuciones de Eugene Spizhovy. Copyright 2014 The Caveat Project Authors. Distribuida bajo SIL Open Font License 1.1. <a href="https://github.com/googlefonts/caveat" target="_blank" rel="noopener noreferrer">Repositorio oficial</a>. El texto completo de la licencia se incluye en los archivos de EnOrden.</p>'+
    '</div>'+
@@ -2990,10 +2991,6 @@ function entertainmentStreamingMarkup(item){
  return '<div class="entertainment-streaming"><strong class="entertainment-streaming-title">Dónde verla</strong>'+content+'</div>';
 }
 function renderEntertainmentCredits(item){
- const availability=item?.streamingAvailability&&typeof item.streamingAvailability==='object'?item.streamingAvailability:{};
- const availabilitySource=String(availability.source||item?.availabilitySource||'').toLowerCase();
- const hasJustWatch=availabilitySource==='justwatch'||availabilitySource.includes('justwatch');
- if(!hasJustWatch)return '';
  return '<footer class="entertainment-credits" aria-label="Fuente de disponibilidad">'+
   '<div class="entertainment-credit-streaming">Disponibilidad informada por JustWatch a través de TMDB</div>'+
   '</footer>';
