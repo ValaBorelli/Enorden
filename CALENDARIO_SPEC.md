@@ -23,6 +23,16 @@ Este documento reúne las reglas específicas aprobadas para el módulo Calendar
 - El mensaje debe indicar que el evento fue actualizado correctamente e incluir su nombre.
 - Esta confirmación es independiente de la confirmación de creación y solo debe mostrarse al editar un evento existente.
 
+## 5. Horas de inicio y término
+
+- Los eventos que no sean de todo el día tendrán una hora de inicio y una hora de término.
+- La hora de término se calculará por defecto como 60 minutos después de la hora de inicio.
+- Si el usuario modifica la hora de inicio y no ha editado manualmente la hora de término, esta última se actualizará automáticamente para conservar la duración predeterminada de una hora.
+- Si el usuario modifica manualmente la hora de término, EnOrden conservará esa elección y dejará de actualizarla automáticamente cuando cambie la hora de inicio.
+- Al editar eventos antiguos que no tengan una hora de término guardada, se calculará inicialmente una hora después de la hora de inicio existente.
+- Los eventos de todo el día no tendrán horas de inicio ni de término.
+- La hora de término debe guardarse junto con el evento y mostrarse en la vista previa y en el detalle del evento.
+
 ## 4. Fechas de inicio y término
 
 - Todo evento tendrá una fecha de inicio y una fecha de término.
