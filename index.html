@@ -2821,13 +2821,14 @@ async function entertainmentTmdbRequest(path,params={},attempt=0){
 async function entertainmentLoadPlatformOptions(){
  if(entertainmentPlatformOptions.length||entertainmentPlatformOptionsLoading)return;
  entertainmentPlatformOptionsLoading=true;entertainmentPlatformOptionsError=false;
+ if(entertainmentSetupOpen)renderEntertainment();
  try{
   const responses=await Promise.all(['movie','tv'].map(type=>entertainmentTmdbRequest('/watch/providers/'+type,{watch_region:'CL'})));
   const grouped=new Map();
   responses.forEach(response=>(Array.isArray(response?.results)?response.results:[]).forEach(provider=>{
    const name=String(provider?.provider_name||'').trim(),id=Number(provider?.provider_id);
    if(!name||!Number.isInteger(id))return;
-   const key=name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+   const key=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
    if(!grouped.has(key))grouped.set(key,{name,ids:[],priority:Number(provider.display_priority)||999});
    const entry=grouped.get(key);if(!entry.ids.includes(id))entry.ids.push(id);entry.priority=Math.min(entry.priority,Number(provider.display_priority)||999);
   }));
@@ -3169,7 +3170,8 @@ function cancelEntertainmentSetup(){/* Cancelar conserva filtros, catálogo, ses
 async function applyEntertainmentSetup(){
  const type=document.querySelector('input[name="entertainmentType"]:checked')?.value||'any';
  const genres=[...document.querySelectorAll('input[name="entertainmentGenre"]:checked')].map(x=>x.value);
- const platforms=[...document.querySelectorAll('input[name="entertainmentPlatform"]:checked')].flatMap(x=>x.value.split(',')).filter(Boolean).map(Number).filter(Number.isInteger);
+ const platformInputs=[...document.querySelectorAll('input[name="entertainmentPlatform"]:checked')];
+ const platforms=platformInputs.length?platformInputs.flatMap(x=>x.value.split(',')).filter(Boolean).map(Number).filter(Number.isInteger):(entertainmentPlatformOptionsError?[...(entertainmentSetupDraft?.platforms||[])]:[]);
  const noYear=document.getElementById('entertainmentNoYear').checked;
  const yearFrom=noYear?1888:Number(document.getElementById('entertainmentYearFrom').value);
  const yearTo=noYear?new Date().getFullYear():Number(document.getElementById('entertainmentYearTo').value);
