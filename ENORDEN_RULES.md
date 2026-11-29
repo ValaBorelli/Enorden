@@ -31,6 +31,23 @@
 - Los datos, estados y funciones propios de un módulo deben permanecer dentro de su ámbito, salvo las interfaces compartidas acordadas.
 - Los cambios en componentes o servicios globales requieren autorización explícita cuando no formen parte directa de la solicitud.
 
+### 2.1. Principio fundamental: independencia tecnológica y sustituibilidad de proveedores
+
+- **Principio rector:** EnOrden debe conservar el control de su propia arquitectura y no quedar estructuralmente atado a ningún proveedor externo, plataforma, servicio, infraestructura, tecnología o herramienta específica.
+- Ningún módulo deberá depender directamente de la implementación particular de un proveedor externo. La comunicación con servicios externos se realizará mediante interfaces, contratos o adaptadores internos definidos por EnOrden.
+- Los proveedores de una misma función deberán poder sustituirse sin reconstruir la interfaz ni la lógica de negocio de los módulos que los utilizan.
+- La lógica de negocio, los modelos internos y las reglas de funcionamiento de EnOrden deberán mantenerse independientes de los formatos, SDK, APIs y particularidades de cada proveedor.
+- Las integraciones deberán mantener separadas las credenciales, configuraciones, conexiones, almacenamiento, caché y responsabilidades de cada proveedor o servicio.
+- La arquitectura deberá permitir trasladar servicios entre proveedores de infraestructura (por ejemplo, servidores, funciones, alojamiento o almacenamiento) sin obligar a reescribir los módulos consumidores.
+- Los datos que deban migrarse al sustituir un proveedor deberán utilizar modelos internos y mecanismos de exportación/importación o adaptación que faciliten la transición y eviten pérdidas innecesarias.
+- Cada integración deberá documentar sus interfaces, dependencias, datos afectados, procedimiento de sustitución y posibles limitaciones de migración.
+- La sustitución de un proveedor puede requerir adaptar el conector, migrar datos, cambiar configuraciones o validar diferencias funcionales. La independencia no implica que toda migración sea automática, sino que no obligue a reconstruir EnOrden ni a alterar módulos ajenos.
+- Los fallos, cambios de condiciones o interrupciones de un proveedor no deberán propagarse innecesariamente a otros módulos o servicios independientes.
+- Este principio se aplica transversalmente a toda la aplicación, incluyendo, entre otros, bases de datos, almacenamiento, infraestructura, alojamiento, autenticación, usuarios, sincronización, notificaciones, alarmas, archivos, imágenes, catálogos, APIs y servicios de terceros.
+- Antes de incorporar una nueva dependencia externa, se deberá evaluar cómo podría reemplazarse en el futuro y evitar acoplamientos innecesarios.
+- **Criterio de cumplimiento:** ninguna integración se considerará arquitectónicamente completa si crea una dependencia evitable que impida sustituir al proveedor sin reconstruir los módulos consumidores.
+- Este principio tiene carácter fundamental y prevalece sobre decisiones particulares de implementación. Ninguna especificación de módulo podrá debilitarlo ni establecer una dependencia exclusiva sin una excepción expresamente revisada y autorizada por Vale.
+
 ## 3. Documentación obligatoria por módulo
 
 - Cada módulo debe tener un manual propio en la raíz del repositorio, con el formato `NOMBRE_SPEC.md` (por ejemplo, `ENTRETENCION_SPEC.md`).
