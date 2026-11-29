@@ -1109,7 +1109,16 @@ if(!notesOwnerId){notesOwnerId='notes-owner-'+Math.random().toString(36).slice(2
 let notesSelectedColor='note-yellow',notesSelectedScope='personal',notesModalState=null,notesTrashOpen=false,notesTrashConfirm=false,notesDragState=null;
 
 let entertainmentSetupOpen=false,entertainmentReady=false,entertainmentFilters=null,entertainmentLoading=false,entertainmentLoadProgress={completed:0,total:0};
-let entertainmentPlatformOptions=[],entertainmentPlatformOptionsLoading=false,entertainmentPlatformOptionsError=false,entertainmentSetupDraft=null;
+let entertainmentPlatformOptions=[],entertainmentPlatformOptionsLoading=false,entertainmentPlatformOptionsError=false,entertainmentPlatformOptionsFallback=false,entertainmentSetupDraft=null;
+const entertainmentPlatformFallbackList=[
+ {name:'Netflix',ids:[8],priority:1},
+ {name:'Prime Video',ids:[119,10],priority:2},
+ {name:'Disney+',ids:[337],priority:3},
+ {name:'Max',ids:[1899,384],priority:4},
+ {name:'Apple TV',ids:[350,2],priority:5},
+ {name:'MUBI',ids:[11],priority:6},
+ {name:'Crunchyroll',ids:[283],priority:7}
+];
 let entertainmentPool=[],entertainmentCurrent=null,entertainmentShownIds=new Set(),entertainmentFavorites=JSON.parse(localStorage.getItem('enorden_entertainment_favorites')||'[]');
 let entertainmentStreamingCache=(()=>{try{const value=JSON.parse(localStorage.getItem('enorden_entertainment_streaming_cache_v1')||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch{return {}}})();
 let entertainmentWheelItems=[],entertainmentWheelRotation=0,entertainmentWheelSpinning=false,entertainmentPendingWinner=null,entertainmentWheelTimer=null,entertainmentResultOpen=false;
@@ -2820,7 +2829,7 @@ async function entertainmentTmdbRequest(path,params={},attempt=0){
 }
 async function entertainmentLoadPlatformOptions(){
  if(entertainmentPlatformOptions.length||entertainmentPlatformOptionsLoading)return;
- entertainmentPlatformOptionsLoading=true;entertainmentPlatformOptionsError=false;
+ entertainmentPlatformOptionsLoading=true;entertainmentPlatformOptionsError=false;entertainmentPlatformOptionsFallback=false;
  if(entertainmentSetupOpen)renderEntertainment();
  try{
   const responses=await Promise.all(['movie','tv'].map(type=>entertainmentTmdbRequest('/watch/providers/'+type,{watch_region:'CL'})));
@@ -2833,9 +2842,12 @@ async function entertainmentLoadPlatformOptions(){
    const entry=grouped.get(key);if(!entry.ids.includes(id))entry.ids.push(id);entry.priority=Math.min(entry.priority,Number(provider.display_priority)||999);
   }));
   entertainmentPlatformOptions=[...grouped.values()].sort((a,b)=>a.priority-b.priority||a.name.localeCompare(b.name,'es'));
-  entertainmentPlatformOptionsError=!entertainmentPlatformOptions.length;
- }catch(error){entertainmentPlatformOptionsError=true}
- finally{entertainmentPlatformOptionsLoading=false;if(entertainmentSetupOpen)renderEntertainment()}
+  if(!entertainmentPlatformOptions.length)throw new Error('TMDB no devolvió plataformas para Chile');
+ }catch(error){
+  entertainmentPlatformOptionsError=true;
+  entertainmentPlatformOptionsFallback=true;
+  entertainmentPlatformOptions=[...entertainmentPlatformFallbackList];
+ }finally{entertainmentPlatformOptionsLoading=false;if(entertainmentSetupOpen)renderEntertainment()}
 }
 function entertainmentTmdbNormalize(item,type){
  const date=type==='movie'?item.release_date:item.first_air_date;
@@ -3151,9 +3163,7 @@ function renderEntertainmentSetupModal(){
  const selectedPlatforms=Array.isArray(selected.platforms)?selected.platforms.map(String):[];
  const platformMarkup=entertainmentPlatformOptionsLoading
   ?'<p class="entertainment-note">Cargando plataformas disponibles en Chile…</p>'
-  :entertainmentPlatformOptionsError
-   ?'<p class="entertainment-note">No pudimos cargar la lista de plataformas. Puedes continuar sin este filtro.</p>'
-   :entertainmentPlatformOptions.map(platform=>'<label class="entertainment-genre"><input type="checkbox" name="entertainmentPlatform" value="'+platform.ids.join(',')+'" '+(platform.ids.some(id=>selectedPlatforms.includes(String(id)))?'checked':'')+'> '+escapeHTML(platform.name)+'</label>').join('');
+  :((entertainmentPlatformOptionsFallback?'<p class="entertainment-note">No pudimos consultar el listado actualizado. Mostramos una selección de plataformas conocidas como alternativa.</p>':'')+entertainmentPlatformOptions.map(platform=>'<label class="entertainment-genre"><input type="checkbox" name="entertainmentPlatform" value="'+platform.ids.join(',')+'" '+(platform.ids.some(id=>selectedPlatforms.includes(String(id)))?'checked':'')+'> '+escapeHTML(platform.name)+'</label>').join(''));
  return '<div class="entertainment-modal-layer" onclick="if(event.target===this)cancelEntertainmentSetup()"><div class="entertainment-modal" role="dialog" aria-modal="true" aria-labelledby="entertainmentSetupTitle"><div class="entertainment-modal-head"><h2 id="entertainmentSetupTitle">Entretención</h2><button class="entertainment-modal-close" onclick="cancelEntertainmentSetup()" aria-label="Cerrar">×</button></div><div class="entertainment-form-section"><strong>¿Qué quieres ver?</strong><div class="entertainment-type-options"><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="movie" '+(selected.type==='movie'?'checked':'')+'><span>🎬 Película</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="tv" '+(selected.type==='tv'?'checked':'')+'><span>📺 Serie</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="any" '+(selected.type==='any'?'checked':'')+'><span>Me da igual</span></label></div></div><div class="entertainment-form-section"><strong>¿Qué géneros te interesan hoy?</strong><div class="entertainment-genre-grid">'+entertainmentGenres.map(g=>'<label class="entertainment-genre"><input type="checkbox" name="entertainmentGenre" value="'+escapeHTML(g)+'" '+(selected.genres.includes(g)?'checked':'')+'> '+escapeHTML(g)+'</label>').join('')+'</div><p class="entertainment-note">Si eliges varios géneros, aparecerán títulos que coincidan con cualquiera de ellos o con una combinación.</p></div><div class="entertainment-form-section"><strong>¿En qué plataformas tienes acceso?</strong><div class="entertainment-genre-grid">'+platformMarkup+'</div><p class="entertainment-note">Puedes elegir varias. Se incluirán títulos disponibles por suscripción, alquiler o compra en al menos una de ellas. Si no eliges ninguna, no se aplicará este filtro.</p></div><div class="entertainment-form-section"><strong>¿De qué época?</strong><label class="entertainment-no-year"><input id="entertainmentNoYear" type="checkbox" '+(selected.noYear?'checked':'')+' onchange="toggleEntertainmentYearFields()"> No me importa el año</label><div class="entertainment-year-row" id="entertainmentYearFields" '+(selected.noYear?'style="opacity:.45"':'')+'><label>Desde<input id="entertainmentYearFrom" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearFrom+'" '+(selected.noYear?'disabled':'')+'></label><label>Hasta<input id="entertainmentYearTo" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearTo+'" '+(selected.noYear?'disabled':'')+'></label></div></div><div class="entertainment-modal-actions"><button class="secondary-btn" onclick="cancelEntertainmentSetup()">Cancelar</button><button class="primary-btn" onclick="applyEntertainmentSetup()">Listo</button></div></div></div>';
 }
 function toggleEntertainmentYearFields(){
