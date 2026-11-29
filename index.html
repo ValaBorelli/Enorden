@@ -2195,18 +2195,28 @@ function renderNotifications(){
  <p>Aquí se reúnen los avisos de todos tus módulos.</p></div>
  ${cards||'<div class="card empty">Todavía no tienes notificaciones.</div>'}<div class="bottom-space"></div>`;
 }function renderCentralSourceCredits(){
-  const items=(typeof entertainmentPool!=='undefined'&&Array.isArray(entertainmentPool)?entertainmentPool:[])
-   .concat(typeof entertainmentCurrent!=='undefined'&&entertainmentCurrent?[entertainmentCurrent]:[]);
-  const hasJustWatch=items.some(item=>{
-   const availability=item?.streamingAvailability&&typeof item.streamingAvailability==='object'?item.streamingAvailability:{};
-   const source=String(availability.source||item?.availabilitySource||'').toLowerCase();
-   return source==='justwatch'||source.includes('justwatch');
-  });
-  const caveatCredit='<div class="sources-credit-section"><strong>Tipografía de la pizarra</strong><p class="settings-note">Caveat — diseñada por Pablo Impallari, con contribuciones de Eugene Spizhovy. Copyright 2014 The Caveat Project Authors. Distribuida bajo SIL Open Font License 1.1. <a href="https://github.com/googlefonts/caveat" target="_blank" rel="noopener noreferrer">Repositorio oficial</a>. El texto completo de la licencia se incluye en los archivos de EnOrden.</p></div>';
   const logoUrl='https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg';
-  return '<div class="sources-credit-section"><div class="sources-credit-entry" style="display:flex;align-items:center;gap:12px;min-height:52px"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" aria-label="The Movie Database" style="display:flex;align-items:center;flex:0 0 auto"><img class="sources-credit-tmdb-logo" src="'+logoUrl+'" alt="TMDB" style="display:block;width:58px;height:auto;max-height:48px;object-fit:contain" loading="eager"></a><span style="font-weight:700">The Movie Database (TMDB)</span></div><p class="settings-note">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>'+
-   (hasJustWatch?'<div class="sources-credit-section"><strong>JustWatch</strong></div>':'')+
-   caveatCredit;
+  const sectionStyle='margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--line)';
+  const headingStyle='display:block;margin:0 0 10px;font-size:15px;font-weight:700;color:var(--white)';
+  const detailStyle='margin:8px 0 0;line-height:1.55';
+  return '<div class="sources-credit-section" style="'+sectionStyle+'">'+
+    '<strong style="'+headingStyle+'">Tipografía de la pizarra</strong>'+
+    '<p class="settings-note" style="'+detailStyle+'">Caveat — diseñada por Pablo Impallari, con contribuciones de Eugene Spizhovy. Copyright 2014 The Caveat Project Authors. Distribuida bajo SIL Open Font License 1.1. <a href="https://github.com/googlefonts/caveat" target="_blank" rel="noopener noreferrer">Repositorio oficial</a>. El texto completo de la licencia se incluye en los archivos de EnOrden.</p>'+
+   '</div>'+
+   '<div class="sources-credit-section" style="'+sectionStyle+'">'+
+    '<strong style="'+headingStyle+'">Base de datos de series y películas</strong>'+
+    '<div class="sources-credit-entry" style="display:flex;align-items:center;gap:12px;min-height:52px;margin-top:8px">'+
+     '<a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" aria-label="The Movie Database" style="display:flex;align-items:center;flex:0 0 auto">'+
+      '<img class="sources-credit-tmdb-logo" src="'+logoUrl+'" alt="TMDB" style="display:block;width:58px;height:auto;max-height:48px;object-fit:contain" loading="eager">'+
+     '</a><span style="font-weight:700">The Movie Database (TMDB)</span>'+
+    '</div>'+
+    '<p class="settings-note" style="'+detailStyle+'">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>'+
+   '</div>'+
+   '<div class="sources-credit-section" style="'+sectionStyle+'">'+
+    '<strong style="'+headingStyle+'">Información de disponibilidad de streaming</strong>'+
+    '<div class="sources-credit-entry" style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="font-weight:700">JustWatch</span></div>'+
+    '<p class="settings-note" style="'+detailStyle+'">Información de disponibilidad de streaming proporcionada por JustWatch a través de TMDB.</p>'+
+   '</div>';
 }
 function renderSettings(){
  const isAdmin=householdRole==='admin';
