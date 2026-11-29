@@ -36,6 +36,7 @@ Este documento reúne las reglas específicas aprobadas para el módulo Calendar
 
 - Los eventos que no sean de todo el día tendrán una hora de inicio y una hora de término.
 - La hora de término se calculará por defecto como 60 minutos después de la hora de inicio.
+- Si el cálculo supera la medianoche, la hora de término se mostrará con el horario del día siguiente (por ejemplo, inicio 23:30 y término 00:30).
 - Si el usuario modifica la hora de inicio y no ha editado manualmente la hora de término, esta última se actualizará automáticamente para conservar la duración predeterminada de una hora.
 - Si el usuario modifica manualmente la hora de término, EnOrden conservará esa elección y dejará de actualizarla automáticamente cuando cambie la hora de inicio.
 - Al editar eventos antiguos que no tengan una hora de término guardada, se calculará inicialmente una hora después de la hora de inicio existente.
