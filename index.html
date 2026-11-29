@@ -3065,10 +3065,12 @@ async function spinEntertainment(){
  if(!remaining.length&&entertainmentProviderSettings.activeProvider==='tmdb'&&Object.values(entertainmentTmdbPagination).some(state=>!state.exhausted)){
   entertainmentLoading=true;renderEntertainment();
   try{
-   const nextItems=await entertainmentTmdbLoadNextPage();
-   const known=new Set(entertainmentPool.map(item=>item.id));
-   entertainmentPool.push(...nextItems.filter(item=>!known.has(item.id)));
-   remaining=entertainmentPool.filter(item=>!entertainmentShownIds.has(item.id));
+   while(!remaining.length&&Object.values(entertainmentTmdbPagination).some(state=>!state.exhausted)){
+    const nextItems=await entertainmentTmdbLoadNextPage();
+    const known=new Set(entertainmentPool.map(item=>item.id));
+    entertainmentPool.push(...nextItems.filter(item=>!known.has(item.id)));
+    remaining=entertainmentPool.filter(item=>!entertainmentShownIds.has(item.id));
+   }
   }catch(error){alert('No pudimos cargar la siguiente página del catálogo. Inténtalo nuevamente.')}
   entertainmentLoading=false;renderEntertainment();
  }
