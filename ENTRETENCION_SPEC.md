@@ -77,6 +77,15 @@ Se conservará internamente la referencia de la última actualización exitosa d
 - Tipo: película, serie o indistinto.
 - Géneros: selección múltiple; los resultados pueden coincidir con cualquiera de los géneros elegidos.
 - Año: rango desde/hasta o cualquier año.
+- Plataformas disponibles: EnOrden mostrará una lista fija, propia y ordenada alfabéticamente, independiente de la consulta de listado de proveedores de TMDB. La lista para Chile será: Apple TV, Crunchyroll, Disney+, HBO Max, Mercado Play, MUBI, Netflix, Otros, Paramount+, Pluto TV y Prime Video. «Otros» representa cualquier proveedor disponible en Chile que no esté incluido entre las diez plataformas nombradas.
+- Cada plataforma nombrada tendrá asociados los identificadores de proveedor que utiliza el filtro del catálogo. La interfaz no consultará TMDB para construir ni ordenar estas opciones; sus identificadores se mantendrán como configuración estática de EnOrden.
+- «Otros» no tendrá un identificador propio. Cuando se seleccione, el filtro incluirá proveedores disponibles en Chile distintos de las plataformas nombradas, excluyendo mediante `without_watch_providers` los IDs de las plataformas nombradas que no hayan sido seleccionadas. Si también se seleccionan plataformas nombradas, estas se incluirán junto con los proveedores restantes. Si no se marca ninguna opción, no se aplicará restricción de plataformas.
+- La lista se amplía solo cuando se confirma un identificador de proveedor válido para la plataforma. No se deben inventar IDs ni mostrar una opción que no pueda filtrar correctamente.
+- El filtro de plataformas será temporal y aplicará únicamente a la sesión de ruleta en curso; no se guardará como preferencia permanente del usuario.
+- Los títulos elegibles deberán estar disponibles en al menos una de las plataformas seleccionadas, en la región configurada (inicialmente Chile) y bajo cualquiera de estas modalidades: suscripción incluida («flatrate»), alquiler («rent») o compra («buy»).
+- La selección de plataformas no limitará los títulos a los incluidos en una suscripción: también serán elegibles los contenidos que solo estén disponibles para alquilar o comprar en alguna de las plataformas seleccionadas.
+- Si no se selecciona ninguna plataforma, el filtro de plataformas no restringirá el catálogo.
+- La selección se podrá modificar desde la configuración antes de girar o continuar la sesión, respetando las reglas existentes de aplicar cambios solo al pulsar «Listo» y conservar el estado al cancelar.
 - Los filtros se aplicarán sobre el catálogo consultable completo.
 
 ## 5. Ruleta
@@ -148,11 +157,13 @@ Se conservará internamente la referencia de la última actualización exitosa d
 - La programación no modificará el favorito ni el catálogo de Entretención.
 
 - La ficha debe adaptarse a móvil manteniendo el orden visual, la legibilidad y el póster a la izquierda siempre que el ancho lo permita.
-- En la parte inferior de la ventana se conservarán los créditos de los proveedores de datos, separados del contenido de disponibilidad.
-- La atribución del catálogo identificará a TMDB e incluirá su logotipo oficial y el aviso: “This product uses the TMDB API but is not endorsed or certified by TMDB”.
-- La atribución de disponibilidad indicará: «Disponibilidad informada por JustWatch a través de TMDB».
-- El logotipo de TMDB debe ser uno de los recursos oficiales aprobados, conservar sus colores y proporciones sin modificaciones y ocupar un lugar menos prominente que la identidad de EnOrden. Debe enlazar a https://www.themoviedb.org.
-- Los créditos no deben presentar a JustWatch como fuente de títulos, pósteres o sinopsis, ni sugerir que TMDB o JustWatch patrocinan o respaldan EnOrden.
+- La ficha de resultados no mostrará el logotipo ni el aviso general de atribución de TMDB; estos se centralizarán en Configuración → Fuentes y créditos.
+- En el pie de la ficha se mostrará, cuando la disponibilidad proceda efectivamente de JustWatch a través de TMDB, el texto exacto: «Disponibilidad informada por JustWatch a través de TMDB».
+- No se mostrarán fechas de consulta ni de actualización en la ficha ni en el pie de disponibilidad.
+- La sección centralizada Fuentes y créditos identificará a TMDB como proveedor del catálogo e incluirá su logotipo oficial, enlazado a https://www.themoviedb.org, y el aviso: “This product uses the TMDB API but is not endorsed or certified by TMDB”.
+- El logotipo de TMDB debe ser uno de los recursos oficiales aprobados, conservar sus colores y proporciones sin modificaciones y ocupar un lugar menos prominente que la identidad de EnOrden.
+- La sección centralizada podrá identificar a JustWatch como fuente original de disponibilidad, sin atribuirle títulos, pósteres ni sinopsis.
+- Los créditos no deben sugerir que TMDB o JustWatch patrocinan o respaldan EnOrden.
 - Las atribuciones aparecerán según la procedencia real de los datos, no solamente porque el módulo tenga esos proveedores configurados.
 ## 8. Idioma
 - La preferencia de idioma de tráileres se derivará del idioma global de EnOrden.
@@ -194,8 +205,10 @@ Se conservará internamente la referencia de la última actualización exitosa d
 
 Cuando el usuario presione el nombre de una plataforma:
 
-- EnOrden intentará abrir su aplicación y buscar el título seleccionado.
-- Si no está instalada, intentará llevar al usuario a la tienda de aplicaciones con la búsqueda de esa plataforma.
+- EnOrden priorizará los enlaces universal/de aplicación que entregue el proveedor; si no existen, utilizará la búsqueda web específica de esa plataforma.
+- En Android, los enlaces generados usarán un Android Intent dirigido al paquete de la plataforma y Google Play como fallback cuando la aplicación no pueda abrirse.
+- En iOS y otros entornos, se utilizarán enlaces universales o web. Una web app no puede detectar de forma fiable si una aplicación está instalada; por eso no se prometerá una redirección automática a App Store cuando no exista un estado explícito de disponibilidad.
+- Si una aplicación Android abre su buscador pero no respeta el texto de búsqueda, EnOrden copiará el título al portapapeles para que el usuario pueda pegarlo manualmente.
 - El usuario seleccionará el contenido dentro de la plataforma.
 
 **Segunda etapa**
@@ -229,6 +242,7 @@ Para cada plataforma, el orden de enlaces será: `universalUrl`, `appUrl`, `webU
 - **REVISAR / PROPUESTA NO IMPLEMENTADA:** evaluar Cloudflare Workers como intermediario seguro entre EnOrden (alojado en Netlify) y TMDB u otros proveedores. El objetivo sería evitar que las consultas al catálogo consuman créditos de funciones de Netlify y mantener las credenciales fuera del cliente.
 - Antes de elegir esta alternativa, revisar los límites y costos vigentes del plan gratuito de Cloudflare Workers, compararlos con el uso esperado, comprobar el estado del plan/créditos de Netlify y probar seguridad, caché, paginación, errores y aislamiento de fallos. La propuesta no es todavía una decisión definitiva.
 - Integrar TMDB mediante una capa segura de servidor/proxy y revisar sus condiciones.
+- **PENDIENTE:** reemplazar la búsqueda genérica de plataformas por enlaces directos al título exacto (película o serie), cuando exista una fuente confiable de deep links por proveedor y región. TMDB por sí solo no entrega los identificadores internos de cada plataforma. Evaluar Watchmode u otra alternativa compatible antes de implementar; no construir enlaces exactos a partir del título ni del ID de TMDB. La copia del título al portapapeles es solo un recurso temporal y no resuelve este requisito.
 - Evaluar e implementar, si se autoriza, una API de YouTube u otro proveedor para localizar tráileres específicos y obtener metadatos fiables.
 - **PENDIENTE DE VALIDACIÓN:** comprobar que la consulta de disponibilidad de streaming en Chile mediante el proveedor elegido funciona de forma estable y entrega resultados confiables. Esta función no es todavía un requisito obligatorio para la primera versión pública.
 - Una vez realizadas las pruebas y revisado el trabajo restante del módulo, decidir si la disponibilidad de streaming se incluye en el lanzamiento inicial o se reserva para una actualización posterior.
