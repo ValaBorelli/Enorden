@@ -3690,7 +3690,7 @@ function processCalendarEventAlerts(){
  });
  if(changed){localStorage.setItem('enorden_notifications',JSON.stringify(notifications));localStorage.setItem('enorden_events',JSON.stringify(events));}
 }
-processCalendarEventAlerts();setInterval(processCalendarEventAlerts,30000);
+processCalendarEventAlerts();setInterval(processCalendarEventAlerts,1000);
 
 function processRoutineCalendarNotifications(){
  const now=new Date(),today=keyDate(now);let changed=false;
