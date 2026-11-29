@@ -1110,6 +1110,7 @@ let notesSelectedColor='note-yellow',notesSelectedScope='personal',notesModalSta
 
 let entertainmentSetupOpen=false,entertainmentReady=false,entertainmentFilters=null,entertainmentLoading=false,entertainmentLoadProgress={completed:0,total:0};
 let entertainmentPool=[],entertainmentCurrent=null,entertainmentShownIds=new Set(),entertainmentFavorites=JSON.parse(localStorage.getItem('enorden_entertainment_favorites')||'[]');
+let entertainmentStreamingCache=(()=>{try{const value=JSON.parse(localStorage.getItem('enorden_entertainment_streaming_cache_v1')||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch{return {}}})();
 let entertainmentWheelItems=[],entertainmentWheelRotation=0,entertainmentWheelSpinning=false,entertainmentPendingWinner=null,entertainmentWheelTimer=null,entertainmentResultOpen=false;
 let entertainmentBallAngle=0,entertainmentBallLanded=false,entertainmentWheelAnimation=null,entertainmentBallOrbitAnimation=null,entertainmentBallDropAnimation=null;
 let entertainmentResultOrigin='roulette',entertainmentScheduleOpen=false,entertainmentScheduleItem=null,entertainmentScheduleCancelConfirm=false,entertainmentScheduleDraft={date:'',time:'20:00',allDay:false};
@@ -2826,8 +2827,78 @@ function entertainmentTmdbNormalize(item,type){
   type,year:date&&/^\d{4}/.test(date)?Number(date.slice(0,4)):null,
   overview:String(item.overview||''),genres,
   posterUrl:posterPath?entertainmentTmdbImageBaseUrl+posterPath:null,trailerUrl:null,
-  streamingProviders:[],streamingAvailabilityStatus:'error',streamingAvailability:{status:'error',providers:[]}
+  streamingProviders:[],streamingAvailabilityStatus:'pending',streamingAvailability:{status:'pending',providers:[]}
  };
+}
+const entertainmentStreamingCacheTtl=7*24*60*60*1000;
+const entertainmentStreamingRetryDelay=24*60*60*1000;
+function entertainmentStreamingCacheKey(item){
+ const type=item?.type==='movie'?'movie':item?.type==='tv'?'tv':'';
+ const providerId=String(item?.providerId||'').trim();
+ return type&&/^\d+$/.test(providerId)?type+':'+providerId+':CL':'';
+}
+function entertainmentStreamingStoreCache(){
+ try{localStorage.setItem('enorden_entertainment_streaming_cache_v1',JSON.stringify(entertainmentStreamingCache))}catch(error){}
+}
+function entertainmentStreamingNormalizeProviders(country){
+ const groups=[['flatrate','subscription'],['rent','rent'],['buy','buy'],['free','free'],['ads','ads']];
+ const providers=[];
+ groups.forEach(([source,modality])=>{
+  (Array.isArray(country?.[source])?country[source]:[]).forEach(provider=>{
+   const name=String(provider?.provider_name||'').trim();
+   if(name)providers.push({name,modality,providerId:provider.provider_id??null});
+  });
+ });
+ return providers;
+}
+function entertainmentStreamingApply(item,status,providers,lastSuccessfulProviders){
+ const current=Array.isArray(providers)?providers:[];
+ const last=Array.isArray(lastSuccessfulProviders)?lastSuccessfulProviders:[];
+ item.streamingProviders=current;
+ item.streamingAvailabilityStatus=status;
+ item.streamingAvailability={status,providers:current,lastSuccessfulProviders:last};
+ const favorite=entertainmentFavorites.find(entry=>(typeof entry==='string'?entry:entry?.id)===item.id);
+ if(favorite&&typeof favorite==='object'){
+  favorite.streamingProviders=current;
+  favorite.streamingAvailabilityStatus=status;
+  favorite.streamingAvailability={status,providers:current,lastSuccessfulProviders:last};
+  try{localStorage.setItem('enorden_entertainment_favorites',JSON.stringify(entertainmentFavorites))}catch(error){}
+ }
+}
+async function entertainmentLoadStreamingAvailability(item){
+ if(!item||item.provider!=='tmdb'||!['movie','tv'].includes(item.type))return;
+ const key=entertainmentStreamingCacheKey(item);
+ if(!key)return;
+ const now=Date.now();
+ const cached=entertainmentStreamingCache[key]&&typeof entertainmentStreamingCache[key]==='object'?entertainmentStreamingCache[key]:null;
+ const cachedProviders=Array.isArray(cached?.providers)?cached.providers:[];
+ const itemAvailability=item.streamingAvailability&&typeof item.streamingAvailability==='object'?item.streamingAvailability:{};
+ const itemLastSuccessful=Array.isArray(itemAvailability.lastSuccessfulProviders)?itemAvailability.lastSuccessfulProviders:
+  itemAvailability.status==='success'&&Array.isArray(itemAvailability.providers)?itemAvailability.providers:[];
+ const lastSuccessful=cached&&Array.isArray(cached.providers)?cachedProviders:itemLastSuccessful;
+ if(cached?.status==='success'&&Number.isFinite(cached.updatedAt)&&now-cached.updatedAt<entertainmentStreamingCacheTtl){
+  entertainmentStreamingApply(item,'success',cachedProviders,cachedProviders);
+  return;
+ }
+ if(cached?.status==='error'&&Number.isFinite(cached.nextRetryAt)&&now<cached.nextRetryAt){
+  entertainmentStreamingApply(item,'error',lastSuccessful,lastSuccessful);
+  return;
+ }
+ entertainmentStreamingApply(item,'pending',[],lastSuccessful);
+ try{
+  const response=await entertainmentTmdbRequest('/'+item.type+'/'+encodeURIComponent(item.providerId)+'/watch/providers',{watch_region:'CL'});
+  const country=response?.results?.CL||null;
+  const providers=entertainmentStreamingNormalizeProviders(country);
+  const successfulAt=Date.now();
+  entertainmentStreamingCache[key]={status:'success',providers,updatedAt:successfulAt,lastAttemptAt:successfulAt,nextRetryAt:null};
+  entertainmentStreamingStoreCache();
+  entertainmentStreamingApply(item,'success',providers,providers);
+ }catch(error){
+  const failedAt=Date.now();
+  entertainmentStreamingCache[key]={status:'error',providers:lastSuccessful,updatedAt:Number.isFinite(cached?.updatedAt)?cached.updatedAt:null,lastAttemptAt:failedAt,nextRetryAt:failedAt+entertainmentStreamingRetryDelay};
+  entertainmentStreamingStoreCache();
+  entertainmentStreamingApply(item,'error',lastSuccessful,lastSuccessful);
+ }
 }
 async function entertainmentTmdbFetchPage(type,filters,page){
  const params={page:String(page),include_adult:'false',sort_by:'popularity.desc'};
@@ -2972,9 +3043,10 @@ function entertainmentStreamingMarkup(item){
    ?item.lastSuccessfulStreamingProviders
    :(status==='error'?currentProviders:[]);
  const services=status==='error'?lastSuccessfulProviders:(status==='success'?currentProviders:[]);
+ if(status==='pending')return '<div class="entertainment-streaming"><strong class="entertainment-streaming-title">Dónde verla</strong></div>';
  let content='';
  if(!services.length){
-  if(status!=='success')content='<span class="entertainment-streaming-empty">No se pudo obtener la disponibilidad en este momento</span>';
+  if(status!=='success'&&status!=='pending')content='<span class="entertainment-streaming-empty">No se pudo obtener la disponibilidad en este momento</span>';
  }else{
   const labels={subscription:'Suscripción',rent:'Alquiler',buy:'Compra',free:'Gratis',ads:'Gratis con publicidad'};
   const grouped={subscription:[],rent:[],buy:[],free:[],ads:[],other:[]};
@@ -3097,7 +3169,7 @@ async function spinEntertainment(){
  if(entertainmentWheelTimer)clearTimeout(entertainmentWheelTimer);
  entertainmentWheelTimer=setTimeout(()=>{
   entertainmentWheelRotation=target;entertainmentBallAngle=finalBallAngle;entertainmentBallLanded=true;
-  if(entertainmentPendingWinner){entertainmentCurrent=entertainmentPendingWinner;entertainmentResultOpen=true;entertainmentShownIds.add(entertainmentPendingWinner.id)}
+  if(entertainmentPendingWinner){entertainmentCurrent=entertainmentPendingWinner;entertainmentResultOpen=true;entertainmentShownIds.add(entertainmentPendingWinner.id);const selectedId=entertainmentCurrent.id;entertainmentLoadStreamingAvailability(entertainmentCurrent).then(()=>{if(entertainmentCurrent?.id===selectedId&&entertainmentResultOpen)renderEntertainment()})}
   entertainmentPendingWinner=null;entertainmentWheelSpinning=false;entertainmentWheelTimer=null;
   entertainmentWheelAnimation=null;entertainmentBallOrbitAnimation=null;entertainmentBallDropAnimation=null;renderEntertainment();
  },duration+120);
@@ -3113,7 +3185,7 @@ function toggleEntertainmentFavorite(id){
  else{const item=entertainmentPool.find(x=>x.id===id)||entertainmentDemoCatalog.find(x=>x.id===id)||entertainmentCurrent;if(item)entertainmentFavorites.push({id:item.id,provider:item.source||entertainmentProviderSettings.activeProvider,providerId:item.providerId||item.id,title:item.title,type:item.type,year:item.year,posterUrl:item.posterUrl||'',overview:item.overview||'',genres:item.genres||[],runtime:item.runtime||null,seasons:item.seasons||null,source:item.source||'',catalogSource:item.catalogSource||'',streamingAvailability:item.streamingAvailability||null});}
  localStorage.setItem('enorden_entertainment_favorites',JSON.stringify(entertainmentFavorites));renderEntertainment();
 }
-function openEntertainmentFavorite(index){const saved=entertainmentFavorites[index];if(!saved)return;const id=typeof saved==='string'?saved:saved.id;const live=entertainmentPool.find(x=>String(x.id)===String(id))||entertainmentDemoCatalog.find(x=>String(x.id)===String(id));entertainmentCurrent={...(live||{}),...(typeof saved==='string'?{id:saved}:saved),id};entertainmentResultOrigin='favorite';entertainmentResultOpen=true;entertainmentScheduleOpen=false;renderEntertainment()}
+function openEntertainmentFavorite(index){const saved=entertainmentFavorites[index];if(!saved)return;const id=typeof saved==='string'?saved:saved.id;const live=entertainmentPool.find(x=>String(x.id)===String(id))||entertainmentDemoCatalog.find(x=>String(x.id)===String(id));entertainmentCurrent={...(live||{}),...(typeof saved==='string'?{id:saved}:saved),id};entertainmentResultOrigin='favorite';entertainmentResultOpen=true;entertainmentScheduleOpen=false;renderEntertainment();const selectedId=entertainmentCurrent.id;entertainmentLoadStreamingAvailability(entertainmentCurrent).then(()=>{if(entertainmentCurrent?.id===selectedId&&entertainmentResultOpen)renderEntertainment()})}
 function openEntertainmentSchedule(){if(!entertainmentCurrent)return;entertainmentScheduleItem=entertainmentCurrent;const now=new Date(),time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');entertainmentScheduleDraft={date:'',time,allDay:false};entertainmentScheduleOpen=true;entertainmentScheduleCancelConfirm=false;renderEntertainment()}
 function renderEntertainmentScheduleModal(){
  const item=entertainmentScheduleItem||entertainmentCurrent;if(!item)return '';
