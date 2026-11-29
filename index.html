@@ -1108,7 +1108,7 @@ let notesOwnerId=localStorage.getItem('enorden_notes_owner_id');
 if(!notesOwnerId){notesOwnerId='notes-owner-'+Math.random().toString(36).slice(2,12);localStorage.setItem('enorden_notes_owner_id',notesOwnerId)}
 let notesSelectedColor='note-yellow',notesSelectedScope='personal',notesModalState=null,notesTrashOpen=false,notesTrashConfirm=false,notesDragState=null;
 
-let entertainmentSetupOpen=false,entertainmentReady=false,entertainmentFilters=null;
+let entertainmentSetupOpen=false,entertainmentReady=false,entertainmentFilters=null,entertainmentLoading=false,entertainmentLoadProgress={completed:0,total:0};
 let entertainmentPool=[],entertainmentCurrent=null,entertainmentShownIds=new Set(),entertainmentFavorites=JSON.parse(localStorage.getItem('enorden_entertainment_favorites')||'[]');
 let entertainmentWheelItems=[],entertainmentWheelRotation=0,entertainmentWheelSpinning=false,entertainmentPendingWinner=null,entertainmentWheelTimer=null,entertainmentResultOpen=false;
 let entertainmentBallAngle=0,entertainmentBallLanded=false,entertainmentWheelAnimation=null,entertainmentBallOrbitAnimation=null,entertainmentBallDropAnimation=null;
@@ -2796,6 +2796,71 @@ const entertainmentDemoCatalog=[
  * Esta es solo una alternativa pendiente de evaluación; no constituye una
  * decisión técnica definitiva ni autoriza cambios en otros módulos.
  */
+const entertainmentTmdbBaseUrl='https://enorden-entertainment-api.en-orden-app.workers.dev';
+const entertainmentTmdbImageBaseUrl='https://image.tmdb.org/t/p/w500';
+const entertainmentTmdbGenreIds={
+ movie:{'Acción':[28],'Aventura':[12],'Animación':[16],'Ciencia ficción':[878],'Comedia':[35],'Crimen':[80],'Documental':[99],'Drama':[18],'Fantasía':[14],'Misterio':[9648],'Romance':[10749],'Suspenso':[53],'Terror':[27],'Familia':[10751],'Historia':[36],'Musical':[10402]},
+ tv:{'Acción':[10759],'Aventura':[10759],'Animación':[16],'Ciencia ficción':[10765],'Comedia':[35],'Crimen':[80],'Documental':[99],'Drama':[18],'Fantasía':[10765],'Misterio':[9648],'Familia':[10762]}
+};
+const entertainmentTmdbGenreLabels={
+ movie:{28:'Acción',12:'Aventura',16:'Animación',878:'Ciencia ficción',35:'Comedia',80:'Crimen',99:'Documental',18:'Drama',14:'Fantasía',9648:'Misterio',10749:'Romance',53:'Suspenso',27:'Terror',10751:'Familia',36:'Historia',10402:'Musical'},
+ tv:{10759:'Acción',16:'Animación',10765:'Ciencia ficción',35:'Comedia',80:'Crimen',99:'Documental',18:'Drama',9648:'Misterio',10762:'Familia'}
+};
+function entertainmentDelay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function entertainmentTmdbRequest(path,params={},attempt=0){
+ const query=new URLSearchParams({language:'es-CL',region:'CL',...params});
+ const response=await fetch(entertainmentTmdbBaseUrl+path+'?'+query.toString(),{method:'GET',headers:{Accept:'application/json'}});
+ if((response.status===429||response.status>=500)&&attempt<3){await entertainmentDelay(Math.min(1000*Math.pow(2,attempt),8000));return entertainmentTmdbRequest(path,params,attempt+1)}
+ if(!response.ok)throw new Error('TMDB respondió con estado '+response.status);
+ return response.json();
+}
+function entertainmentTmdbNormalize(item,type){
+ const date=type==='movie'?item.release_date:item.first_air_date;
+ const genres=(Array.isArray(item.genre_ids)?item.genre_ids:[]).map(id=>entertainmentTmdbGenreLabels[type][id]).filter((value,index,array)=>value&&array.indexOf(value)===index);
+ const posterPath=item.poster_path;
+ return {
+  id:'tmdb:'+type+':'+item.id,provider:'tmdb',providerId:String(item.id),source:'tmdb',catalogSource:'tmdb',
+  title:String(type==='movie'?(item.title||item.original_title):(item.name||item.original_name)||'').trim(),
+  type,year:date&&/^\d{4}/.test(date)?Number(date.slice(0,4)):null,
+  overview:String(item.overview||''),genres,
+  posterUrl:posterPath?entertainmentTmdbImageBaseUrl+posterPath:null,trailerUrl:null,
+  streamingProviders:[],streamingAvailabilityStatus:'error',streamingAvailability:{status:'error',providers:[]}
+ };
+}
+async function entertainmentTmdbFetchPage(type,filters,page){
+ const params={page:String(page),include_adult:'false',sort_by:'popularity.desc'};
+ if(!filters.noYear){
+  params[type==='movie'?'primary_release_date.gte':'first_air_date.gte']=filters.yearFrom+'-01-01';
+  params[type==='movie'?'primary_release_date.lte':'first_air_date.lte']=filters.yearTo+'-12-31';
+ }
+ if(filters.genres.length){
+  const mapping=entertainmentTmdbGenreIds[type]||{};
+  const ids=[...new Set(filters.genres.flatMap(genre=>mapping[genre]||[]))];
+  if(!ids.length)return {results:[],total_pages:0};
+  params.with_genres=ids.join(',');
+ }
+ return entertainmentTmdbRequest('/discover/'+type,params);
+}
+async function entertainmentTmdbDiscover(filters,onProgress=()=>{}){
+ const types=filters.type==='any'?['movie','tv']:[filters.type];
+ const firstPages=await Promise.all(types.map(async type=>({type,data:await entertainmentTmdbFetchPage(type,filters,1)})));
+ const totalPages=firstPages.reduce((sum,entry)=>sum+Math.min(500,Number(entry.data.total_pages)||0),0);
+ let completed=firstPages.reduce((sum,entry)=>sum+(entry.data.total_pages?1:0),0);
+ onProgress({completed,total:totalPages});
+ const results=firstPages.flatMap(entry=>(entry.data.results||[]).map(item=>entertainmentTmdbNormalize(item,entry.type)));
+ const pending=[];
+ firstPages.forEach(({type,data})=>{for(let page=2;page<=Math.min(500,Number(data.total_pages)||0);page++)pending.push({type,page})});
+ for(let index=0;index<pending.length;index+=4){
+  const batch=pending.slice(index,index+4);
+  const pages=await Promise.all(batch.map(async task=>({type:task.type,data:await entertainmentTmdbFetchPage(task.type,filters,task.page)})));
+  pages.forEach(entry=>{results.push(...(entry.data.results||[]).map(item=>entertainmentTmdbNormalize(item,entry.type)));completed++});
+  onProgress({completed,total:totalPages});
+  if(index+4<pending.length)await entertainmentDelay(250);
+ }
+ const unique=new Map();
+ results.forEach(item=>{if(item.title)unique.set(item.id,item)});
+ return [...unique.values()];
+}
 const entertainmentProviders={
  demo:{
   id:'demo',name:'Catálogo de demostración',
@@ -2807,9 +2872,10 @@ const entertainmentProviders={
     return true;
    }).map(item=>({...item,source:'demo',posterUrl:null,trailerUrl:null,streamingProviders:[],streamingAvailabilityStatus:'error'}));
   }
- }
+ },
+ tmdb:{id:'tmdb',name:'TMDB',async discover(filters,onProgress){return entertainmentTmdbDiscover(filters,onProgress)}}
 };
-const entertainmentProviderSettings={activeProvider:'demo'};
+const entertainmentProviderSettings={activeProvider:'tmdb'};
 function getEntertainmentProvider(){return entertainmentProviders[entertainmentProviderSettings.activeProvider]||entertainmentProviders.demo}
 function entertainmentSafeLink(url){return /^https?:\/\//i.test(String(url||''))?String(url):''}
 
@@ -2940,7 +3006,7 @@ function renderEntertainment(){
  const isFavorite=result&&entertainmentFavorites.some(f=>((typeof f==='string'?f:f.id)===result.id));
   const resultMarkup=result?'<div class="card"><div class="entertainment-result"><div class="entertainment-poster">'+poster+'</div><div><h2>'+escapeHTML(result.title)+'</h2><div class="entertainment-meta">'+typeLabel(result)+' · '+escapeHTML(String(result.year||'Año desconocido'))+(result.runtime?' · '+result.runtime+' min':result.seasons?' · '+result.seasons+' temporadas':'')+'</div><p class="entertainment-overview">'+escapeHTML(result.overview||'Sinopsis no disponible.')+'</p><div class="entertainment-tags">'+(result.genres||[]).map(g=>'<span class="entertainment-tag">'+escapeHTML(g)+'</span>').join('')+'</div><div class="entertainment-actions">'+'<a href="#" onclick="return entertainmentOpenTikTokSearch(\''+encodeURIComponent(entertainmentReviewSearchUrl(result))+'\')">Ver reseñas</a>'+'<button type="button" class="entertainment-favorite-button'+(isFavorite?' is-favorite':'')+'" aria-pressed="'+(isFavorite?'true':'false')+'" aria-label="'+(isFavorite?'Quitar de favoritos':'Agregar a favoritos')+'" onclick="toggleEntertainmentFavorite(\''+escapeHTML(result.id)+'\')"><span class="entertainment-favorite-icon" aria-hidden="true">'+(isFavorite?'♥':'♡')+'</span><span>'+(isFavorite?'En favoritos':'Añadir a favoritos')+'</span></button></div>'+entertainmentStreamingMarkup(result)+'</div></div></div>':'<div class="card empty">Todavía no has elegido un título. Configura tus preferencias y gira la ruleta.</div>';
   const favoriteItems=entertainmentFavorites.map(entry=>typeof entry==='string'?(entertainmentPool.find(x=>x.id===entry)||entertainmentDemoCatalog.find(x=>x.id===entry)||{id:entry,title:entry,type:'movie'}):entry).filter(Boolean);
- screen.innerHTML='<div class="entertainment-page"><div class="page-heading"><h1>Entretención 🎬</h1><p>Encuentra algo para ver sin pasar media hora eligiendo.</p></div><section class="entertainment-hero"><div style="font-size:12px;letter-spacing:1.5px;font-weight:700">TU PRÓXIMA HISTORIA</div><div class="entertainment-wheel-stage'+(entertainmentWheelSpinning?' is-spinning':'')+'">'+entertainmentWheelMarkup()+'</div><p class="entertainment-subtitle">'+(entertainmentReady?'Preferencias listas. ¡Que la ruleta decida!':'Primero cuéntanos qué te gustaría ver hoy y prepararemos tu ruleta.')+'</p><button class="entertainment-spin" '+(entertainmentReady&&remaining===0?'disabled':'')+' onclick="'+(entertainmentReady?'spinEntertainment()':'openEntertainmentSetup()')+'" '+(entertainmentWheelSpinning?'disabled':'')+'>'+(entertainmentWheelSpinning?'Girando…':entertainmentReady?(remaining?(entertainmentCurrent?'Otra oportunidad':'Girar la ruleta'):'No quedan títulos'):'Configurar ruleta')+'</button><div class="entertainment-note" style="color:#e8eee9">'+(entertainmentReady?remaining+' títulos disponibles · '+entertainmentShownIds.size+' ya mostrados':'La ruleta se activará después de configurar tus preferencias.')+'</div></section><div class="entertainment-toolbar"><button class="secondary-btn" onclick="openEntertainmentSetup()">⚙️ Cambiar preferencias</button><button class="secondary-btn" onclick="resetEntertainmentSession()">↻ Nueva sesión</button></div>'+(result&&entertainmentResultOpen?renderEntertainmentResultModal(resultMarkup,result):'')+(favoriteItems.length?'<div class="section"><div class="section-title">Mis favoritos ♥</div>'+favoriteItems.map((item,index)=>'<div class="entertainment-favorite-row"><button type="button" class="entertainment-favorite-open" onclick="openEntertainmentFavorite('+index+')"><span>🎞️</span><span><strong>'+escapeHTML(item.title||'Título guardado')+'</strong><small>'+typeLabel(item)+' · '+escapeHTML(String(item.year||''))+'</small></span></button><button class="small-btn" onclick="toggleEntertainmentFavorite(\''+escapeHTML(item.id)+'\')">Quitar</button></div>').join('')+'</div>':'<div class="section"><div class="section-title">Mis favoritos ♥</div><div class="card empty">Guarda aquí las películas y series que quieras ver más adelante.</div></div>')+'<p class="entertainment-note">Versión de pruebas: se utiliza un catálogo de demostración limitado. La conexión con una base de datos externa, los pósteres y la disponibilidad de streaming se incorporarán mediante proveedores intercambiables antes de publicar el módulo.</p></div>'+(entertainmentSetupOpen?renderEntertainmentSetupModal():'');
+ screen.innerHTML='<div class="entertainment-page"><div class="page-heading"><h1>Entretención 🎬</h1><p>Encuentra algo para ver sin pasar media hora eligiendo.</p></div><section class="entertainment-hero"><div style="font-size:12px;letter-spacing:1.5px;font-weight:700">TU PRÓXIMA HISTORIA</div><div class="entertainment-wheel-stage'+(entertainmentWheelSpinning?' is-spinning':'')+'">'+entertainmentWheelMarkup()+'</div><p class="entertainment-subtitle">'+(entertainmentLoading?'Consultando catálogo completo… '+(entertainmentLoadProgress.total?Math.round(entertainmentLoadProgress.completed/entertainmentLoadProgress.total*100):0)+'%':entertainmentReady?'Preferencias listas. ¡Que la ruleta decida!':'Primero cuéntanos qué te gustaría ver hoy y prepararemos tu ruleta.')+'</p><button class="entertainment-spin" '+(entertainmentLoading||entertainmentReady&&remaining===0?'disabled':'')+' onclick="'+(entertainmentLoading?'':entertainmentReady?'spinEntertainment()':'openEntertainmentSetup()')+'" '+(entertainmentWheelSpinning||entertainmentLoading?'disabled':'')+'>'+(entertainmentLoading?'Cargando catálogo…':entertainmentWheelSpinning?'Girando…':entertainmentReady?(remaining?(entertainmentCurrent?'Otra oportunidad':'Girar la ruleta'):'No quedan títulos'):'Configurar ruleta')+'</button><div class="entertainment-note" style="color:#e8eee9">'+(entertainmentReady?remaining+' títulos disponibles · '+entertainmentShownIds.size+' ya mostrados':'La ruleta se activará después de configurar tus preferencias.')+'</div></section><div class="entertainment-toolbar"><button class="secondary-btn" onclick="openEntertainmentSetup()">⚙️ Cambiar preferencias</button><button class="secondary-btn" onclick="resetEntertainmentSession()">↻ Nueva sesión</button></div>'+(result&&entertainmentResultOpen?renderEntertainmentResultModal(resultMarkup,result):'')+(favoriteItems.length?'<div class="section"><div class="section-title">Mis favoritos ♥</div>'+favoriteItems.map((item,index)=>'<div class="entertainment-favorite-row"><button type="button" class="entertainment-favorite-open" onclick="openEntertainmentFavorite('+index+')"><span>🎞️</span><span><strong>'+escapeHTML(item.title||'Título guardado')+'</strong><small>'+typeLabel(item)+' · '+escapeHTML(String(item.year||''))+'</small></span></button><button class="small-btn" onclick="toggleEntertainmentFavorite(\''+escapeHTML(item.id)+'\')">Quitar</button></div>').join('')+'</div>':'<div class="section"><div class="section-title">Mis favoritos ♥</div><div class="card empty">Guarda aquí las películas y series que quieras ver más adelante.</div></div>')+'<p class="entertainment-note">'+(entertainmentProviderSettings.activeProvider==='tmdb'?'Catálogo consultado mediante TMDB. Los títulos se cargan respetando la paginación y los filtros del proveedor.':'Catálogo de demostración limitado; se utiliza como alternativa si el proveedor externo no está disponible.')+'</p></div>'+(entertainmentSetupOpen?renderEntertainmentSetupModal():'');
 }
 function renderEntertainmentSetupModal(){
  const selected=entertainmentFilters||{type:'any',genres:[],yearFrom:1980,yearTo:new Date().getFullYear(),noYear:true};
@@ -2964,12 +3030,21 @@ async function applyEntertainmentSetup(){
  cancelEntertainmentWheelAnimations();if(entertainmentWheelTimer)clearTimeout(entertainmentWheelTimer);entertainmentWheelTimer=null;
  entertainmentSetupOpen=false;entertainmentCurrent=null;entertainmentResultOpen=false;entertainmentShownIds=new Set();entertainmentWheelItems=[];entertainmentWheelRotation=0;entertainmentBallAngle=0;entertainmentBallLanded=false;entertainmentWheelSpinning=false;entertainmentPendingWinner=null;
  try{
+  entertainmentLoading=true;entertainmentLoadProgress={completed:0,total:0};entertainmentPool=[];renderEntertainment();
   const provider=getEntertainmentProvider();
-  entertainmentPool=await provider.discover(entertainmentFilters);
-  entertainmentReady=true;
-  renderEntertainment();
+  entertainmentPool=await provider.discover(entertainmentFilters,progress=>{
+   entertainmentLoadProgress=progress;
+   if(progress.completed===progress.total||progress.completed%8===0)renderEntertainment();
+  });
+  entertainmentReady=true;entertainmentLoading=false;renderEntertainment();
   if(!entertainmentPool.length)alert('No encontramos títulos que coincidan con esos filtros. Puedes cambiar tus preferencias e intentarlo nuevamente.');
- }catch(error){entertainmentReady=false;alert('No fue posible cargar el catálogo. Inténtalo nuevamente.');renderEntertainment()}
+ }catch(error){
+  entertainmentLoading=false;entertainmentReady=false;renderEntertainment();
+  if(entertainmentProviderSettings.activeProvider==='tmdb'&&confirm('No fue posible completar la consulta de TMDB. ¿Quieres usar temporalmente el catálogo de demostración?')){
+   entertainmentProviderSettings.activeProvider='demo';
+   try{entertainmentPool=await getEntertainmentProvider().discover(entertainmentFilters);entertainmentReady=true;renderEntertainment()}catch{alert('Tampoco fue posible cargar el catálogo de demostración.')}
+  }else alert('No fue posible cargar el catálogo completo. Revisa tu conexión e inténtalo nuevamente.');
+ }
 }
 function cancelEntertainmentWheelAnimations(){
  [entertainmentWheelAnimation,entertainmentBallOrbitAnimation,entertainmentBallDropAnimation].forEach(animation=>{if(animation)animation.cancel()});
