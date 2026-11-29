@@ -3019,17 +3019,42 @@ function entertainmentStreamingModality(service){
  if(['ads','with_ads','free_with_ads','ads_supported','gratis_con_publicidad'].includes(value))return 'ads';
  return '';
 }
-function entertainmentStreamingChip(service){
+function entertainmentStreamingPlatformConfig(service){
+ const id=String(service?.providerId??'');
+ const configs={
+  '8':{key:'netflix',package:'com.netflix.mediaclient',playStore:'https://play.google.com/store/apps/details?id=com.netflix.mediaclient',appStore:'https://apps.apple.com/cl/app/netflix/id363590051',search:title=>'https://www.netflix.com/search?q='+encodeURIComponent(title)},
+  '119':{key:'prime',package:'com.amazon.avod.thirdpartyclient',playStore:'https://play.google.com/store/apps/details?id=com.amazon.avod.thirdpartyclient',appStore:'https://apps.apple.com/cl/app/amazon-prime-video/id545519333',search:title=>'https://www.primevideo.com/search/ref=atv_nb_sr?phrase='+encodeURIComponent(title)},
+  '337':{key:'disney',package:'com.disney.disneyplus',playStore:'https://play.google.com/store/apps/details?id=com.disney.disneyplus',appStore:'https://apps.apple.com/cl/app/disney/id1446075923',search:title=>'https://www.disneyplus.com/search/'+encodeURIComponent(title)},
+  '1899':{key:'max',package:'com.wbd.stream',playStore:'https://play.google.com/store/apps/details?id=com.wbd.stream',appStore:'https://apps.apple.com/cl/app/hbo-max-ve-tv-y-pel%C3%ADculas/id1666653815',search:title=>'https://play.max.com/search?q='+encodeURIComponent(title)},
+  '384':{key:'max',package:'com.wbd.stream',playStore:'https://play.google.com/store/apps/details?id=com.wbd.stream',appStore:'https://apps.apple.com/cl/app/hbo-max-ve-tv-y-pel%C3%ADculas/id1666653815',search:title=>'https://play.max.com/search?q='+encodeURIComponent(title)}
+ };
+ return configs[id]||null;
+}
+function entertainmentStreamingPlatformLink(service,item){
+ const config=entertainmentStreamingPlatformConfig(service);
+ const title=String(item?.title||'').trim();
+ if(!config||!title)return null;
+ const url=config.search(title);
+ const isAndroid=typeof navigator!=='undefined'&&/android/i.test(navigator.userAgent||'');
+ if(isAndroid){
+  const destination=url.replace(/^https:\/\//i,'');
+  return {url:'intent://'+destination+'#Intent;scheme=https;package='+config.package+';S.browser_fallback_url='+encodeURIComponent(config.playStore)+';end',target:'_self'};
+ }
+ return {url,target:'_blank',appStore:config.appStore};
+}
+function entertainmentStreamingChip(service,item){
  const objectService=service&&typeof service==='object';
  const name=typeof service==='string'?service:String(service?.name||'Servicio');
+ const platformLink=objectService?entertainmentStreamingPlatformLink(service,item):null;
  const universalLink=objectService?entertainmentSafeLink(service.universalUrl):'';
  const appLink=objectService?entertainmentSafeLink(service.appUrl):'';
  const webLink=objectService?entertainmentSafeLink(service.webUrl):'';
  const storeLink=objectService?entertainmentSafeLink(service.storeUrl):'';
  const appUnavailable=objectService&&(service.appAvailable===false||service.appInstalled===false);
- const link=universalLink||appLink||webLink||(appUnavailable?storeLink:'');
+ const link=platformLink?.url||universalLink||appLink||webLink||(appUnavailable?storeLink:'');
+ const target=platformLink?.target||'_blank';
  return link
-  ?'<a class="entertainment-streaming-chip" href="'+escapeHTML(link)+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir '+escapeHTML(name)+'">'+escapeHTML(name)+'</a>'
+  ?'<a class="entertainment-streaming-chip" href="'+escapeHTML(link)+'" target="'+target+'" rel="noopener noreferrer" aria-label="Abrir '+escapeHTML(name)+' para buscar '+escapeHTML(item?.title||'el título')+'">'+escapeHTML(name)+'</a>'
   :'<span class="entertainment-streaming-chip" aria-label="'+escapeHTML(name)+'">'+escapeHTML(name)+'</span>';
 }
 function entertainmentStreamingMarkup(item){
@@ -3055,9 +3080,9 @@ function entertainmentStreamingMarkup(item){
    grouped[modality||'other'].push(service);
   });
   const sections=Object.keys(labels).filter(key=>grouped[key].length).map(key=>
-   '<div class="entertainment-streaming-group"><span class="entertainment-streaming-group-label">'+labels[key]+'</span><div class="entertainment-streaming-tags">'+grouped[key].map(entertainmentStreamingChip).join('')+'</div></div>'
+   '<div class="entertainment-streaming-group"><span class="entertainment-streaming-group-label">'+labels[key]+'</span><div class="entertainment-streaming-tags">'+grouped[key].map(service=>entertainmentStreamingChip(service,item)).join('')+'</div></div>'
   ).join('');
-  const other=grouped.other.length?'<div class="entertainment-streaming-tags">'+grouped.other.map(entertainmentStreamingChip).join('')+'</div>':'';
+  const other=grouped.other.length?'<div class="entertainment-streaming-tags">'+grouped.other.map(service=>entertainmentStreamingChip(service,item)).join('')+'</div>':'';
   content=sections+other;
  }
  return '<div class="entertainment-streaming"><strong class="entertainment-streaming-title">Dónde verla</strong>'+content+'</div>';
