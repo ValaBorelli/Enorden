@@ -1115,30 +1115,15 @@ let notesSelectedColor='note-yellow',notesSelectedScope='personal',notesModalSta
 let entertainmentSetupOpen=false,entertainmentReady=false,entertainmentFilters=null,entertainmentLoading=false,entertainmentLoadProgress={completed:0,total:0};
 const entertainmentPlatformOptions=[
  {name:'Apple TV',ids:[350,2]},
- {name:'BroadwayHD',ids:[554]},
  {name:'Crunchyroll',ids:[283]},
- {name:'Cultpix',ids:[692]},
- {name:'Curiosity Stream',ids:[190]},
- {name:'Dekkoo',ids:[444]},
  {name:'Disney+',ids:[337]},
- {name:'DocAlliance Films',ids:[569]},
- {name:'DOCSVILLE',ids:[475]},
- {name:'Filmzie',ids:[559]},
- {name:'Hoichoi',ids:[315]},
- {name:'Magellan TV',ids:[551]},
- {name:'Max',ids:[1899,384]},
+ {name:'HBO Max',ids:[1899,384]},
  {name:'Mercado Play',ids:[2302]},
  {name:'MUBI',ids:[11]},
  {name:'Netflix',ids:[8,175,1796]},
  {name:'Paramount+',ids:[531,2303,2304,2616]},
- {name:'Plex',ids:[538]},
  {name:'Pluto TV',ids:[300]},
  {name:'Prime Video',ids:[9,119,10]},
- {name:'Sun Nxt',ids:[309]},
- {name:'True Story',ids:[567]},
- {name:'ViX',ids:[457,1866]},
- {name:'WeTV',ids:[509]},
- {name:'WOW Presents Plus',ids:[546]},
 ];
 let entertainmentSetupDraft=null;
 let entertainmentPool=[],entertainmentCurrent=null,entertainmentShownIds=new Set(),entertainmentFavorites=JSON.parse(localStorage.getItem('enorden_entertainment_favorites')||'[]');
@@ -2944,10 +2929,18 @@ async function entertainmentTmdbFetchPage(type,filters,page){
   if(!ids.length)return {results:[],total_pages:0};
   params.with_genres=ids.join('|');
  }
- if(Array.isArray(filters.platforms)&&filters.platforms.length){
+ const selectedPlatforms=Array.isArray(filters.platforms)?[...new Set(filters.platforms.map(Number).filter(Number.isInteger))]:[];
+ const includeOtherPlatforms=filters.otherPlatforms===true;
+ if(selectedPlatforms.length||includeOtherPlatforms){
   params.watch_region='CL';
-  params.with_watch_providers=filters.platforms.join('|');
   params.with_watch_monetization_types='flatrate|rent|buy';
+  if(includeOtherPlatforms){
+   const namedPlatformIds=[...new Set(entertainmentPlatformOptions.flatMap(platform=>platform.ids))];
+   const excludedPlatformIds=namedPlatformIds.filter(id=>!selectedPlatforms.includes(id));
+   if(excludedPlatformIds.length)params.without_watch_providers=excludedPlatformIds.join('|');
+  }else{
+   params.with_watch_providers=selectedPlatforms.join('|');
+  }
  }
  return entertainmentTmdbRequest('/discover/'+type,params);
 }
@@ -3161,7 +3154,7 @@ function renderEntertainment(){
 function renderEntertainmentSetupModal(){
  const selected=entertainmentSetupDraft||entertainmentFilters||{type:'any',genres:[],yearFrom:1980,yearTo:new Date().getFullYear(),noYear:true,platforms:[]};
  const selectedPlatforms=Array.isArray(selected.platforms)?selected.platforms.map(String):[];
- const platformMarkup=entertainmentPlatformOptions.map(platform=>'<label class="entertainment-platform-option"><input type="checkbox" name="entertainmentPlatform" value="'+platform.ids.join(',')+'" '+(platform.ids.some(id=>selectedPlatforms.includes(String(id)))?'checked':'')+'><span>'+escapeHTML(platform.name)+'</span></label>').join('');
+ const platformMarkup=entertainmentPlatformOptions.map(platform=>'<label class="entertainment-platform-option"><input type="checkbox" name="entertainmentPlatform" value="'+platform.ids.join(',')+'" '+(platform.ids.some(id=>selectedPlatforms.includes(String(id)))?'checked':'')+'><span>'+escapeHTML(platform.name)+'</span></label>').join('')+'<label class="entertainment-platform-option"><input type="checkbox" name="entertainmentPlatform" value="other" '+(selected.otherPlatforms?'checked':'')+'><span>Otros</span></label>';
  return '<div class="entertainment-modal-layer" onclick="if(event.target===this)cancelEntertainmentSetup()"><div class="entertainment-modal" role="dialog" aria-modal="true" aria-labelledby="entertainmentSetupTitle"><div class="entertainment-modal-head"><h2 id="entertainmentSetupTitle">Entretención</h2><button class="entertainment-modal-close" onclick="cancelEntertainmentSetup()" aria-label="Cerrar">×</button></div><div class="entertainment-form-section"><strong>¿Qué quieres ver?</strong><div class="entertainment-type-options"><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="movie" '+(selected.type==='movie'?'checked':'')+'><span>🎬 Película</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="tv" '+(selected.type==='tv'?'checked':'')+'><span>📺 Serie</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="any" '+(selected.type==='any'?'checked':'')+'><span>Me da igual</span></label></div></div><div class="entertainment-form-section"><strong>¿Qué géneros te interesan hoy?</strong><div class="entertainment-genre-grid">'+entertainmentGenres.map(g=>'<label class="entertainment-genre"><input type="checkbox" name="entertainmentGenre" value="'+escapeHTML(g)+'" '+(selected.genres.includes(g)?'checked':'')+'> '+escapeHTML(g)+'</label>').join('')+'</div><p class="entertainment-note">Si eliges varios géneros, aparecerán títulos que coincidan con cualquiera de ellos o con una combinación.</p></div><div class="entertainment-form-section"><strong>Elije tus plataformas</strong><div class="entertainment-platform-grid">'+platformMarkup+'</div></div><div class="entertainment-form-section"><strong>¿De qué época?</strong><label class="entertainment-no-year"><input id="entertainmentNoYear" type="checkbox" '+(selected.noYear?'checked':'')+' onchange="toggleEntertainmentYearFields()"> No me importa el año</label><div class="entertainment-year-row" id="entertainmentYearFields" '+(selected.noYear?'style="opacity:.45"':'')+'><label>Desde<input id="entertainmentYearFrom" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearFrom+'" '+(selected.noYear?'disabled':'')+'></label><label>Hasta<input id="entertainmentYearTo" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearTo+'" '+(selected.noYear?'disabled':'')+'></label></div></div><div class="entertainment-modal-actions"><button class="secondary-btn" onclick="cancelEntertainmentSetup()">Cancelar</button><button class="primary-btn" onclick="applyEntertainmentSetup()">Listo</button></div></div></div>';
 }
 function toggleEntertainmentYearFields(){
@@ -3179,12 +3172,13 @@ async function applyEntertainmentSetup(){
  const type=document.querySelector('input[name="entertainmentType"]:checked')?.value||'any';
  const genres=[...document.querySelectorAll('input[name="entertainmentGenre"]:checked')].map(x=>x.value);
  const platformInputs=[...document.querySelectorAll('input[name="entertainmentPlatform"]:checked')];
- const platforms=platformInputs.length?platformInputs.flatMap(x=>x.value.split(',')).filter(Boolean).map(Number).filter(Number.isInteger):[];
+ const otherPlatforms=platformInputs.some(x=>x.value==='other');
+ const platforms=platformInputs.filter(x=>x.value!=='other').flatMap(x=>x.value.split(',')).filter(Boolean).map(Number).filter(Number.isInteger);
  const noYear=document.getElementById('entertainmentNoYear').checked;
  const yearFrom=noYear?1888:Number(document.getElementById('entertainmentYearFrom').value);
  const yearTo=noYear?new Date().getFullYear():Number(document.getElementById('entertainmentYearTo').value);
  if(!noYear&&(!Number.isInteger(yearFrom)||!Number.isInteger(yearTo)||yearFrom<1888||yearTo>new Date().getFullYear()||yearFrom>yearTo)){alert('Revisa el rango de años.');return}
- entertainmentFilters={type,genres,yearFrom,yearTo,noYear,platforms:[...new Set(platforms)]};
+ entertainmentFilters={type,genres,yearFrom,yearTo,noYear,platforms:[...new Set(platforms)],otherPlatforms};
  entertainmentSetupDraft=null;
  cancelEntertainmentWheelAnimations();if(entertainmentWheelTimer)clearTimeout(entertainmentWheelTimer);entertainmentWheelTimer=null;
  entertainmentSetupOpen=false;entertainmentCurrent=null;entertainmentResultOpen=false;entertainmentShownIds=new Set();entertainmentWheelItems=[];entertainmentWheelRotation=0;entertainmentBallAngle=0;entertainmentBallLanded=false;entertainmentWheelSpinning=false;entertainmentPendingWinner=null;
