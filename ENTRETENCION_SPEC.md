@@ -79,7 +79,8 @@ Se conservará internamente la referencia de la última actualización exitosa d
 - Año: rango desde/hasta o cualquier año.
 - Plataformas disponibles: el usuario podrá seleccionar en cada configuración de la ruleta las plataformas de streaming a las que tiene acceso.
 - El filtro de plataformas será temporal y aplicará únicamente a la sesión de ruleta en curso; no se guardará como preferencia permanente del usuario.
-- Los títulos elegibles deberán estar disponibles en al menos una de las plataformas seleccionadas, en la región configurada (inicialmente Chile) y bajo modalidad de suscripción incluida («flatrate»). No se considerarán opciones de alquiler o compra para este filtro.
+- Los títulos elegibles deberán estar disponibles en al menos una de las plataformas seleccionadas, en la región configurada (inicialmente Chile) y bajo cualquiera de estas modalidades: suscripción incluida («flatrate»), alquiler («rent») o compra («buy»).
+- La selección de plataformas no limitará los títulos a los incluidos en una suscripción: también serán elegibles los contenidos que solo estén disponibles para alquilar o comprar en alguna de las plataformas seleccionadas.
 - Si no se selecciona ninguna plataforma, el filtro de plataformas no restringirá el catálogo.
 - La selección se podrá modificar desde la configuración antes de girar o continuar la sesión, respetando las reglas existentes de aplicar cambios solo al pulsar «Listo» y conservar el estado al cancelar.
 - Los filtros se aplicarán sobre el catálogo consultable completo.
