@@ -1115,15 +1115,29 @@ let notesSelectedColor='note-yellow',notesSelectedScope='personal',notesModalSta
 let entertainmentSetupOpen=false,entertainmentReady=false,entertainmentFilters=null,entertainmentLoading=false,entertainmentLoadProgress={completed:0,total:0};
 const entertainmentPlatformOptions=[
  {name:'Apple TV',ids:[350,2]},
+ {name:'BroadwayHD',ids:[554]},
  {name:'Crunchyroll',ids:[283]},
+ {name:'Cultpix',ids:[692]},
  {name:'Curiosity Stream',ids:[190]},
- {name:'Disney+',ids:[337]},
+ {name:'Dekkoo',ids:[444]},
+ {name:'Disney+',ids:[337,122]},
+ {name:'DOCSVILLE',ids:[475]},
+ {name:'Filmzie',ids:[559]},
+ {name:'Hoichoi',ids:[315]},
+ {name:'Magellan TV',ids:[551]},
  {name:'Max',ids:[1899,384]},
- {name:'MUBI',ids:[11]},
- {name:'Netflix',ids:[8]},
+ {name:'Mercado Play',ids:[2302]},
+ {name:'MUBI',ids:[11,201]},
+ {name:'Netflix',ids:[8,175,1796]},
  {name:'Paramount+',ids:[531,2303,2616]},
+ {name:'Plex',ids:[538]},
  {name:'Pluto TV',ids:[300]},
- {name:'Prime Video',ids:[9,119,10]},
+ {name:'Prime Video',ids:[9,119,10,613]},
+ {name:'Sun Nxt',ids:[309]},
+ {name:'True Story',ids:[567]},
+ {name:'ViX',ids:[457,1866]},
+ {name:'WeTV',ids:[509]},
+ {name:'WOW Presents Plus',ids:[546]},
  {name:'Zee5',ids:[232]}
 ];
 let entertainmentSetupDraft=null;
@@ -3148,7 +3162,7 @@ function renderEntertainmentSetupModal(){
  const selected=entertainmentSetupDraft||entertainmentFilters||{type:'any',genres:[],yearFrom:1980,yearTo:new Date().getFullYear(),noYear:true,platforms:[]};
  const selectedPlatforms=Array.isArray(selected.platforms)?selected.platforms.map(String):[];
  const platformMarkup=entertainmentPlatformOptions.map(platform=>'<label class="entertainment-platform-option"><input type="checkbox" name="entertainmentPlatform" value="'+platform.ids.join(',')+'" '+(platform.ids.some(id=>selectedPlatforms.includes(String(id)))?'checked':'')+'><span>'+escapeHTML(platform.name)+'</span></label>').join('');
- return '<div class="entertainment-modal-layer" onclick="if(event.target===this)cancelEntertainmentSetup()"><div class="entertainment-modal" role="dialog" aria-modal="true" aria-labelledby="entertainmentSetupTitle"><div class="entertainment-modal-head"><h2 id="entertainmentSetupTitle">Entretención</h2><button class="entertainment-modal-close" onclick="cancelEntertainmentSetup()" aria-label="Cerrar">×</button></div><div class="entertainment-form-section"><strong>¿Qué quieres ver?</strong><div class="entertainment-type-options"><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="movie" '+(selected.type==='movie'?'checked':'')+'><span>🎬 Película</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="tv" '+(selected.type==='tv'?'checked':'')+'><span>📺 Serie</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="any" '+(selected.type==='any'?'checked':'')+'><span>Me da igual</span></label></div></div><div class="entertainment-form-section"><strong>¿Qué géneros te interesan hoy?</strong><div class="entertainment-genre-grid">'+entertainmentGenres.map(g=>'<label class="entertainment-genre"><input type="checkbox" name="entertainmentGenre" value="'+escapeHTML(g)+'" '+(selected.genres.includes(g)?'checked':'')+'> '+escapeHTML(g)+'</label>').join('')+'</div><p class="entertainment-note">Si eliges varios géneros, aparecerán títulos que coincidan con cualquiera de ellos o con una combinación.</p></div><div class="entertainment-form-section"><strong>¿En qué plataformas tienes acceso?</strong><div class="entertainment-platform-grid">'+platformMarkup+'</div></div><div class="entertainment-form-section"><strong>¿De qué época?</strong><label class="entertainment-no-year"><input id="entertainmentNoYear" type="checkbox" '+(selected.noYear?'checked':'')+' onchange="toggleEntertainmentYearFields()"> No me importa el año</label><div class="entertainment-year-row" id="entertainmentYearFields" '+(selected.noYear?'style="opacity:.45"':'')+'><label>Desde<input id="entertainmentYearFrom" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearFrom+'" '+(selected.noYear?'disabled':'')+'></label><label>Hasta<input id="entertainmentYearTo" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearTo+'" '+(selected.noYear?'disabled':'')+'></label></div></div><div class="entertainment-modal-actions"><button class="secondary-btn" onclick="cancelEntertainmentSetup()">Cancelar</button><button class="primary-btn" onclick="applyEntertainmentSetup()">Listo</button></div></div></div>';
+ return '<div class="entertainment-modal-layer" onclick="if(event.target===this)cancelEntertainmentSetup()"><div class="entertainment-modal" role="dialog" aria-modal="true" aria-labelledby="entertainmentSetupTitle"><div class="entertainment-modal-head"><h2 id="entertainmentSetupTitle">Entretención</h2><button class="entertainment-modal-close" onclick="cancelEntertainmentSetup()" aria-label="Cerrar">×</button></div><div class="entertainment-form-section"><strong>¿Qué quieres ver?</strong><div class="entertainment-type-options"><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="movie" '+(selected.type==='movie'?'checked':'')+'><span>🎬 Película</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="tv" '+(selected.type==='tv'?'checked':'')+'><span>📺 Serie</span></label><label class="entertainment-type-option"><input type="radio" name="entertainmentType" value="any" '+(selected.type==='any'?'checked':'')+'><span>Me da igual</span></label></div></div><div class="entertainment-form-section"><strong>¿Qué géneros te interesan hoy?</strong><div class="entertainment-genre-grid">'+entertainmentGenres.map(g=>'<label class="entertainment-genre"><input type="checkbox" name="entertainmentGenre" value="'+escapeHTML(g)+'" '+(selected.genres.includes(g)?'checked':'')+'> '+escapeHTML(g)+'</label>').join('')+'</div><p class="entertainment-note">Si eliges varios géneros, aparecerán títulos que coincidan con cualquiera de ellos o con una combinación.</p></div><div class="entertainment-form-section"><strong>Elije tus plataformas</strong><div class="entertainment-platform-grid">'+platformMarkup+'</div></div><div class="entertainment-form-section"><strong>¿De qué época?</strong><label class="entertainment-no-year"><input id="entertainmentNoYear" type="checkbox" '+(selected.noYear?'checked':'')+' onchange="toggleEntertainmentYearFields()"> No me importa el año</label><div class="entertainment-year-row" id="entertainmentYearFields" '+(selected.noYear?'style="opacity:.45"':'')+'><label>Desde<input id="entertainmentYearFrom" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearFrom+'" '+(selected.noYear?'disabled':'')+'></label><label>Hasta<input id="entertainmentYearTo" type="number" min="1888" max="'+new Date().getFullYear()+'" value="'+selected.yearTo+'" '+(selected.noYear?'disabled':'')+'></label></div></div><div class="entertainment-modal-actions"><button class="secondary-btn" onclick="cancelEntertainmentSetup()">Cancelar</button><button class="primary-btn" onclick="applyEntertainmentSetup()">Listo</button></div></div></div>';
 }
 function toggleEntertainmentYearFields(){
  const noYear=document.getElementById('entertainmentNoYear')?.checked;
