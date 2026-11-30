@@ -248,7 +248,6 @@ La migración se hará de uno en uno. Cada módulo tendrá su propio proceso ENT
 ---
 
 ## 5. Ficha reutilizable por módulo
-
 Copiar esta ficha para cada módulo del inventario. No asumir que un módulo está listo para migrarse antes de completar su diagnóstico y dependencias.
 
 | Módulo | Estado inicial | Dependencias principales | Prioridad aprobada | Estado |
@@ -497,8 +496,7 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
   - Identificados módulos/áreas con bajo acoplamiento funcional actual: Listas (productos y secciones, almacenamiento local propio en enorden_products, aunque actualmente comparte save()); Notas (persistencia propia e identidad local de propietario; sin dependencia funcional válida con Chat según decisión vigente); Chat (datos propios y reconocimiento de voz del navegador, pero usa notificaciones); Entretención (catálogo/favoritos/caché propios y proveedor externo, con vínculo al Calendario).
   - Identificados riesgos/prerrequisitos relevantes:
     - La migración de events no puede tratarse como exclusiva de Calendario sin contratos de escritura/lectura para Tareas, Rutinas y Entretención.
-    - La migración de save() y de los repositorios debe preservar claves, formatos, IDs, relaciones, plantillas, fechas y datos ya guardados; no se debe cambiar el formato ni mover datos sin estrategia de compatibilidad y respaldo.
-    - Notificaciones necesita un contrato transversal, pero cada módulo conserva la regla que decide cuándo emitirlas.
+    - La migración de save() y de los repositorios debe preservar claves, formatos, IDs, relaciones, plantillas, fechas y datos ya guardados; no se debe cambiar el formato ni mover datos sin estrategia de compatibilidad y respaldo.    - Notificaciones necesita un contrato transversal, pero cada módulo conserva la regla que decide cuándo emitirlas.
     - Identidad, perfil y hogar son hoy datos locales parcialmente simulados; no equivalen a autenticación/autorización multiusuario.
     - Compartidos tiene datos locales y UI de participantes/solicitudes; invitaciones, permisos y sincronización reales requieren backend, como indica su especificación.
     - Rutinas depende de temporizadores del navegador para alarmas activas; la ejecución fiable con aplicación cerrada requiere adaptador/infraestructura de plataforma todavía no implementada.
@@ -737,3 +735,10 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
   - Comparación final: `EnOrden-Desarrollo` está 21 commits adelante y 0 detrás de `main`.
   - Los archivos diferentes siguen siendo únicamente documentación; no aparecen archivos de aplicación en la comparación.
 - Estado: aclaración añadida; no cambia el resultado BLOQUEADO de MIG-0005 ni amplía el alcance autorizado.
+
+#### ACLARACIÓN DE FORMATO — SHA de main en MIG-0005
+
+- Fecha: 2026-11-30.
+- Proceso relacionado: MIG-0005.
+- La línea anterior que contiene el SHA de main tiene un delimitador de código mal cerrado. Su lectura correcta es: SHA de main: 7316c1098f2972481470bef18bc7b067c7cf7845.
+- Esta corrección es solo de formato; no altera los resultados ni el estado BLOQUEADO del proceso.
