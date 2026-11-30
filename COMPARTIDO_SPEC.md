@@ -1,18 +1,18 @@
-# EnOrden — Especificación funcional de Compartido
+# Tareas → Compartidos — Especificación funcional de Proyectos Compartidos
 
 Estado: definición acordada para la primera versión local.
 Rama de desarrollo: EnOrden-Desarrollo.
-Este documento es la referencia funcional para implementar el módulo Compartido. No debe interpretarse como autorización para publicar en producción.
+Este documento define el comportamiento de la página **Compartidos**, que forma parte del módulo **Tareas**, y de los proyectos colaborativos que se crean desde ella. No debe interpretarse como autorización para publicar en producción.
 
 ## 1. Propósito y separación
 
-Compartido es un sistema independiente de proyectos colaborativos. No es una categoría de las tareas normales ni una extensión de Personal o Familia.
+Compartidos es una página interna del módulo Tareas dedicada a crear, organizar y administrar proyectos colaborativos. No es una categoría de las tareas normales ni una extensión de Personal o Familia.
 
 - Cada usuario tiene una única página/espacio Compartido.
 - En esa página ve un listado de proyectos que creó y proyectos de otras personas en los que participa y tiene acceso.
 - Los proyectos no son tareas normales y no deben aparecer en Personal, Familia, Mi día, Todas, Asignadas, calendario ni plantillas de tareas normales.
 - Desde Compartido no se pueden crear tareas normales.
-- Las tareas y subtareas propias de un proyecto pertenecen al sistema del proyecto y no se mezclan con el módulo Tareas.
+- Las tareas y subtareas propias de un proyecto pertenecen al subsistema de proyectos de Tareas. Se mantienen separadas de las tareas normales, sus vistas, plantillas y reglas; no se mezclan con Personal, Familia ni Mi Día.
 - La creación de proyectos se realiza exclusivamente desde la página principal Compartido.
 - La categoría heredada «Tareas Compartido» del editor de tareas normales debe retirarse al integrar el nuevo sistema de proyectos. Los registros antiguos con scope=shared no deben convertirse silenciosamente en proyectos ni mezclarse con ellos; cualquier migración debe tratarse explícitamente.
 
@@ -72,7 +72,7 @@ La página individual tendrá tres espacios principales, independientes del rest
 2. **Pizarra del equipo:** espacio visual para recordatorios y anotaciones espontáneas.
 3. **Chat del proyecto:** conversación grupal entre todos los participantes.
 
-- Los tres espacios pertenecen exclusivamente al proyecto y no se conectan con las tareas normales, el calendario, las notas ni el chat general de EnOrden.
+- Los tres espacios pertenecen exclusivamente al proyecto y no se conectan con las tareas normales, el calendario, las notas ni el módulo Chat general de EnOrden.
 - La página se genera desde una plantilla común de EnOrden y debe conservar una presentación consistente en teléfonos, tabletas y computadores.
 - Los controles visuales, botones, menús, ventanas, selectores y demás elementos de interfaz deben ser componentes propios de EnOrden siempre que la plataforma lo permita. No se deben utilizar controles nativos del navegador o del sistema operativo como sustitutos de componentes que puedan implementarse dentro de la aplicación.
 - Las limitaciones inevitables del sistema operativo (por ejemplo, el teclado virtual o físico utilizado para introducir texto) no deben confundirse con la interfaz de EnOrden; la aplicación debe controlar su editor, presentación, validaciones y acciones.
@@ -216,7 +216,7 @@ Futuro:
 
 ## 9. Principios de implementación
 
-- Compartido debe permanecer separado del módulo Tareas.
+- Compartidos es una página del módulo Tareas, no un módulo independiente. Sus proyectos tienen una experiencia, reglas y datos propios, que deben mantenerse separados de las tareas normales dentro del mismo módulo.
 - No crear proyectos desde el editor normal de tareas.
 - No mostrar tareas de proyectos en páginas normales.
 - No conceder acceso solo por abrir un enlace.
