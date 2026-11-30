@@ -1130,9 +1130,9 @@ Antes de iniciar el siguiente módulo, verificar:
 
 ---
 
-## 11. Punto 6 — Mensajes oficiales de inicio para cada chat — versión corregida pendiente de aprobación — 2026-11-30
+## 11. Punto 6 — Mensajes oficiales de inicio para cada chat — versión autocontenida APROBADA por Vale — 2026-11-30
 
-**Antecedente de aprobación:** Vale aprobó el principio de utilizar 12 mensajes individuales, uno por migración, sin una autorización global de cambios. La estructura de la primera versión fue posteriormente observada por Vale y solicitada su corrección. Los mensajes autocontenidos que aparecen en esta sección son la nueva versión propuesta y quedan pendientes de aprobación. Cada etapa mantiene su autorización específica.
+**Aprobación de Vale:** “Ahora si, aprobado.” Vale aprueba la versión corregida y autocontenida de los 12 mensajes de inicio que aparecen en la sección 11.3. Cada mensaje puede copiarse íntegro y utilizarse por separado en un chat nuevo. Esta aprobación corresponde a la estructura y contenido de los mensajes; no autoriza crear/reanudar Codespaces, iniciar una migración, modificar código ni realizar acciones sobre main. Cada etapa conserva su aprobación específica de alcance.
 
 ### 11.1. Secuencia y regla de uso
 
@@ -2316,7 +2316,7 @@ Al cerrar o interrumpir la sesión, deja el registro correspondiente en MIGRACIO
 - Punto 3 — Protocolo de Codespaces: **APROBADO por Vale el 2026-11-30**.
 - Punto 4 — Bitácora y continuidad entre chats: **APROBADO por Vale el 2026-11-30**.
 - Punto 5 — Control de calidad y seguridad: **APROBADO por Vale el 2026-11-30**.
-- Punto 6 — Primera versión de los mensajes: aprobada el 2026-11-30; sustituida por la rectificación solicitada por Vale el mismo día. La versión autocontenida de la sección 11.3 queda **PENDIENTE de revisión y aprobación por Vale**.
-- Estado general de la planificación: PUNTOS 1 A 5 APROBADOS; PUNTO 6 (mensajes autocontenidos corregidos) PENDIENTE de aprobación. También queda pendiente la revisión inicial de facturación/cuota de GitHub antes de iniciar la primera migración.
+- Punto 6 — Primera versión sustituida por solicitud de Vale; versión autocontenida corregida de la sección 11.3: **APROBADA por Vale el 2026-11-30**.
+- Estado general de la planificación: PUNTOS 1 A 6 APROBADOS. Sigue pendiente la revisión inicial de facturación/cuota de GitHub antes de iniciar la primera migración.
 - Esta aprobación no crea ni reanuda Codespaces, no instala dependencias, no abre una ENTRADA de implementación, no modifica código de aplicación y no autoriza cambios en `main`.
-- Próximo paso: revisar y aprobar la versión autocontenida de los 12 mensajes. En paralelo, realizar con Vale la revisión de facturación, cuotas, almacenamiento y configuración de gasto cero de GitHub. Solo después, y con autorización expresa de Vale, podrá comenzar el chat de Migración 1.
+- Próximo paso: realizar con Vale la revisión de facturación, cuotas, almacenamiento y configuración de gasto cero de GitHub. Solo después, y con autorización expresa de Vale, podrá comenzar el chat de Migración 1.
