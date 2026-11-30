@@ -237,8 +237,7 @@ La migración se hará de uno en uno. Cada módulo tendrá su propio proceso ENT
 
 - [ ] Registrar ENTRADA de preparación de publicación.
 - [ ] Confirmar alcance del PR y archivos incluidos.
-- [ ] Revisar pruebas, cambios y Deploy Preview.- [ ] Presentar el resultado a Vale y esperar autorización expresa para integrar en `main`.
-- [ ] Solo si Vale autoriza, realizar el merge mediante el flujo aprobado.
+- [ ] Revisar pruebas, cambios y Deploy Preview.- [ ] Presentar el resultado a Vale y esperar autorización expresa para integrar en `main`.- [ ] Solo si Vale autoriza, realizar el merge mediante el flujo aprobado.
 - [ ] Registrar SHA publicado.
 - [ ] Seguir `ENORDEN_RULES.md` para evaluar y, si corresponde, sincronizar `EnOrden-Desarrollo` desde `main`.
 - [ ] Si hay divergencias o cambios exclusivos, detenerse y pedir instrucciones.
@@ -478,7 +477,6 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Estado: EN CURSO
 
 #### SALIDA — MIG-0002 — Mapa de dependencias y propuesta de orden
-
 - Fecha y hora: 2026-11-30 (hora local de cierre; hora exacta no registrada).
 - Entrada relacionada: ENTRADA — MIG-0002 — Mapa de dependencias y propuesta de orden.
 - Estado final: COMPLETADO PARCIALMENTE — análisis y propuesta elaborados; presentación y aprobación de Vale pendientes. La Etapa 1 no se considera cerrada hasta validar el mapa y la secuencia.
@@ -690,3 +688,38 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Aprobación de Vale / referencia: solicitud de continuar y realizar la comprobación acordada en esta sesión, después de pedir el cierre de la sesión anterior y el reingreso para la prueba.
 - Responsable o chat que inicia: ChatGPT — continuación de EnOrden.
 - Estado: EN CURSO.
+
+#### SALIDA — MIG-0005 — Revalidación del entorno para retomar Etapa 3
+
+- Fecha y hora: 2026-11-30, hora local de esta sesión.
+- Entrada relacionada: MIG-0005.
+- Estado final: BLOQUEADO.
+- Trabajo realizado:
+  - Se revisaron nuevamente `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md) y `MIGRACION_CHECKLIST.md`. Se confirmó que la migración debe seguir siendo progresiva, con alcance específico aprobado, preservación del funcionamiento/datos y sin tocar `main`.
+  - Se confirmó que `EnOrden-Desarrollo` existe.
+  - Se compararon las ramas: `EnOrden-Desarrollo` está 20 commits adelante y 0 detrás de `main`. La comparación lista únicamente los nueve documentos ya modificados en el proceso de documentación; no aparecen archivos de aplicación en las diferencias.
+  - Se confirmó que `main` permanece en `7316c1098f2972481470bef18bc7b067c7cf7845`.
+  - Se probó desde el entorno de ejecución la resolución DNS y el acceso HTTP a `registry.npmjs.org` y `github.com).
+- Archivos y recursos creados: ninguno.
+- Archivos y recursos modificados: únicamente `MIGRACION_CHECKLIST.md` para registrar ENTRADA y SALIDA de MIG-0005.
+- Archivos y recursos movidos o eliminados: ninguno.
+- Pruebas ejecutadas y resultados:
+  - `getent ahosts registry.npmjs.org`: sin direcciones; código de salida 2.
+  - `curl -I https://registry.npmjs.org/vite` (límite 8 segundos): falló con `curl: (6) Could not resolve host: registry.npmjs.org`; código de salida 6.
+  - `getent ahosts github.com`: sin direcciones; código de salida 2.
+  - `curl -I https://github.com` (límite 8 segundos): falló con `curl: (6) Could not resolve host: github.com`; código de salida 6.
+  - El conector GitHub sí pudo consultar el repositorio y sus documentos. Esta conectividad del conector no equivale a conectividad DNS del entorno de ejecución.
+- Pruebas no ejecutadas: `npm view`, `npm install), build Vite, servidor local, pruebas de navegador, rutas/recursos, regresión funcional y Deploy Preview. No se ejecutaron porque el entorno no puede resolver los dominios necesarios.
+- Revisión visual / Deploy Preview: no realizada.
+- Problemas o desviaciones: el bloqueo DNS continúa en este entorno. No hay evidencia de que el problema se haya recuperado. La prueba de hoy confirma que el entorno de ejecución todavía no puede resolver ni GitHub ni npm.
+- Decisiones tomadas y por quién: se mantiene bloqueada la implementación de Etapa 3 hasta disponer de una vía real de ejecución con acceso a GitHub y al registro npm. No se crea un workflow, no se configura Codespaces y no se incorpora ninguna herramienta o proveedor adicional.
+- Pendientes:
+  - Volver a evaluar una vía de ejecución cuando cambien las herramientas o la conectividad disponible.
+  - Si se dispone de un entorno con conectividad, abrir una nueva ENTRADA que haga referencia a MIG-0004 y verificar nuevamente las ramas antes de implementar la preparación autorizada.
+  - No iniciar la migración de Listas.
+- Riesgos conocidos: intentar construir una configuración Vite sin poder instalar/verificar la dependencia ni probar el arranque dejaría una estructura no comprobada y podría comprometer la aplicación web.
+- Rama y SHA final: `EnOrden-Desarrollo`; SHA del commit que registró esta SALIDA se verificará después de guardar. SHA de `main`: `7316c1098f2972481470bef18bc7b067c7cf7845`.
+- Siguiente paso concreto: mantener Etapa 3 bloqueada. No hay una prueba adicional útil que pueda ejecutarse desde este mismo entorno mientras siga sin resolver los dominios.
+- Instrucciones para retomar: no reutilizar MIG-0005. Al cambiar el entorno o disponer de una terminal conectada, abrir un nuevo proceso ENTRADA, revisar las reglas y la bitácora y probar la conectividad antes de instalar o modificar cualquier archivo.
+- Aclaración de formato sobre la ENTRADA de MIG-0005: la referencia `MIGRACION_CHECKLIST.md)` contiene un paréntesis de cierre accidental; el archivo involucrado es `MIGRACION_CHECKLIST.md`. El paréntesis que aparece tras `main)` cierra la frase y no forma parte del nombre de la rama.
+- Estado de MIG-0005: BLOQUEADO; ENTRADA y SALIDA registradas.
