@@ -237,8 +237,7 @@ La migración se hará de uno en uno. Cada módulo tendrá su propio proceso ENT
 
 - [ ] Registrar ENTRADA de preparación de publicación.
 - [ ] Confirmar alcance del PR y archivos incluidos.
-- [ ] Revisar pruebas, cambios y Deploy Preview.- [ ] Presentar el resultado a Vale y esperar autorización expresa para integrar en `main`.- [ ] Solo si Vale autoriza, realizar el merge mediante el flujo aprobado.
-- [ ] Registrar SHA publicado.
+- [ ] Revisar pruebas, cambios y Deploy Preview.- [ ] Presentar el resultado a Vale y esperar autorización expresa para integrar en `main`.- [ ] Solo si Vale autoriza, realizar el merge mediante el flujo aprobado.- [ ] Registrar SHA publicado.
 - [ ] Seguir `ENORDEN_RULES.md` para evaluar y, si corresponde, sincronizar `EnOrden-Desarrollo` desde `main`.
 - [ ] Si hay divergencias o cambios exclusivos, detenerse y pedir instrucciones.
 - [ ] Verificar y registrar el resultado de la sincronización.
@@ -477,8 +476,7 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Estado: EN CURSO
 
 #### SALIDA — MIG-0002 — Mapa de dependencias y propuesta de orden
-- Fecha y hora: 2026-11-30 (hora local de cierre; hora exacta no registrada).
-- Entrada relacionada: ENTRADA — MIG-0002 — Mapa de dependencias y propuesta de orden.
+- Fecha y hora: 2026-11-30 (hora local de cierre; hora exacta no registrada).- Entrada relacionada: ENTRADA — MIG-0002 — Mapa de dependencias y propuesta de orden.
 - Estado final: COMPLETADO PARCIALMENTE — análisis y propuesta elaborados; presentación y aprobación de Vale pendientes. La Etapa 1 no se considera cerrada hasta validar el mapa y la secuencia.
 - Trabajo realizado:
   - Reconfirmada la rama EnOrden-Desarrollo y revisado index.html completo (4.025 líneas) en modo lectura. Revisadas las especificaciones de Calendario, Tareas, Listas, Rutinas, Notas, Entretención, Chat, Configuración, Compartidos y los documentos rectores de arquitectura.
@@ -723,3 +721,19 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Instrucciones para retomar: no reutilizar MIG-0005. Al cambiar el entorno o disponer de una terminal conectada, abrir un nuevo proceso ENTRADA, revisar las reglas y la bitácora y probar la conectividad antes de instalar o modificar cualquier archivo.
 - Aclaración de formato sobre la ENTRADA de MIG-0005: la referencia `MIGRACION_CHECKLIST.md)` contiene un paréntesis de cierre accidental; el archivo involucrado es `MIGRACION_CHECKLIST.md`. El paréntesis que aparece tras `main)` cierra la frase y no forma parte del nombre de la rama.
 - Estado de MIG-0005: BLOQUEADO; ENTRADA y SALIDA registradas.
+
+#### ACLARACIÓN — MIG-0005 — Correcciones de formato y SHA de cierre
+
+- Fecha: 2026-11-30.
+- Proceso relacionado: MIG-0005.
+- Motivo: dejar precisiones de formato en el registro recién añadido, sin borrar ni sustituir su texto original.
+- Correcciones de lectura:
+  - En la ENTRADA, donde aparece `MIGRACION_CHECKLIST.md)`, debe leerse `MIGRACION_CHECKLIST.md`; el paréntesis final fue un error tipográfico.
+  - En la SALIDA, donde aparecen `ARQUITECTURA_SPEC.md)`, `github.com)` y `npm install)`, los paréntesis finales son errores tipográficos de formato y no forman parte de los nombres o comandos.
+  - La prueba de red se ejecutó después de registrar la ENTRADA de MIG-0005 y antes de su SALIDA.
+- Verificación final posterior al registro de SALIDA:
+  - Commit de cierre de MIG-0005: `2f756558a0392c0de4befe99b8f2bc3d203f6aa1`.
+  - SHA de `main): `7316c1098f2972481470bef18bc7b067c7cf7845`.
+  - Comparación final: `EnOrden-Desarrollo` está 21 commits adelante y 0 detrás de `main`.
+  - Los archivos diferentes siguen siendo únicamente documentación; no aparecen archivos de aplicación en la comparación.
+- Estado: aclaración añadida; no cambia el resultado BLOQUEADO de MIG-0005 ni amplía el alcance autorizado.
