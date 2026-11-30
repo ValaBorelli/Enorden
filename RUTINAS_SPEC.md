@@ -212,5 +212,5 @@ Los siguientes puntos todavía requieren una decisión o definición adicional. 
 
 ## 14. Selector de hora
 
-- La hora de activación de cada rutina se seleccionará mediante el selector de hora analógico personalizado y compartido de EnOrden, definido en `ENORDEN_RULES.md`.
+- La hora de activación de cada rutina se seleccionará mediante el **Reloj Rueda**, único selector de hora oficial y compartido de EnOrden, definido en `ENORDEN_RULES.md`.
 - El selector deberá conservar el valor existente al abrir la edición, aplicar el nuevo valor únicamente al aceptar y mantener el formato de 24 horas.
