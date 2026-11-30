@@ -951,3 +951,92 @@ Si el tiempo de computación o almacenamiento llega al límite, si el entorno se
 - Estado general de la planificación: EN CURSO.
 - No se ha creado ni iniciado un Codespace como consecuencia de este acuerdo. No se ha instalado Vite ni modificado código de aplicación.
 - Próximo paso: revisar el Punto 4 — Bitácora y continuidad entre chats.
+
+
+---
+
+## 9. Punto 4 — Bitácora y continuidad entre chats aprobado por Vale — 2026-11-30
+
+**Aprobación de Vale:** aprobó la estructura de bitácora y continuidad entre chats descrita en este apartado.
+
+### 9.1. Fuente oficial de continuidad
+
+1. `MIGRACION_CHECKLIST.md` es la fuente oficial, cronológica y verificable del estado de la migración.
+2. La bitácora prevalece sobre resúmenes informales de conversaciones, recuerdos del chat o mensajes de continuidad que no coincidan con el repositorio.
+3. Los registros son acumulativos: no se borran ni reemplazan entradas/salidas históricas para simplificar el documento.
+4. Las decisiones aprobadas por Vale se registran y se reutilizan. No se le volverá a pedir que apruebe o repita una decisión vigente, salvo que exista una contradicción real o se proponga modificarla.
+
+### 9.2. Obligaciones de cada chat nuevo
+
+Antes de continuar cualquier trabajo, el chat debe:
+
+- Leer `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, esta bitácora y la especificación funcional del módulo o área involucrada.
+- Identificar la última ENTRADA y SALIDA pertinentes, las decisiones aprobadas y los pendientes.
+- Verificar en GitHub el estado real de `EnOrden-Desarrollo`, su SHA actual y los archivos relevantes.
+- Confirmar que el repositorio coincide con la bitácora antes de realizar cambios.
+- Si existe una discrepancia, detener los cambios y reconciliar primero el estado real con el registro. No asumir que el trabajo de otro chat está completo por aparecer mencionado en una conversación.
+
+La memoria o el resumen de un chat puede orientar la búsqueda, pero nunca sustituye la lectura y verificación de los documentos y del repositorio.
+
+### 9.3. Ficha permanente de cada migración
+
+Cada migración operativa tendrá una ficha identificable en la bitácora que indique, como mínimo:
+
+- Identificador y nombre de la migración.
+- Objetivo y resultado esperado.
+- Alcance incluido y exclusiones explícitas.
+- Requisitos previos y dependencias.
+- Aprobación de Vale y referencia al acuerdo correspondiente.
+- Módulos, capas, archivos y datos potencialmente involucrados.
+- Riesgos y medidas de preservación.
+- Pruebas y verificaciones requeridas.
+- Criterios objetivos de cierre.
+- Estado actual y enlaces a sus registros ENTRADA/SALIDA.
+
+La ficha no reemplaza los registros cronológicos; los organiza y enlaza.
+
+### 9.4. Registro de sesiones y continuidad
+
+1. Cada sesión de trabajo deja un registro de avance/cierre vinculado al proceso de migración correspondiente.
+2. Una migración puede abarcar varias sesiones. Mientras el proceso siga abierto, las sesiones se vinculan a su mismo ID y no se crean entradas duplicadas para el mismo proceso.
+3. Si el proceso se cierra, bloquea o interrumpe, debe tener su SALIDA. Para retomarlo se crea una nueva ENTRADA que referencia el proceso anterior.
+4. La Migración 2 — Listas y Notas tendrá cierres diferenciados para Listas y para Notas; Notas no comienza hasta que Listas tenga su cierre verificado.
+5. Cada chat tiene un objetivo delimitado. No puede dar por realizadas tareas de otro chat sin comprobarlas en el repositorio y en la bitácora.
+
+### 9.5. Paquete obligatorio de continuidad
+
+Al terminar cada chat o sesión, el responsable debe entregar un paquete de continuidad breve, con:
+
+- Migración y proceso/ID vigente.
+- Estado: en curso, parcial, bloqueado, interrumpido o completado.
+- Último SHA remoto confirmado y rama.
+- Última tarea completada y evidencia.
+- Trabajo pendiente, con el estado exacto.
+- Pruebas ejecutadas, resultados y pruebas pendientes/no ejecutadas.
+- Decisiones de Vale ya aprobadas que afectan la continuación.
+- Decisiones que todavía requieren respuesta de Vale, si las hay.
+- Siguiente acción concreta y, cuando corresponda, el comando exacto para comenzar.
+- Riesgos, advertencias y discrepancias conocidas.
+- Estado de Codespaces: creado/no creado, activo/detenido, y cualquier dato de cuota relevante que se haya verificado.
+
+El paquete debe coincidir con la bitácora y el repositorio. No puede presentar como remoto/guardado un cambio que solo exista localmente en Codespaces.
+
+### 9.6. Reglas para resolver discrepancias y evitar pérdida de contexto
+
+- Si la bitácora y el repositorio no coinciden, detener cambios y verificar commits, archivos y registros antes de continuar.
+- Si una tarea figura como completada pero no existe evidencia verificable, tratarla como pendiente de verificación; no marcarla completada por confianza en un resumen.
+- Si una decisión ya fue aprobada y sigue vigente, aplicarla sin volver a consultar.
+- Consultar a Vale solo cuando exista una decisión nueva que le corresponda, una contradicción real o una ampliación de alcance.
+- Ningún chat puede saltarse pasos pendientes, cambiar el orden aprobado ni declarar completado el trabajo de otro chat sin verificación.
+
+### 9.7. Estado de aprobación
+
+- Punto 1 — Reglas generales de trabajo: **APROBADO por Vale el 2026-11-30**.
+- Punto 2 — Plan maestro y resolución de obstáculos: **APROBADO por Vale el 2026-11-30**.
+- Punto 3 — Protocolo de Codespaces: **APROBADO por Vale el 2026-11-30**.
+- Punto 4 — Bitácora y continuidad entre chats: **APROBADO por Vale el 2026-11-30**.
+- Punto 5 — Control de calidad y seguridad: **PENDIENTE de revisión y aprobación**.
+- Punto 6 — Mensajes oficiales de inicio para cada chat: **PENDIENTE de revisión y aprobación**.
+- Estado general de la planificación: EN CURSO.
+- Este acuerdo no crea ni reanuda un Codespace, no abre una ENTRADA de implementación, no instala dependencias y no modifica código de aplicación.
+- Próximo paso: revisar con Vale el Punto 5 — Control de calidad y seguridad.
