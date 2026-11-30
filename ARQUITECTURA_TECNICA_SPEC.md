@@ -102,12 +102,14 @@ EnOrden/
 │   │   ├── entretencion/
 │   │   ├── mapa/
 │   │   └── chat/
-│   │       ├── ui/
-│   │       ├── application/
-│   │       ├── domain/
-│   │       ├── data/
-│   │       ├── contracts/
-│   │       └── tests/
+│   │
+│   │   # Estructura interna idéntica en cada módulo:
+│   │   ├── ui/
+│   │   ├── application/
+│   │   ├── domain/
+│   │   ├── data/
+│   │   ├── contracts/
+│   │   └── tests/
 │   │
 │   ├── shared/
 │   │   ├── ui/
@@ -635,10 +637,3 @@ La estructura descrita es el objetivo aprobado, no el estado actual del reposito
 
 Cualquier implementación deberá realizarse en `EnOrden-Desarrollo`, siguiendo `ENORDEN_RULES.md` y el alcance expresamente aprobado.
 
-**Estado:** propuesta de arquitectura técnica para revisión y aprobación.
-
-- La estructura descrita es el objetivo propuesto, no el estado actual del repositorio.
-- Las responsabilidades y reglas de dependencia quedan sujetas a revisión de Vale antes de iniciar la reorganización.
-- Las herramientas y decisiones enumeradas en la sección 13 permanecen pendientes.
-- Este documento no autoriza por sí solo cambios de código, instalación de dependencias, incorporación de Capacitor, cambios de plataforma, modificaciones de módulos ni publicación en `main`.
-- Cualquier implementación deberá realizarse en `EnOrden-Desarrollo`, siguiendo `ENORDEN_RULES.md` y el alcance expresamente aprobado.
