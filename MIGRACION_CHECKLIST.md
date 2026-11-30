@@ -98,7 +98,7 @@ Las etapas describen el recorrido global. El orden definitivo de los módulos y 
 
 ### Etapa 1 — Mapa y orden de migración
 
-- [ ] Crear inventario de módulos y áreas transversales.
+- [~] Crear inventario de módulos y áreas transversales.
 - [ ] Registrar para cada módulo su estado actual, dependencias, complejidad y riesgos.
 - [ ] Identificar servicios compartidos y capacidades de infraestructura de las que depende cada módulo.
 - [ ] Proponer un orden de migración justificado por dependencias y riesgo.
@@ -351,15 +351,15 @@ Agregar aquí todos los registros de ENTRADA, SALIDA, interrupción y ampliació
 
 Actualizar este bloque después de cada proceso relevante. Debe permitir que un chat nuevo continúe sin depender de recuerdos conversacionales.
 
-- **Etapa actual:** Etapa 0 — diagnóstico estructural y funcional de alto nivel completado; pendiente validación de Vale.
-- **Proceso abierto:** Ninguno.
+- **Etapa actual:** Etapa 1 — mapa y orden de migración (MIG-0002 en curso).
+- **Proceso abierto:** MIG-0002 — Mapa de dependencias y propuesta de orden.
 - **Último proceso cerrado:** MIG-0001 — Diagnóstico del código actual (completado).
-- **Última ENTRADA:** MIG-0001 — 2026-11-30.
+- **Última ENTRADA:** MIG-0002 — 2026-11-30.
 - **Última SALIDA:** MIG-0001 — 2026-11-30 (completado).
 - **Módulo en curso:** Ninguno.
 - **Último SHA verificado:** `7aad5c5ac499ada2b05d5c2b6e86498c5fcf295e` al inicio de MIG-0001 (antes del commit de esta entrada).
 - **Estado de main:** protegida; no modificar sin autorización expresa.
-- **Próxima acción:** presentar el diagnóstico a Vale; Etapa 1 requiere revisión y aprobación antes de comenzar.
+- **Próxima acción:** completar el mapa de dependencias y proponer el orden de migración; presentar resultados a Vale para validación.
 - **Instrucción para el chat que retome:** leer primero `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md), `ARQUITECTURA_SPEC.md) y este documento completo. Revisar después las especificaciones pertinentes. Comprobar la rama y los SHA actuales. Continuar desde el estado y el último registro de esta bitácora; no asumir que un proceso está completo si falta su SALIDA. No modificar `main`.
 
 ---
@@ -431,3 +431,23 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Rama y SHA final: `EnOrden-Desarrollo`; código inspeccionado en `f91fb783362f3178932cb01e861128d462be8c10`. El commit que agrega este registro de SALIDA es un cambio documental posterior.
 - Siguiente paso concreto: presentar el diagnóstico a Vale y esperar su validación antes de abrir la Etapa 1.
 - Instrucciones para retomar: no comenzar migración ni modificar código. Continuar con el mapa de dependencias y orden de migración únicamente después de la revisión/decisión de Vale. Mantener `main` intacta.
+
+
+#### ENTRADA — MIG-0002 — Mapa de dependencias y propuesta de orden
+
+- Fecha y hora: 2026-11-30 (hora local de inicio; hora exacta no registrada).
+- Etapa / módulo / área: Etapa 1 — todos los módulos y áreas transversales de EnOrden.
+- Objetivo: elaborar un mapa sustentado en el código actual de las dependencias funcionales, de datos, persistencia e infraestructura; identificar servicios compartidos, riesgos y prerrequisitos; proponer un orden de migración justificado.
+- Motivo: preparar una secuencia segura de migración antes de definir el patrón técnico y migrar módulos.
+- Alcance incluido: análisis estático en modo lectura de `index.html`, documentación rectora y especificaciones pertinentes; rastreo de funciones, estado global, claves de almacenamiento, eventos compartidos, integraciones, navegación y acoplamientos; clasificación de dependencias entrantes/salientes; propuesta de orden y preguntas que requieren decisión de Vale.
+- Fuera de alcance: modificar código de la aplicación; modificar otras especificaciones o documentos funcionales; instalar dependencias; ejecutar migraciones o pruebas; crear PR; desplegar; fusionar o sincronizar ramas; modificar `main`; iniciar Etapa 2 o cualquier migración de módulo.
+- Rama y SHA inicial: `EnOrden-Desarrollo` — `851108f3f713cf6941320d4c7afa07d5aa98b253`.
+- Archivos, carpetas, datos o servicios involucrados: `index.html`, `MIGRACION_CHECKLIST.md` y especificaciones/documentos rectores existentes, todos en modo lectura salvo esta bitácora para registrar entrada y salida.
+- Dependencias y requisitos previos: MIG-0001 cerrado; autorización expresa de Vale para iniciar Etapa 1 en esta conversación; reglas de migración vigentes.
+- Estado inicial: diagnóstico estructural de alto nivel completado; mapa detallado y secuencia aún no elaborados. Rama `main` verificada en `7316c1098f2972481470bef18bc7b067c7cf7845`.
+- Riesgos: acoplamientos indirectos por estado global, funciones duplicadas y colecciones compartidas; referencias dinámicas difíciles de detectar mediante análisis estático; documentación que describe arquitectura objetivo y puede no reflejar implementación; no confundir una llamada o dato compartido con una dependencia arquitectónica formal.
+- Resultado esperado: mapa por módulo y área transversal, clasificación de dependencias y riesgos, identificación de prerrequisitos y propuesta razonada de orden de migración, con incertidumbres y decisiones pendientes explícitas.
+- Criterios de salida: módulos y áreas transversales inventariados; dependencias funcionales y de datos principales rastreadas en código; servicios comunes identificados; complejidad/riesgos y prerrequisitos documentados; orden propuesto justificado; límites del análisis estático declarados; bitácora de salida añadida y verificada. No se requiere ni se permite cambiar código de la aplicación.
+- Aprobación de Vale / referencia: autorización expresa: “Autorizado!” en esta conversación (2026-11-30).
+- Responsable o chat que inicia: ChatGPT — inicio de Etapa 1.
+- Estado: EN CURSO
