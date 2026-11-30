@@ -83,16 +83,16 @@ Las etapas describen el recorrido global. El orden definitivo de los módulos y 
 
 ### Etapa 0 — Preparación y diagnóstico del estado actual
 
-- [ ] Confirmar rama activa: `EnOrden-Desarrollo`.
-- [ ] Verificar SHA actual de `EnOrden-Desarrollo` y de `main`; registrar la relación entre ambas ramas.
-- [ ] Revisar `ENORDEN_RULES.md` y las especificaciones de arquitectura vigentes.
-- [ ] Inspeccionar la estructura real del repositorio y el estado del código.
-- [ ] Inventariar módulos, archivos, servicios compartidos, proveedores, plataformas y recursos.
-- [ ] Identificar dependencias entre módulos y puntos de acoplamiento.
-- [ ] Identificar datos, preferencias, configuraciones, recursos e integraciones que deben preservarse.
-- [ ] Identificar funcionalidades existentes, incluidas las que todavía no estén reflejadas correctamente en la arquitectura objetivo.
-- [ ] Identificar pruebas existentes, cobertura y mecanismos reales de ejecución.
-- [ ] Registrar dudas, contradicciones documentales y decisiones pendientes para Vale.
+- [x] Confirmar rama activa: `EnOrden-Desarrollo`.
+- [x] Verificar SHA actual de `EnOrden-Desarrollo` y de `main`; registrar la relación entre ambas ramas.
+- [x] Revisar `ENORDEN_RULES.md` y las especificaciones de arquitectura vigentes.
+- [x] Inspeccionar la estructura real del repositorio y el estado del código.
+- [x] Inventariar módulos, archivos, servicios compartidos, proveedores, plataformas y recursos.
+- [x] Identificar dependencias entre módulos y puntos de acoplamiento.
+- [x] Identificar datos, preferencias, configuraciones, recursos e integraciones que deben preservarse.
+- [x] Identificar funcionalidades existentes, incluidas las que todavía no estén reflejadas correctamente en la arquitectura objetivo.
+- [x] Identificar pruebas existentes, cobertura y mecanismos reales de ejecución.
+- [x] Registrar dudas, contradicciones documentales y decisiones pendientes para Vale.
 
 **Criterio de salida:** existe un diagnóstico basado en el código real, con dependencias, riesgos, funcionalidades que preservar y vacíos conocidos. No se modifica código como parte del diagnóstico salvo autorización registrada.
 
@@ -351,15 +351,15 @@ Agregar aquí todos los registros de ENTRADA, SALIDA, interrupción y ampliació
 
 Actualizar este bloque después de cada proceso relevante. Debe permitir que un chat nuevo continúe sin depender de recuerdos conversacionales.
 
-- **Etapa actual:** Etapa 0 — diagnóstico del código actual en curso.
-- **Proceso abierto:** MIG-0001 — Diagnóstico del código actual.
-- **Último proceso cerrado:** Ninguno.
+- **Etapa actual:** Etapa 0 — diagnóstico estructural y funcional de alto nivel completado; pendiente validación de Vale.
+- **Proceso abierto:** Ninguno.
+- **Último proceso cerrado:** MIG-0001 — Diagnóstico del código actual (completado).
 - **Última ENTRADA:** MIG-0001 — 2026-11-30.
-- **Última SALIDA:** Ninguna.
+- **Última SALIDA:** MIG-0001 — 2026-11-30 (completado).
 - **Módulo en curso:** Ninguno.
 - **Último SHA verificado:** `7aad5c5ac499ada2b05d5c2b6e86498c5fcf295e` al inicio de MIG-0001 (antes del commit de esta entrada).
 - **Estado de main:** protegida; no modificar sin autorización expresa.
-- **Próxima acción:** continuar el diagnóstico de solo lectura en MIG-0001; registrar SALIDA al terminar o interrumpir.
+- **Próxima acción:** presentar el diagnóstico a Vale; Etapa 1 requiere revisión y aprobación antes de comenzar.
 - **Instrucción para el chat que retome:** leer primero `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md), `ARQUITECTURA_SPEC.md) y este documento completo. Revisar después las especificaciones pertinentes. Comprobar la rama y los SHA actuales. Continuar desde el estado y el último registro de esta bitácora; no asumir que un proceso está completo si falta su SALIDA. No modificar `main`.
 
 ---
@@ -389,3 +389,45 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Aprobación de Vale / referencia: autorización expresa: “Autorizado!” en esta conversación (2026-11-30).
 - Responsable o chat que inicia: ChatGPT — inicio de Etapa 0.
 - Estado: EN CURSO
+
+
+#### SALIDA — MIG-0001 — Diagnóstico del código actual
+
+- Fecha y hora: 2026-11-30.
+- Entrada relacionada: ENTRADA — MIG-0001 — Diagnóstico del código actual.
+- Estado final: COMPLETADO (diagnóstico estructural y funcional de alto nivel basado en el código real; no equivale a auditoría exhaustiva línea por línea ni a migración).
+- Trabajo realizado:
+  - Verificada la rama `EnOrden-Desarrollo`; SHA de código inspeccionado: `f91fb783362f3178932cb01e861128d462be8c10`.
+  - Verificada `main`: `7316c1098f2972481470bef18bc7b067c7cf7845`. Comparación: desarrollo 11 commits adelante, 0 detrás; los cambios listados corresponden a documentación. `index.html` no aparece entre los archivos modificados respecto de `main`.
+  - Inspeccionado el árbol completo del repositorio (respuesta no truncada). La aplicación está concentrada en `index.html` (493.822 caracteres, 4.025 líneas): CSS aprox. líneas 9–1025, estructura HTML líneas 1025–1070 y JavaScript líneas 1071–4022. No hay carpetas de módulos ni separación física por capas.
+  - Inventariados nueve módulos declarados: Calendario, Tareas, Listas, Rutinas, Finanzas, Notas, Entretención, Mapa y Chat. Configuración y Notificaciones funcionan como áreas transversales. Compartidos está implementado dentro de Tareas.
+  - Identificados puntos de integración principales: Tareas ↔ Calendario (eventos tarea); Rutinas ↔ Calendario (eventos rutina); Entretención ↔ Calendario (eventos Film); Notificaciones recibe avisos de varias áreas; Compartidos conserva subsistema y datos propios dentro de Tareas.
+  - Identificada persistencia principalmente mediante `localStorage`, con claves separadas para tareas, productos/listas, eventos, rutinas, notas, proyectos compartidos, plantillas, perfil, preferencias, seguridad local, notificaciones, favoritos/caché de streaming y chat. No se encontraron IndexedDB ni service worker.
+  - Identificada integración externa de Entretención mediante un único uso de `fetch` hacia `enorden-entertainment-api.en-orden-app.workers.dev`, imágenes TMDB y enlaces externos a servicios de streaming. El chat utiliza reconocimiento de voz del navegador cuando está disponible.
+  - Revisadas las funciones y secciones principales de los módulos, el flujo de renderizado global y las declaraciones de persistencia. Se encontraron 452 declaraciones de funciones y 12 nombres de funciones declarados dos veces.
+  - Detectadas discrepancias entre implementación y decisiones/documentación vigentes: el código aún contiene la estructura y funciones del Reloj Analógico (aparentemente sin llamadas desde otros puntos revisados); el Chat aún genera conversaciones asociadas a notas mediante `chatNoteId`, `chatPrepare` y `chatGetConversation`, pese a la decisión de que las notas no generen chats.
+  - Confirmados vacíos funcionales/documentales visibles: Finanzas muestra una pantalla de acceso protegido y un aviso de que la planilla se construirá después; Mapa cae en la pantalla genérica de módulo pendiente; no se encontró `MAPA_SPEC.md` ni `FINANZAS_SPEC.md` en el árbol actual.
+  - No se encontraron manifiestos de dependencias/build, directorios de pruebas ni archivos de configuración de test en el árbol inspeccionado. El repositorio visible contiene una aplicación HTML estática, documentación y la fuente tipográfica Caveat/licencia.
+- Archivos y recursos creados: ninguno durante el diagnóstico.
+- Archivos y recursos modificados: únicamente `MIGRACION_CHECKLIST.md` para registrar ENTRADA y SALIDA. No se modificó `index.html` ni otro archivo de la aplicación.
+- Archivos y recursos movidos o eliminados: ninguno.
+- Pruebas ejecutadas y resultados: ninguna. Se realizó inspección estática del repositorio y del código fuente.
+- Pruebas no ejecutadas: no hay suite ni scripts de pruebas identificables en el árbol; no se ejecutó la aplicación ni se verificó comportamiento en navegador.
+- Revisión visual / Deploy Preview: no realizada; no era parte de este diagnóstico y no se creó PR.
+- Problemas o desviaciones:
+  - La arquitectura de seis capas está documentada como objetivo, pero no está implementada físicamente en el código actual.
+  - El diagnóstico de dependencias y funcionalidades es de alto nivel; cada módulo requerirá análisis detallado de sus flujos, datos y casos límite antes de migrarlo.
+  - El modelo local no proporciona sincronización multiusuario real. La propia especificación de Compartidos identifica la necesidad de backend para colaboración, permisos, invitaciones y vencimientos fiables.
+  - Las declaraciones duplicadas de funciones deben analizarse antes de reorganizar código; no se modificaron ni se asumió que todas sean defectos funcionales.
+- Decisiones tomadas y por quién: ninguna decisión funcional nueva. Se registraron discrepancias para revisión de Vale; no se corrigieron porque el alcance era diagnóstico.
+- Pendientes:
+  - Presentar y validar este diagnóstico con Vale.
+  - En Etapa 1, elaborar el mapa detallado de dependencias y proponer el orden de migración para aprobación.
+  - Antes de migrar cada módulo, hacer el inventario exhaustivo de pantallas, reglas, datos, persistencia, permisos, integraciones y pruebas de ese módulo.
+  - Resolver con Vale las discrepancias de Chat/Notas y el código residual del Reloj Analógico cuando corresponda.
+  - Confirmar el alcance de Mapa y la especificación de Finanzas.
+  - Definir estrategia de preservación y transición de datos locales antes de cualquier cambio de persistencia.
+- Riesgos conocidos: alta concentración de lógica y estado global en un único archivo; acoplamiento entre módulos mediante estado global y colecciones compartidas; persistencia local ligada al navegador/dispositivo; colaboración no sincronizada; falta de pruebas automatizadas identificables; discrepancias entre documentación y código.
+- Rama y SHA final: `EnOrden-Desarrollo`; código inspeccionado en `f91fb783362f3178932cb01e861128d462be8c10`. El commit que agrega este registro de SALIDA es un cambio documental posterior.
+- Siguiente paso concreto: presentar el diagnóstico a Vale y esperar su validación antes de abrir la Etapa 1.
+- Instrucciones para retomar: no comenzar migración ni modificar código. Continuar con el mapa de dependencias y orden de migración únicamente después de la revisión/decisión de Vale. Mantener `main` intacta.
