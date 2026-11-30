@@ -2,13 +2,13 @@
 
 Estado: reglas funcionales acordadas para las vistas y flujos definidos en noviembre de 2026. Los puntos que requieren una definición adicional están identificados como pendientes.
 Rama de desarrollo: EnOrden-Desarrollo.
-Este documento regula las tareas normales de EnOrden. No regula los proyectos del módulo Compartido ni el catálogo del módulo Entretención.
+Este documento regula las tareas normales de EnOrden. Las reglas de la página interna **Tareas → Compartidos** y de sus proyectos se desarrollan en `COMPARTIDO_SPEC.md`; el catálogo de contenidos se especifica en `ENTRETENCION_SPEC.md`.
 
 ## 1. Alcance y separación
 
 - El módulo Tareas administra tareas personales y familiares, sus subtareas, programación, vistas y plantillas.
 - Las tareas personales y familiares pertenecen al sistema de tareas normales.
-- Los proyectos y las tareas internas de proyectos pertenecen exclusivamente al módulo Compartido y no deben mezclarse con las tareas normales.
+- Los proyectos y sus tareas internas pertenecen a la página **Tareas → Compartidos**, dentro del módulo Tareas. Constituyen un ámbito funcional y de datos diferenciado, por lo que no deben mezclarse con las tareas normales.
 - Los cambios internos de Tareas no deben modificar otros módulos ni componentes globales fuera del alcance autorizado.
 - Las tareas terminadas se conservan durante un máximo de 7 días y luego se eliminan del sistema.
 
