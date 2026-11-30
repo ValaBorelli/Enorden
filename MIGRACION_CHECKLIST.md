@@ -1,0 +1,371 @@
+# EnOrden — Checklist y bitácora oficial de migración
+
+**Documento de control:** registro obligatorio del proceso de migración hacia la arquitectura modular por capas.  
+**Documento rector:** `ENORDEN_RULES.md`.  
+**Referencias técnicas:** `ARQUITECTURA_SPEC.md`, `ARQUITECTURA_TECNICA_SPEC.md` y especificaciones funcionales `*_SPEC.md`.  
+**Rama de trabajo:** `EnOrden-Desarrollo`.  
+**Rama protegida:** `main`.
+
+---
+
+## 1. Propósito
+
+Este documento es la fuente de continuidad del proceso de migración de EnOrden. Debe permitir conocer qué se planificó, qué se inició, qué se completó, qué se verificó, qué permanece pendiente y cuál es el siguiente paso, incluso si cambia el chat o la persona que continúa el trabajo.
+
+No es solo una lista de tareas: es una bitácora cronológica y verificable. Se actualizará durante todo el proceso y no se eliminarán ni sobrescribirán registros históricos para ocultar cambios de estado.
+
+## 2. Reglas obligatorias: entrada y salida
+
+**Ningún proceso de migración puede comenzar sin registrar primero su ENTRADA. Ningún proceso puede darse por terminado sin registrar después su SALIDA.**
+
+Cada proceso —incluidos diagnóstico, diseño, preparación de una capa, implementación, pruebas, corrección, integración o auditoría— debe tener ambos registros.
+
+### 2.1. Registro de ENTRADA
+
+Antes de ejecutar cualquier trabajo, agregar un registro de entrada que indique:
+
+- ID único del proceso.
+- Fecha y hora de inicio.
+- Etapa, módulo o área involucrada.
+- Objetivo y motivo.
+- Alcance exacto: qué se hará y qué queda fuera.
+- Archivos, carpetas, contratos, datos o servicios que podrían verse afectados (si se conocen).
+- Estado inicial y commit de referencia de la rama.
+- Dependencias y requisitos previos.
+- Riesgos o posibles regresiones.
+- Resultado esperado y criterios para considerar el proceso terminado.
+- Aprobación de Vale cuando el trabajo implique cambios que deban ser autorizados.
+
+La entrada debe quedar registrada **antes de inspeccionar o modificar elementos como parte de ese proceso**. Si durante el análisis aparece un alcance nuevo, se detendrá el trabajo y se registrará una ampliación o un proceso nuevo antes de ejecutarlo.
+
+### 2.2. Registro de SALIDA
+
+Al finalizar, detener o suspender el trabajo, agregar un registro de salida que indique:
+
+- ID del proceso al que corresponde.
+- Fecha y hora de término o interrupción.
+- Estado: completado, completado parcialmente, bloqueado o interrumpido.
+- Trabajo realizado realmente (no lo que se esperaba realizar).
+- Archivos/carpetas creados, modificados, movidos o eliminados.
+- Pruebas ejecutadas y resultado real de cada una; indicar expresamente las no ejecutadas.
+- Revisiones visuales o Deploy Previews, si correspondieron, y su resultado.
+- Problemas, decisiones, desviaciones respecto del plan y motivo.
+- Pendientes y riesgos que permanecen.
+- Commit/SHA final y rama donde quedaron los cambios.
+- Siguiente paso concreto y cualquier instrucción necesaria para retomarlo.
+
+**No se permite declarar un proceso completado si sus criterios de salida no se verificaron.** Si el trabajo se interrumpe, se registra una salida de interrupción aunque no se haya completado. Para retomarlo se crea una nueva entrada que referencia el ID anterior.
+
+### 2.3. Registro cronológico e integridad
+
+- Los registros se agregan al final de la bitácora; no se reemplazan por resúmenes.
+- Las correcciones a un registro se agregan como aclaraciones fechadas, conservando el texto anterior cuando sea relevante para la trazabilidad.
+- Cada entrada debe tener una salida correspondiente, aunque sea de interrupción.
+- No se iniciará otro proceso dependiente mientras el anterior siga abierto, salvo que Vale autorice expresamente el trabajo paralelo y se registren sus dependencias.
+- Una conversación, una intención o una propuesta no equivale a un cambio implementado.
+- Nunca se afirmará que algo fue probado, revisado, publicado o sincronizado si no se verificó.
+
+## 3. Estados del checklist
+
+Usar estos estados de manera consistente:
+
+- [ ] **Pendiente:** todavía no iniciado.
+- [~] **En curso:** tiene ENTRADA registrada y aún no tiene SALIDA.
+- [x] **Completado:** tiene SALIDA y se verificaron todos sus criterios.
+- [!] **Bloqueado:** no puede continuar; registrar motivo y condición para desbloquearlo.
+- [-] **No aplica:** se justificó por qué no corresponde; no usar para omitir trabajo sin explicación.
+
+El estado de una etapa o módulo debe reflejar el estado real de sus procesos, no una estimación.
+
+## 4. Procedimiento general de migración
+
+Las etapas describen el recorrido global. El orden definitivo de los módulos y las tareas técnicas se confirmará después del diagnóstico. No se debe asumir que una etapa está completada solo porque se leyó o documentó.
+
+### Etapa 0 — Preparación y diagnóstico del estado actual
+
+- [ ] Confirmar rama activa: `EnOrden-Desarrollo`.
+- [ ] Verificar SHA actual de `EnOrden-Desarrollo` y de `main`; registrar la relación entre ambas ramas.
+- [ ] Revisar `ENORDEN_RULES.md` y las especificaciones de arquitectura vigentes.
+- [ ] Inspeccionar la estructura real del repositorio y el estado del código.
+- [ ] Inventariar módulos, archivos, servicios compartidos, proveedores, plataformas y recursos.
+- [ ] Identificar dependencias entre módulos y puntos de acoplamiento.
+- [ ] Identificar datos, preferencias, configuraciones, recursos e integraciones que deben preservarse.
+- [ ] Identificar funcionalidades existentes, incluidas las que todavía no estén reflejadas correctamente en la arquitectura objetivo.
+- [ ] Identificar pruebas existentes, cobertura y mecanismos reales de ejecución.
+- [ ] Registrar dudas, contradicciones documentales y decisiones pendientes para Vale.
+
+**Criterio de salida:** existe un diagnóstico basado en el código real, con dependencias, riesgos, funcionalidades que preservar y vacíos conocidos. No se modifica código como parte del diagnóstico salvo autorización registrada.
+
+### Etapa 1 — Mapa y orden de migración
+
+- [ ] Crear inventario de módulos y áreas transversales.
+- [ ] Registrar para cada módulo su estado actual, dependencias, complejidad y riesgos.
+- [ ] Identificar servicios compartidos y capacidades de infraestructura de las que depende cada módulo.
+- [ ] Proponer un orden de migración justificado por dependencias y riesgo.
+- [ ] Identificar tareas previas que deban resolverse antes de migrar módulos.
+- [ ] Presentar el mapa y el orden propuesto a Vale.
+- [ ] Registrar las decisiones y aprobaciones recibidas.
+
+**Criterio de salida:** existe un mapa de migración aprobado, con secuencia, dependencias y condiciones para comenzar cada módulo. El orden puede revisarse si aparece nueva evidencia, dejando registro del motivo.
+
+### Etapa 2 — Definición del patrón técnico de migración
+
+- [ ] Acordar cómo se aplicarán las seis capas: `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`.
+- [ ] Definir criterios para ubicar código compartido en `app/`, `shared/`, `infrastructure/`, `platform/` y `styles/`.
+- [ ] Definir convenciones de nombres, imports, contratos, errores y pruebas según las tecnologías ya existentes.
+- [ ] Definir cómo se conectarán las implementaciones mediante la composición de la aplicación.
+- [ ] Definir cómo se mantendrá la compatibilidad con la aplicación actual durante la transición.
+- [ ] Identificar qué decisiones requieren completar o corregir documentación.
+- [ ] Presentar el patrón a Vale antes de aplicarlo en código.
+
+**Criterio de salida:** existe un patrón técnico claro y aprobado, compatible con las reglas del proyecto y sin introducir dependencias o herramientas nuevas no autorizadas.
+
+### Etapa 3 — Migración individual de cada módulo
+
+Repetir el siguiente checklist para **cada módulo**, sin marcarlo completado hasta verificar su funcionamiento y sus criterios de salida.
+
+- [ ] Registrar ENTRADA específica del módulo.
+- [ ] Revisar su especificación funcional vigente y el código actual completo que resulte relevante.
+- [ ] Inventariar pantallas, componentes, estados, reglas, datos, persistencia, integraciones y flujos.
+- [ ] Identificar dependencias entrantes y salientes y definir los límites del módulo.
+- [ ] Preparar el plan detallado de archivos y cambios por capa.
+- [ ] Identificar riesgos de regresión, compatibilidad y preservación de datos.
+- [ ] Presentar el plan a Vale y obtener aprobación antes de modificar código.
+- [ ] Implementar por partes pequeñas, manteniendo la aplicación operativa.
+- [ ] Separar interfaz, casos de uso, dominio, datos y contratos sin alterar reglas funcionales aprobadas.
+- [ ] Mantener o adaptar las integraciones mediante contratos y adaptadores.
+- [ ] Crear o actualizar pruebas del módulo.
+- [ ] Ejecutar pruebas pertinentes y registrar resultados reales.
+- [ ] Verificar persistencia, estados, permisos y flujos existentes.
+- [ ] Verificar que otros módulos no hayan sufrido cambios involuntarios.
+- [ ] Revisar la interfaz y Deploy Preview cuando corresponda.
+- [ ] Corregir regresiones detectadas y volver a probar.
+- [ ] Actualizar documentación solo si el alcance lo autoriza y la implementación lo requiere.
+- [ ] Registrar SALIDA del módulo con archivos, pruebas, resultados, pendientes y SHA.
+
+**Criterio de salida:** el módulo cumple la estructura y responsabilidades acordadas, conserva sus funcionalidades y datos, respeta los contratos, y las pruebas y verificaciones aplicables están registradas. Si quedan pendientes, debe permanecer parcial o bloqueado, no completado.
+
+### Etapa 4 — Servicios compartidos e infraestructura
+
+- [ ] Registrar ENTRADA del proceso transversal.
+- [ ] Inventariar capacidades comunes realmente compartidas.
+- [ ] Revisar autenticación, seguridad, almacenamiento, persistencia, conectividad, sincronización, notificaciones, archivos y demás servicios que existan o estén aprobados.
+- [ ] Distinguir responsabilidades de EnOrden, adaptadores de proveedores y adaptadores de plataforma.
+- [ ] Definir contratos estables antes de conectar implementaciones.
+- [ ] Comprobar que los módulos no dependan directamente de SDK, APIs o detalles de proveedores.
+- [ ] Verificar que cada módulo conserve la propiedad de sus reglas y datos funcionales.
+- [ ] Migrar o adaptar los servicios por alcance acotado y aprobado.
+- [ ] Comprobar compatibilidad con los módulos que los consumen.
+- [ ] Ejecutar pruebas pertinentes y registrar resultados.
+- [ ] Registrar SALIDA, incluyendo capacidades no implementadas y decisiones pendientes.
+
+**Criterio de salida:** los servicios compartidos tienen responsabilidades claras, contratos y adaptadores apropiados; los módulos consumidores funcionan y no se introdujeron acoplamientos evitables.
+
+### Etapa 5 — Integración y comunicación entre módulos
+
+- [ ] Registrar ENTRADA de integración.
+- [ ] Inventariar los flujos que atraviesan más de un módulo.
+- [ ] Verificar que la comunicación use contratos definidos y no imports de implementaciones internas ajenas.
+- [ ] Revisar dependencias circulares o acoplamientos indebidos.
+- [ ] Probar flujos integrados representativos.
+- [ ] Verificar permisos, estados, errores y persistencia en los límites entre módulos.
+- [ ] Corregir incompatibilidades mediante cambios acotados y aprobados.
+- [ ] Registrar SALIDA y los flujos verificados o pendientes.
+
+**Criterio de salida:** los flujos integrados acordados funcionan y respetan los límites de arquitectura.
+
+### Etapa 6 — Pruebas generales y regresión
+
+- [ ] Registrar ENTRADA de validación general.
+- [ ] Revisar pruebas unitarias y de módulo.
+- [ ] Ejecutar pruebas de contratos e integración.
+- [ ] Ejecutar pruebas end-to-end disponibles y pertinentes.
+- [ ] Revisar navegación y flujos principales.
+- [ ] Verificar creación, lectura, edición y eliminación de información.
+- [ ] Verificar persistencia y compatibilidad de datos existentes.
+- [ ] Verificar preferencias, configuraciones, autenticación y permisos.
+- [ ] Revisar comportamiento offline y recuperación de conectividad cuando esté implementado.
+- [ ] Verificar que la versión web continúe funcionando.
+- [ ] Registrar fallos, correcciones, pruebas repetidas y resultados.
+- [ ] Registrar SALIDA con cobertura real y limitaciones conocidas.
+
+**Criterio de salida:** se ejecutaron y aprobaron las pruebas acordadas; cualquier prueba no disponible o pendiente queda identificada explícitamente. No se declara cobertura total si no existe evidencia.
+
+### Etapa 7 — Auditoría de arquitectura y documentación
+
+- [ ] Registrar ENTRADA de auditoría.
+- [ ] Verificar las seis capas de cada módulo.
+- [ ] Verificar dirección de dependencias y ausencia de ciclos.
+- [ ] Verificar contratos y adaptadores.
+- [ ] Verificar aislamiento de proveedores y plataformas.
+- [ ] Verificar ubicación y responsabilidad de servicios compartidos.
+- [ ] Comparar documentación con la implementación real.
+- [ ] Registrar excepciones, deuda técnica y pendientes.
+- [ ] Presentar resultados a Vale.
+- [ ] Registrar SALIDA y conclusión de auditoría.
+
+**Criterio de salida:** existe una auditoría basada en evidencia, con desviaciones identificadas y una conclusión aprobada. Las excepciones no se ocultan ni se consideran resueltas por omisión.
+
+### Etapa 8 — Publicación y sincronización (solo con autorización expresa)
+
+- [ ] Registrar ENTRADA de preparación de publicación.
+- [ ] Confirmar alcance del PR y archivos incluidos.
+- [ ] Revisar pruebas, cambios y Deploy Preview.
+- [ ] Presentar el resultado a Vale y esperar autorización expresa para integrar en `main`.
+- [ ] Si Vale autoriza, realizar el merge mediante el flujo aprobado.
+- [ ] Registrar SHA publicado.
+- [ ] Seguir el procedimiento de `ENORDEN_RULES.md` para evaluar y, si corresponde, sincronizar `EnOrden-Desarrollo` desde `main`.
+- [ ] Si hay divergencias o cambios exclusivos, detenerse y pedir instrucciones.
+- [ ] Verificar y registrar el resultado de la sincronización.
+- [ ] Registrar SALIDA de publicación.
+
+**Criterio de salida:** la publicación y la sincronización, si fueron autorizadas y procedían, están verificadas y documentadas. Esta etapa no autoriza por sí misma a modificar `main`.
+
+---
+
+## 5. Ficha reutilizable por módulo
+
+Copiar esta ficha para cada módulo del inventario. No asumir que un módulo está listo para migrarse antes de completar su diagnóstico y dependencias.
+
+| Módulo | Estado inicial | Dependencias principales | Prioridad aprobada | Estado |
+|---|---|---|---|---|
+| Calendario | Por diagnosticar | Por identificar | Pendiente | Pendiente |
+| Tareas | Por diagnosticar | Por identificar | Pendiente | Pendiente |
+| Listas | Por diagnosticar | Por identificar | Pendiente | Pendiente |
+| Rutinas | Por diagnosticar | Por identificar | Pendiente | Pendiente |
+| Finanzas | Creación/implementación pendiente según documentación revisada | Por definir | Pendiente | Pendiente |
+| Notas | Por diagnosticar | Por identificar | Pendiente | Pendiente |
+| Entretención | Por diagnosticar | Por identificar | Pendiente | Pendiente |
+| Mapa | Alcance y especificación por confirmar | Por identificar | Pendiente | Pendiente |
+| Chat | Por diagnosticar | Por identificar | Pendiente | Pendiente |
+
+**Nota:** Compartidos es una página dentro de Tareas y un subsistema de proyectos; no debe registrarse como módulo independiente. Plan de emergencia no se incorpora como módulo aprobado sin decisión expresa de Vale.
+
+Para cada módulo, registrar:
+- Diagnóstico y funcionalidades existentes.
+- Dependencias entrantes y salientes.
+- Inventario de datos y persistencia.
+- Diseño de las seis capas.
+- Procesos de entrada/salida asociados.
+- Pruebas y resultados.
+- Pendientes, riesgos y decisión de cierre.
+
+---
+
+## 6. Plantillas obligatorias de registro
+
+### 6.1. Plantilla de ENTRADA
+
+Copiar y completar antes de iniciar cada proceso:
+
+```markdown
+#### ENTRADA — [ID del proceso] — [Nombre breve]
+
+- Fecha y hora:
+- Etapa / módulo / área:
+- Objetivo:
+- Motivo:
+- Alcance incluido:
+- Fuera de alcance:
+- Rama y SHA inicial:
+- Archivos, carpetas, datos o servicios involucrados:
+- Dependencias y requisitos previos:
+- Estado inicial:
+- Riesgos:
+- Resultado esperado:
+- Criterios de salida:
+- Aprobación de Vale / referencia:
+- Responsable o chat que inicia:
+- Estado: EN CURSO
+```
+
+### 6.2. Plantilla de SALIDA
+
+Copiar y completar al terminar, bloquear o interrumpir cada proceso:
+
+```markdown
+#### SALIDA — [ID del proceso] — [Nombre breve]
+
+- Fecha y hora:
+- Entrada relacionada:
+- Estado final: COMPLETADO / PARCIAL / BLOQUEADO / INTERRUMPIDO
+- Trabajo realizado:
+- Archivos y recursos creados:
+- Archivos y recursos modificados:
+- Archivos y recursos movidos o eliminados:
+- Pruebas ejecutadas y resultados:
+- Pruebas no ejecutadas:
+- Revisión visual / Deploy Preview:
+- Problemas o desviaciones:
+- Decisiones tomadas y por quién:
+- Pendientes:
+- Riesgos conocidos:
+- Rama y SHA final:
+- Siguiente paso concreto:
+- Instrucciones para retomar:
+```
+
+### 6.3. Plantilla para ampliar el alcance
+
+Si durante un proceso aparece trabajo adicional no contemplado:
+
+```markdown
+#### AMPLIACIÓN — [ID nuevo o relacionado]
+
+- Fecha y hora:
+- Proceso relacionado:
+- Necesidad detectada:
+- Nuevo alcance propuesto:
+- Motivo y riesgos:
+- ¿Requiere aprobación de Vale?:
+- Decisión:
+- Proceso de entrada relacionado:
+```
+
+No ejecutar el alcance adicional antes de registrarlo y obtener la aprobación que corresponda.
+
+---
+
+## 7. Historial cronológico de procesos
+
+Agregar aquí todos los registros de ENTRADA, SALIDA, interrupción y ampliación en orden cronológico. No borrar entradas anteriores.
+
+**Todavía no se ha iniciado la migración de código.** La creación de este documento no equivale a haber diagnosticado ni migrado módulos.
+
+### Estado inicial de la bitácora
+
+- Fecha de creación: 2026-11-30.
+- Rama de trabajo: `EnOrden-Desarrollo`.
+- SHA de referencia al crear esta bitácora: `443714b4383582093a9cef393929155e149943b1`.
+- `main` permanece protegida y no se modifica.
+- Diagnóstico del código: pendiente.
+- Mapa y orden de migración: pendiente.
+- Patrón técnico aprobado para implementación: pendiente.
+- Migración de módulos: no iniciada.
+- Pruebas de migración: no iniciadas.
+- PR de migración: no creado.
+
+---
+
+## 8. Estado general y continuidad entre chats
+
+Actualizar este bloque después de cada proceso relevante. Debe permitir que un chat nuevo continúe sin depender de recuerdos conversacionales.
+
+- **Etapa actual:** Preparación documental; diagnóstico pendiente.
+- **Proceso abierto:** Ninguno.
+- **Último proceso cerrado:** Ninguno.
+- **Última ENTRADA:** Ninguna.
+- **Última SALIDA:** Ninguna.
+- **Módulo en curso:** Ninguno.
+- **Último SHA verificado:** `443714b4383582093a9cef393929155e149943b1` (referencia inicial de esta bitácora).
+- **Estado de main:** protegida; no modificar sin autorización expresa.
+- **Próxima acción:** iniciar el diagnóstico solo después de registrar su ENTRADA.
+- **Instrucción para el chat que retome:** leer primero `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md), `ARQUITECTURA_SPEC.md) y este documento completo. Revisar después las especificaciones pertinentes. Comprobar la rama y los SHA actuales. Continuar desde el estado y el último registro de esta bitácora; no asumir que un proceso está completo si falta su SALIDA. No modificar `main`.
+
+---
+
+## 9. Regla final
+
+Esta bitácora es el registro operativo de la migración. Ante cualquier duda sobre qué se hizo, qué falta o qué debe hacerse a continuación, se debe consultar el historial y verificar el estado real del repositorio.
+
+**La regla de entrada y salida prevalece durante todo el proceso: primero registrar, después trabajar; terminar o detener, registrar nuevamente.**
