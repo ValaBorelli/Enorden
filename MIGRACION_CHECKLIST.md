@@ -379,15 +379,15 @@ Agregar aquí todos los registros de ENTRADA, SALIDA, interrupción y ampliació
 
 Actualizar este bloque después de cada proceso relevante. Debe permitir que un chat nuevo continúe sin depender de recuerdos conversacionales.
 
-- **Etapa actual:** Etapa 2 — definición del patrón técnico de migración.
-- **Proceso abierto:** MIG-0003 — Definición del patrón técnico de migración.
-- **Último proceso cerrado:** MIG-0002 — Mapa de dependencias y propuesta de orden; secuencia corregida aprobada por Vale mediante ampliación posterior.
+- **Etapa actual:** Etapa 3 — preparación de estructura mínima y punto de entrada (pendiente de iniciar un proceso propio).
+- **Proceso abierto:** Ninguno.
+- **Último proceso cerrado:** MIG-0003 — Definición del patrón técnico de migración; patrón aprobado por Vale con límites expresos.
 - **Última ENTRADA:** MIG-0003 — 2026-11-30.
-- **Última SALIDA:** MIG-0002 — 2026-11-30; análisis y propuesta registrados, con aprobación final añadida cronológicamente.
+- **Última SALIDA:** MIG-0003 — 2026-11-30; propuesta técnica aprobada, sin cambios de código ni instalación de dependencias.
 - **Módulo en curso:** Ninguno.
-- **Último SHA verificado:** `33c73eba0fdcf70dc5cf689c211a755b14c79c9f` al iniciar MIG-0003.
+- **Último SHA verificado:** se actualizará al abrir el siguiente proceso; MIG-0003 partió desde `33c73eba0fdcf70dc5cf689c211a755b14c79c9f`.
 - **Estado de main:** protegida; SHA `7316c1098f2972481470bef18bc7b067c7cf7845`; no modificar sin autorización expresa.
-- **Próxima acción:** completar el análisis del patrón técnico y las decisiones pendientes; presentar propuesta a Vale antes de aplicarla en código.
+- **Próxima acción:** preparar y presentar el plan acotado de Etapa 3; registrar ENTRADA propia y obtener aprobación específica antes de crear estructura o modificar archivos de aplicación.
 - **Instrucción para el chat que retome:** leer primero `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md), `ARQUITECTURA_SPEC.md) y este documento completo. Revisar después las especificaciones pertinentes. Comprobar la rama y los SHA actuales. Continuar desde el estado y el último registro de esta bitácora; no asumir que un proceso está completo si falta su SALIDA. No modificar `main`.
 
 ---
@@ -575,4 +575,33 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Aprobación de Vale / referencia: aprobación expresa de la secuencia y autorización para abrir Etapa 2: “Si, ahora si aprobada!” (2026-11-30).
 - Responsable o chat que inicia: ChatGPT — inicio de Etapa 2.
 - Estado: EN CURSO
+
+#### AMPLIACIÓN — APROBACIÓN DEL PATRÓN TÉCNICO Y LÍMITES DE AUTORIZACIÓN — MIG-0003
+
+- Fecha: 2026-11-30.
+- Proceso relacionado: MIG-0003 — Definición del patrón técnico de migración.
+- Decisión: Vale aprobó expresamente la propuesta de base tecnológica: JavaScript modular mediante módulos ES nativos; HTML/CSS sin framework visual; Vite; npm; Vitest; composición manual desde `app/composition/`; estilos CSS modulares; contratos documentados con JSDoc y modelos independientes de tecnología.
+- Aclaración expresa de Vale: “aprobar esta base tecnológica no significa autorizar una migración masiva ni cambios fuera del alcance acordado”.
+- Interpretación vinculante del alcance: la aprobación fija una base tecnológica de referencia para el diseño progresivo. No autoriza una reescritura total de `index.html`, migraciones masivas, cambios fuera del alcance aprobado, modificaciones funcionales/visuales no solicitadas, alteraciones de datos, preferencias, configuraciones, recursos o integraciones, ni cambios en otros módulos.
+- Autorizaciones que NO se conceden: instalar dependencias o herramientas; implementar Vite/npm/Vitest; crear o mover carpetas/archivos de aplicación; extraer módulos; modificar código; alterar formatos o claves de persistencia; cambiar proveedores/servicios; crear PR; desplegar; fusionar; sincronizar ramas; modificar `main`.
+- Regla de ejecución: cada etapa y cada módulo conserva su propio proceso ENTRADA/SALIDA, alcance definido, análisis, plan y aprobación específica antes de cualquier modificación de código. La aprobación de una base tecnológica no sustituye ninguna de esas aprobaciones.
+- Estado de datos y funcionalidades: se preservarán los comportamientos, datos, preferencias, configuraciones, recursos e integraciones existentes. No se simplificará ni eliminará funcionalidad para facilitar la migración.
+- Rama protegida: solo `EnOrden-Desarrollo`; `main` permanece intacta y requiere autorización expresa independiente para cualquier acción.
+- Estado: APROBADO como patrón de referencia, sujeto a los límites anteriores.
+
+#### SALIDA — MIG-0003 — Definición del patrón técnico de migración
+
+- Fecha: 2026-11-30.
+- Resultado: propuesta del patrón técnico presentada y aprobada expresamente por Vale. Quedan fijadas la base tecnológica y las responsabilidades arquitectónicas descritas en la propuesta.
+- Decisiones aprobadas: JavaScript modular; HTML/CSS sin framework visual; Vite; npm; Vitest; composición manual; CSS modular; JSDoc para contratos; separación de las seis capas de cada módulo y de las áreas transversales conforme a los documentos rectores.
+- Límites confirmados: la aprobación no autoriza migración masiva ni cambios fuera del alcance acordado. No se autorizó instalar dependencias, crear estructura, modificar código, alterar datos, migrar módulos, publicar ni modificar `main`.
+- Archivos modificados durante el proceso: únicamente `MIGRACION_CHECKLIST.md` para registrar aprobación, límites y cierre. No se modificaron archivos de aplicación ni especificaciones técnicas.
+- Pruebas: no ejecutadas; no hubo cambios de código. No se afirma validación de build, ejecución ni comportamiento en navegador.
+- Vista previa Netlify: no solicitada ni revisada en esta etapa, al no existir cambios de aplicación.
+- Desviaciones: ninguna respecto del alcance aprobado.
+- Pendientes: preparar propuesta detallada y acotada para Etapa 3; resolver cualquier elección técnica que surja sin asumir autorización de instalación o implementación.
+- SHA de inicio: `33c73eba0fdcf70dc5cf689c211a755b14c79c9f`.
+- SHA de salida: se verificará inmediatamente después del registro.
+- Estado: COMPLETADO; patrón aprobado y proceso cerrado.
+- Próximo paso: presentar el alcance y plan de Etapa 3. No comenzar modificaciones hasta registrar su ENTRADA y contar con autorización específica.
 
