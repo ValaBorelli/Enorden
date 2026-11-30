@@ -79,7 +79,7 @@ El estado de una etapa o módulo debe reflejar el estado real de sus procesos, n
 
 ## 4. Procedimiento general de migración
 
-Las etapas describen el recorrido global. El orden definitivo de los módulos y las tareas técnicas se confirmará después del diagnóstico. No se debe asumir que una etapa está completada solo porque se leyó o documentó.
+La secuencia vigente fue aprobada expresamente por Vale el 2026-11-30, después de contrastarla con la sección 12 de `ARQUITECTURA_TECNICA_SPEC.md`. La arquitectura objetivo se implementará de forma progresiva, sin reescritura total y preservando la aplicación web durante toda la transición.
 
 ### Etapa 0 — Preparación y diagnóstico del estado actual
 
@@ -94,7 +94,7 @@ Las etapas describen el recorrido global. El orden definitivo de los módulos y 
 - [x] Identificar pruebas existentes, cobertura y mecanismos reales de ejecución.
 - [x] Registrar dudas, contradicciones documentales y decisiones pendientes para Vale.
 
-**Criterio de salida:** existe un diagnóstico basado en el código real, con dependencias, riesgos, funcionalidades que preservar y vacíos conocidos. No se modifica código como parte del diagnóstico salvo autorización registrada.
+**Criterio de salida:** diagnóstico sustentado en el código real, con dependencias, riesgos, funcionalidades que preservar y vacíos conocidos. No se modifica código como parte del diagnóstico salvo autorización registrada.
 
 ### Etapa 1 — Mapa y orden de migración
 
@@ -103,95 +103,123 @@ Las etapas describen el recorrido global. El orden definitivo de los módulos y 
 - [x] Identificar servicios compartidos y capacidades de infraestructura de las que depende cada módulo.
 - [x] Proponer un orden de migración justificado por dependencias y riesgo.
 - [x] Identificar tareas previas que deban resolverse antes de migrar módulos.
-- [ ] Presentar el mapa y el orden propuesto a Vale.
-- [ ] Registrar las decisiones y aprobaciones recibidas.
+- [x] Presentar el mapa y el orden propuesto a Vale.
+- [x] Registrar las decisiones y aprobaciones recibidas.
 
-**Criterio de salida:** existe un mapa de migración aprobado, con secuencia, dependencias y condiciones para comenzar cada módulo. El orden puede revisarse si aparece nueva evidencia, dejando registro del motivo.
+**Criterio de salida:** mapa, dependencias y secuencia revisados y aprobados por Vale. La aprobación de la secuencia corregida queda registrada en la ampliación cronológica posterior a MIG-0002.
 
 ### Etapa 2 — Definición del patrón técnico de migración
 
-- [ ] Acordar cómo se aplicarán las seis capas: `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`.
-- [ ] Definir criterios para ubicar código compartido en `app/`, `shared/`, `infrastructure/`, `platform/` y `styles/`.
-- [ ] Definir convenciones de nombres, imports, contratos, errores y pruebas según las tecnologías ya existentes.
-- [ ] Definir cómo se conectarán las implementaciones mediante la composición de la aplicación.
-- [ ] Definir cómo se mantendrá la compatibilidad con la aplicación actual durante la transición.
-- [ ] Identificar qué decisiones requieren completar o corregir documentación.
-- [ ] Presentar el patrón a Vale antes de aplicarlo en código.
+- [ ] Revisar la arquitectura técnica aprobada como guía de implementación, distinguiendo requisitos obligatorios, objetivos y decisiones aún abiertas.
+- [ ] Definir cómo se aplicarán las seis capas de cada módulo: `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`.
+- [ ] Definir responsabilidades y límites de `app/`, `shared/`, `infrastructure/providers/`, `platform/` y `styles/`.
+- [ ] Establecer reglas de dependencias, imports, composición, contratos y prevención de ciclos.
+- [ ] Definir el patrón de compatibilidad progresiva con la aplicación actual y su versión web.
+- [ ] Definir principios de preservación, lectura y escritura de datos existentes; no cambiar formatos ni claves sin estrategia aprobada.
+- [ ] Identificar las decisiones técnicas pendientes y presentarlas a Vale cuando impliquen elegir tecnología, proveedor, dependencia o modificar alcance.
+- [ ] Definir criterios mínimos de pruebas y verificación por etapa, sin inventar herramientas ni instalar dependencias.
+- [ ] Registrar cualquier ajuste documental necesario, sin modificar documentos fuera del alcance aprobado.
+- [ ] Presentar el patrón completo a Vale y obtener su aprobación antes de aplicarlo en código.
 
-**Criterio de salida:** existe un patrón técnico claro y aprobado, compatible con las reglas del proyecto y sin introducir dependencias o herramientas nuevas no autorizadas.
+**Criterio de salida:** patrón técnico coherente con las especificaciones vigentes, aprobado por Vale, compatible con la aplicación existente y sin decisiones tecnológicas no autorizadas. Esta etapa no incluye migrar módulos ni crear todavía la estructura de carpetas.
 
-### Etapa 3 — Migración individual de cada módulo
+### Etapa 3 — Preparación de estructura mínima y punto de entrada
 
-Repetir el siguiente checklist para **cada módulo**, sin marcarlo completado hasta verificar su funcionamiento y sus criterios de salida.
+- [ ] Registrar ENTRADA específica de preparación.
+- [ ] Diseñar el alcance mínimo de carpetas y archivos de arquitectura necesarios para iniciar la transición.
+- [ ] Definir el punto de entrada y la composición inicial de la aplicación, manteniendo operativa la versión web.
+- [ ] Preparar únicamente la estructura mínima aprobada; no crear implementaciones vacías o servicios genéricos sin propósito.
+- [ ] Evitar mover o reescribir el código funcional de módulos en esta etapa.
+- [ ] Verificar rutas, imports, carga inicial, navegación y funcionamiento web.
+- [ ] Revisar que la estructura no introduzca dependencias, herramientas o proveedores nuevos.
+- [ ] Revisar la vista previa de Netlify cuando corresponda.
+- [ ] Registrar pruebas, resultados, limitaciones y SHA en SALIDA.
 
+**Criterio de salida:** existe una estructura mínima y un punto de entrada funcional, la aplicación web continúa operativa y la preparación fue verificada. No se extrae ningún módulo antes de superar esta etapa.
+
+### Etapa 4 — Migración individual de módulos
+
+La migración se hará de uno en uno. Cada módulo tendrá su propio proceso ENTRADA/SALIDA, análisis detallado, plan aprobado por Vale, implementación incremental, pruebas y revisión visual. No se comienza el módulo siguiente hasta cerrar satisfactoriamente el anterior.
+
+**Orden aprobado:**
+1. Listas.
+2. Notas.
+3. Calendario.
+4. Tareas, incluyendo el subsistema Compartidos dentro de Tareas.
+5. Rutinas.
+6. Chat.
+7. Entretención.
+
+**Checklist obligatorio por módulo:**
 - [ ] Registrar ENTRADA específica del módulo.
 - [ ] Revisar su especificación funcional vigente y el código actual completo que resulte relevante.
-- [ ] Inventariar pantallas, componentes, estados, reglas, datos, persistencia, integraciones y flujos.
-- [ ] Identificar dependencias entrantes y salientes y definir los límites del módulo.
-- [ ] Preparar el plan detallado de archivos y cambios por capa.
+- [ ] Inventariar pantallas, componentes, estados, reglas, datos, persistencia, permisos, integraciones y flujos.
+- [ ] Identificar dependencias entrantes/salientes y límites del módulo.
+- [ ] Preparar un plan detallado de archivos y cambios por capa.
 - [ ] Identificar riesgos de regresión, compatibilidad y preservación de datos.
 - [ ] Presentar el plan a Vale y obtener aprobación antes de modificar código.
-- [ ] Implementar por partes pequeñas, manteniendo la aplicación operativa.
+- [ ] Implementar en partes pequeñas, manteniendo la aplicación operativa.
 - [ ] Separar interfaz, casos de uso, dominio, datos y contratos sin alterar reglas funcionales aprobadas.
-- [ ] Mantener o adaptar las integraciones mediante contratos y adaptadores.
-- [ ] Crear o actualizar pruebas del módulo.
-- [ ] Ejecutar pruebas pertinentes y registrar resultados reales.
-- [ ] Verificar persistencia, estados, permisos y flujos existentes.
+- [ ] Mantener o adaptar integraciones mediante contratos y adaptadores acordados.
+- [ ] Crear o actualizar pruebas del módulo sin añadir herramientas no autorizadas.
+- [ ] Ejecutar pruebas pertinentes y registrar resultados reales; declarar expresamente las no ejecutadas.
+- [ ] Verificar persistencia, datos preexistentes, estados, permisos y flujos.
 - [ ] Verificar que otros módulos no hayan sufrido cambios involuntarios.
-- [ ] Revisar la interfaz y Deploy Preview cuando corresponda.
-- [ ] Corregir regresiones detectadas y volver a probar.
+- [ ] Revisar interfaz y Deploy Preview cuando corresponda.
+- [ ] Corregir regresiones y volver a probar.
 - [ ] Actualizar documentación solo si el alcance lo autoriza y la implementación lo requiere.
-- [ ] Registrar SALIDA del módulo con archivos, pruebas, resultados, pendientes y SHA.
+- [ ] Registrar SALIDA con archivos, pruebas, resultados, pendientes y SHA.
+- [ ] Esperar el cierre verificado antes de iniciar el módulo siguiente.
 
-**Criterio de salida:** el módulo cumple la estructura y responsabilidades acordadas, conserva sus funcionalidades y datos, respeta los contratos, y las pruebas y verificaciones aplicables están registradas. Si quedan pendientes, debe permanecer parcial o bloqueado, no completado.
+**Criterio de salida:** el módulo cumple las responsabilidades y estructura acordadas, conserva funcionalidades y datos, respeta contratos y supera las verificaciones aplicables. Si quedan pendientes, permanece parcial o bloqueado; no se declara completado.
 
-### Etapa 4 — Servicios compartidos e infraestructura
+**Fuera de la secuencia funcional por ahora:** Finanzas y Mapa permanecen en el inventario, pero no se migrarán hasta que Vale confirme sus alcances, reglas y especificaciones. Compartidos no es un módulo independiente. El plan de emergencia no es un módulo aprobado.
+
+### Etapa 5 — Servicios compartidos e infraestructura
 
 - [ ] Registrar ENTRADA del proceso transversal.
-- [ ] Inventariar capacidades comunes realmente compartidas.
-- [ ] Revisar autenticación, seguridad, almacenamiento, persistencia, conectividad, sincronización, notificaciones, archivos y demás servicios que existan o estén aprobados.
+- [ ] Inventariar capacidades comunes que realmente hayan surgido de los módulos migrados.
+- [ ] Revisar persistencia, identidad, seguridad, conectividad, sincronización, notificaciones, archivos y demás servicios pertinentes.
 - [ ] Distinguir responsabilidades de EnOrden, adaptadores de proveedores y adaptadores de plataforma.
 - [ ] Definir contratos estables antes de conectar implementaciones.
+- [ ] Evitar diseñar servicios genéricos anticipadamente o duplicar capacidades existentes.
 - [ ] Comprobar que los módulos no dependan directamente de SDK, APIs o detalles de proveedores.
-- [ ] Verificar que cada módulo conserve la propiedad de sus reglas y datos funcionales.
-- [ ] Migrar o adaptar los servicios por alcance acotado y aprobado.
-- [ ] Comprobar compatibilidad con los módulos que los consumen.
-- [ ] Ejecutar pruebas pertinentes y registrar resultados.
-- [ ] Registrar SALIDA, incluyendo capacidades no implementadas y decisiones pendientes.
+- [ ] Migrar/adaptar capacidades mediante procesos acotados y aprobados.
+- [ ] Verificar compatibilidad y ejecutar pruebas pertinentes.
+- [ ] Registrar SALIDA con capacidades implementadas, pendientes y decisiones abiertas.
 
-**Criterio de salida:** los servicios compartidos tienen responsabilidades claras, contratos y adaptadores apropiados; los módulos consumidores funcionan y no se introdujeron acoplamientos evitables.
+**Criterio de salida:** servicios compartidos con responsabilidades claras y contratos/adaptadores apropiados, sin acoplamientos evitables y con consumidores verificados.
 
-### Etapa 5 — Integración y comunicación entre módulos
+### Etapa 6 — Integración y comunicación entre módulos
 
 - [ ] Registrar ENTRADA de integración.
-- [ ] Inventariar los flujos que atraviesan más de un módulo.
-- [ ] Verificar que la comunicación use contratos definidos y no imports de implementaciones internas ajenas.
-- [ ] Revisar dependencias circulares o acoplamientos indebidos.
+- [ ] Inventariar flujos que atraviesan más de un módulo.
+- [ ] Verificar comunicación mediante contratos, sin imports de implementaciones internas ajenas.
+- [ ] Revisar dependencias circulares y acoplamientos indebidos.
 - [ ] Probar flujos integrados representativos.
-- [ ] Verificar permisos, estados, errores y persistencia en los límites entre módulos.
+- [ ] Verificar permisos, estados, errores y persistencia en los límites.
 - [ ] Corregir incompatibilidades mediante cambios acotados y aprobados.
-- [ ] Registrar SALIDA y los flujos verificados o pendientes.
+- [ ] Registrar SALIDA y flujos verificados o pendientes.
 
 **Criterio de salida:** los flujos integrados acordados funcionan y respetan los límites de arquitectura.
 
-### Etapa 6 — Pruebas generales y regresión
+### Etapa 7 — Pruebas generales y regresión
 
 - [ ] Registrar ENTRADA de validación general.
 - [ ] Revisar pruebas unitarias y de módulo.
-- [ ] Ejecutar pruebas de contratos e integración.
-- [ ] Ejecutar pruebas end-to-end disponibles y pertinentes.
+- [ ] Ejecutar pruebas de contratos, integración y end-to-end disponibles y pertinentes.
 - [ ] Revisar navegación y flujos principales.
 - [ ] Verificar creación, lectura, edición y eliminación de información.
 - [ ] Verificar persistencia y compatibilidad de datos existentes.
 - [ ] Verificar preferencias, configuraciones, autenticación y permisos.
 - [ ] Revisar comportamiento offline y recuperación de conectividad cuando esté implementado.
 - [ ] Verificar que la versión web continúe funcionando.
-- [ ] Registrar fallos, correcciones, pruebas repetidas y resultados.
-- [ ] Registrar SALIDA con cobertura real y limitaciones conocidas.
+- [ ] Registrar fallos, correcciones, pruebas repetidas y resultados reales.
+- [ ] Registrar SALIDA con cobertura y limitaciones conocidas.
 
-**Criterio de salida:** se ejecutaron y aprobaron las pruebas acordadas; cualquier prueba no disponible o pendiente queda identificada explícitamente. No se declara cobertura total si no existe evidencia.
+**Criterio de salida:** pruebas acordadas ejecutadas y aprobadas; toda prueba no disponible o pendiente queda identificada. No se declara cobertura total sin evidencia.
 
-### Etapa 7 — Auditoría de arquitectura y documentación
+### Etapa 8 — Auditoría de arquitectura y documentación
 
 - [ ] Registrar ENTRADA de auditoría.
 - [ ] Verificar las seis capas de cada módulo.
@@ -199,27 +227,27 @@ Repetir el siguiente checklist para **cada módulo**, sin marcarlo completado ha
 - [ ] Verificar contratos y adaptadores.
 - [ ] Verificar aislamiento de proveedores y plataformas.
 - [ ] Verificar ubicación y responsabilidad de servicios compartidos.
-- [ ] Comparar documentación con la implementación real.
+- [ ] Comparar documentación con implementación real.
 - [ ] Registrar excepciones, deuda técnica y pendientes.
 - [ ] Presentar resultados a Vale.
-- [ ] Registrar SALIDA y conclusión de auditoría.
+- [ ] Registrar SALIDA y conclusión.
 
-**Criterio de salida:** existe una auditoría basada en evidencia, con desviaciones identificadas y una conclusión aprobada. Las excepciones no se ocultan ni se consideran resueltas por omisión.
+**Criterio de salida:** auditoría basada en evidencia, desviaciones identificadas y conclusión revisada con Vale.
 
-### Etapa 8 — Publicación y sincronización (solo con autorización expresa)
+### Etapa 9 — Publicación y sincronización (solo con autorización expresa)
 
 - [ ] Registrar ENTRADA de preparación de publicación.
 - [ ] Confirmar alcance del PR y archivos incluidos.
 - [ ] Revisar pruebas, cambios y Deploy Preview.
 - [ ] Presentar el resultado a Vale y esperar autorización expresa para integrar en `main`.
-- [ ] Si Vale autoriza, realizar el merge mediante el flujo aprobado.
+- [ ] Solo si Vale autoriza, realizar el merge mediante el flujo aprobado.
 - [ ] Registrar SHA publicado.
-- [ ] Seguir el procedimiento de `ENORDEN_RULES.md` para evaluar y, si corresponde, sincronizar `EnOrden-Desarrollo` desde `main`.
+- [ ] Seguir `ENORDEN_RULES.md` para evaluar y, si corresponde, sincronizar `EnOrden-Desarrollo` desde `main`.
 - [ ] Si hay divergencias o cambios exclusivos, detenerse y pedir instrucciones.
 - [ ] Verificar y registrar el resultado de la sincronización.
 - [ ] Registrar SALIDA de publicación.
 
-**Criterio de salida:** la publicación y la sincronización, si fueron autorizadas y procedían, están verificadas y documentadas. Esta etapa no autoriza por sí misma a modificar `main`.
+**Criterio de salida:** publicación y sincronización, si fueron autorizadas y procedían, verificadas y documentadas. Esta etapa no autoriza por sí misma a modificar `main`.
 
 ---
 
@@ -351,15 +379,15 @@ Agregar aquí todos los registros de ENTRADA, SALIDA, interrupción y ampliació
 
 Actualizar este bloque después de cada proceso relevante. Debe permitir que un chat nuevo continúe sin depender de recuerdos conversacionales.
 
-- **Etapa actual:** Etapa 1 — mapa y propuesta de orden elaborados; pendientes de revisión y aprobación de Vale.
-- **Proceso abierto:** Ninguno.
-- **Último proceso cerrado:** MIG-0002 — Mapa de dependencias y propuesta de orden (análisis completado parcialmente; pendiente aprobación de Vale).
-- **Última ENTRADA:** MIG-0002 — 2026-11-30.
-- **Última SALIDA:** MIG-0002 — 2026-11-30 (parcial; mapa y propuesta listos, aprobación pendiente).
+- **Etapa actual:** Etapa 2 — definición del patrón técnico de migración.
+- **Proceso abierto:** MIG-0003 — Definición del patrón técnico de migración.
+- **Último proceso cerrado:** MIG-0002 — Mapa de dependencias y propuesta de orden; secuencia corregida aprobada por Vale mediante ampliación posterior.
+- **Última ENTRADA:** MIG-0003 — 2026-11-30.
+- **Última SALIDA:** MIG-0002 — 2026-11-30; análisis y propuesta registrados, con aprobación final añadida cronológicamente.
 - **Módulo en curso:** Ninguno.
-- **Último SHA verificado:** `7d25e270c002bddbec5f8f53ac114260f1990921` al cierre de MIG-0002.
-- **Estado de main:** protegida; no modificar sin autorización expresa.
-- **Próxima acción:** presentar a Vale el mapa y el orden propuesto; registrar sus decisiones antes de iniciar Etapa 2.
+- **Último SHA verificado:** `33c73eba0fdcf70dc5cf689c211a755b14c79c9f` al iniciar MIG-0003.
+- **Estado de main:** protegida; SHA `7316c1098f2972481470bef18bc7b067c7cf7845`; no modificar sin autorización expresa.
+- **Próxima acción:** completar el análisis del patrón técnico y las decisiones pendientes; presentar propuesta a Vale antes de aplicarla en código.
 - **Instrucción para el chat que retome:** leer primero `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md), `ARQUITECTURA_SPEC.md) y este documento completo. Revisar después las especificaciones pertinentes. Comprobar la rama y los SHA actuales. Continuar desde el estado y el último registro de esta bitácora; no asumir que un proceso está completo si falta su SALIDA. No modificar `main`.
 
 ---
@@ -516,3 +544,35 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Rama y SHA final: EnOrden-Desarrollo; SHA de referencia al cierre: 7d25e270c002bddbec5f8f53ac114260f1990921. main se mantiene en 7316c1098f2972481470bef18bc7b067c7cf7845.
 - Siguiente paso concreto: presentar a Vale el mapa y el orden propuesto; esperar aprobación expresa antes de abrir Etapa 2.
 - Instrucciones para retomar: no iniciar Etapa 2 ni migración de código hasta que Vale revise y apruebe el mapa/secuencia. Si Vale modifica el orden, registrar la decisión antes de iniciar MIG-0003. Mantener main intacta.
+
+#### AMPLIACIÓN — APROBACIÓN DE SECUENCIA — MIG-0002
+
+- Fecha: 2026-11-30.
+- Proceso relacionado: MIG-0002 — Mapa de dependencias y propuesta de orden.
+- Necesidad detectada: la revisión completa de `ARQUITECTURA_TECNICA_SPEC.md`, especialmente su sección 12, mostró que la secuencia propuesta inicialmente omitía una etapa explícita de preparación de estructura mínima y punto de entrada antes de extraer módulos.
+- Nuevo alcance propuesto: ajustar la secuencia global para incorporar una etapa de definición técnica, una etapa de preparación de estructura/punto de entrada y, después, la migración individual de módulos; desplazar las etapas posteriores y mantener Finanzas y Mapa fuera de la secuencia funcional hasta definición de alcance.
+- Motivo y riesgos: asegurar correspondencia con la arquitectura técnica y evitar extraer módulos antes de disponer de una base de composición y arranque verificada.
+- ¿Requiere aprobación de Vale?: Sí.
+- Decisión: APROBADA expresamente por Vale el 2026-11-30: “Si, ahora si aprobada!”. La secuencia vigente queda: Etapa 2 definición del patrón técnico; Etapa 3 estructura mínima y punto de entrada; Etapa 4 migración individual en el orden Listas, Notas, Calendario, Tareas + Compartidos, Rutinas, Chat y Entretención; Etapa 5 servicios compartidos; Etapa 6 integración; Etapa 7 pruebas generales; Etapa 8 auditoría; Etapa 9 publicación/sincronización solo con autorización expresa.
+- Límites confirmados: no se autorizó modificar código, elegir tecnologías/proveedores, instalar dependencias, migrar módulos ni tocar `main`. La aprobación corresponde a la secuencia y al inicio de Etapa 2.
+- Proceso de entrada relacionado: MIG-0003.
+
+#### ENTRADA — MIG-0003 — Definición del patrón técnico de migración
+
+- Fecha y hora: 2026-11-30 (hora local de inicio; hora exacta no registrada).
+- Etapa / módulo / área: Etapa 2 — arquitectura técnica y patrón común de migración.
+- Objetivo: definir un patrón técnico aplicable de manera consistente a los módulos y a las áreas transversales, alineado con `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md` y las reglas generales.
+- Motivo: preparar criterios claros para la futura estructura mínima y la migración progresiva, evitando decisiones improvisadas o incompatibles con la arquitectura aprobada.
+- Alcance incluido: análisis de las seis capas de módulo; responsabilidades de `app/`, `shared/`, `infrastructure/providers/`, `platform/` y `styles/`; dirección de dependencias y composición; compatibilidad progresiva con la aplicación web actual; preservación de datos y persistencia; pruebas y criterios de verificación; identificación de decisiones técnicas abiertas que requieran aprobación de Vale.
+- Fuera de alcance: modificar código de la aplicación; crear carpetas o punto de entrada (corresponde a Etapa 3); extraer o migrar módulos; cambiar formatos o claves de datos; modificar especificaciones sin autorización; instalar dependencias o herramientas; elegir proveedores/servicios sin aprobación; crear PR, desplegar, fusionar o sincronizar ramas; modificar `main`.
+- Rama y SHA inicial: `EnOrden-Desarrollo` — `33c73eba0fdcf70dc5cf689c211a755b14c79c9f`.
+- Archivos, carpetas, datos o servicios involucrados: documentos rectores `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y especificaciones de módulos pertinentes, en modo lectura; únicamente esta bitácora se modifica para registrar el proceso.
+- Dependencias y requisitos previos: MIG-0001 y MIG-0002 registrados; secuencia revisada contra la sección 12 de la arquitectura técnica; aprobación expresa de Vale para la secuencia corregida y apertura de Etapa 2.
+- Estado inicial: diagnóstico de alto nivel y mapa de dependencias disponibles; arquitectura objetivo documentada; aplicación actual concentrada en `index.html`; no existe estructura modular física ni suite de pruebas identificada en el diagnóstico. No se ha iniciado migración de código.
+- Riesgos: confundir arquitectura objetivo con implementación actual; sobre-diseñar contratos o servicios sin necesidad demostrada; introducir dependencias no autorizadas; romper compatibilidad web o datos existentes; convertir decisiones pendientes en supuestos.
+- Resultado esperado: propuesta documentada del patrón técnico, responsabilidades por capa y áreas transversales, reglas de dependencias/composición, criterios de compatibilidad y preservación de datos, estrategia de pruebas y lista explícita de decisiones pendientes.
+- Criterios de salida: patrón coherente con los documentos rectores; límites de capas y áreas transversales explicados; compatibilidad y preservación de datos contempladas; decisiones no resueltas identificadas; ausencia de elecciones tecnológicas o dependencias no autorizadas; propuesta presentada a Vale para aprobación. No se modifica código en esta etapa.
+- Aprobación de Vale / referencia: aprobación expresa de la secuencia y autorización para abrir Etapa 2: “Si, ahora si aprobada!” (2026-11-30).
+- Responsable o chat que inicia: ChatGPT — inicio de Etapa 2.
+- Estado: EN CURSO
+
