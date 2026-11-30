@@ -351,15 +351,15 @@ Agregar aquí todos los registros de ENTRADA, SALIDA, interrupción y ampliació
 
 Actualizar este bloque después de cada proceso relevante. Debe permitir que un chat nuevo continúe sin depender de recuerdos conversacionales.
 
-- **Etapa actual:** Preparación documental; diagnóstico pendiente.
-- **Proceso abierto:** Ninguno.
+- **Etapa actual:** Etapa 0 — diagnóstico del código actual en curso.
+- **Proceso abierto:** MIG-0001 — Diagnóstico del código actual.
 - **Último proceso cerrado:** Ninguno.
-- **Última ENTRADA:** Ninguna.
+- **Última ENTRADA:** MIG-0001 — 2026-11-30.
 - **Última SALIDA:** Ninguna.
 - **Módulo en curso:** Ninguno.
-- **Último SHA verificado:** `443714b4383582093a9cef393929155e149943b1` (referencia inicial de esta bitácora).
+- **Último SHA verificado:** `7aad5c5ac499ada2b05d5c2b6e86498c5fcf295e` al inicio de MIG-0001 (antes del commit de esta entrada).
 - **Estado de main:** protegida; no modificar sin autorización expresa.
-- **Próxima acción:** iniciar el diagnóstico solo después de registrar su ENTRADA.
+- **Próxima acción:** continuar el diagnóstico de solo lectura en MIG-0001; registrar SALIDA al terminar o interrumpir.
 - **Instrucción para el chat que retome:** leer primero `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md), `ARQUITECTURA_SPEC.md) y este documento completo. Revisar después las especificaciones pertinentes. Comprobar la rama y los SHA actuales. Continuar desde el estado y el último registro de esta bitácora; no asumir que un proceso está completo si falta su SALIDA. No modificar `main`.
 
 ---
@@ -369,3 +369,23 @@ Actualizar este bloque después de cada proceso relevante. Debe permitir que un 
 Esta bitácora es el registro operativo de la migración. Ante cualquier duda sobre qué se hizo, qué falta o qué debe hacerse a continuación, se debe consultar el historial y verificar el estado real del repositorio.
 
 **La regla de entrada y salida prevalece durante todo el proceso: primero registrar, después trabajar; terminar o detener, registrar nuevamente.**
+
+
+### ENTRADA — MIG-0001 — Diagnóstico del código actual
+
+- Fecha y hora: 2026-11-30 (hora de inicio; zona horaria no registrada por la bitácora).
+- Etapa / módulo / área: Etapa 0 — preparación y diagnóstico general del repositorio.
+- Objetivo: inspeccionar la implementación real de EnOrden en la rama de desarrollo para documentar su estructura, módulos, dependencias, persistencia, integraciones, pruebas, funcionalidades y riesgos antes de proponer el orden de migración.
+- Motivo: iniciar formalmente el diagnóstico autorizado por Vale.
+- Alcance incluido: verificar rama y SHA; revisar estructura del repositorio y archivos fuente; identificar tecnologías, scripts, módulos, recursos, servicios, proveedores, plataformas, datos, dependencias y pruebas; contrastar implementación con las reglas y especificaciones vigentes; registrar hallazgos y dudas.
+- Fuera de alcance: modificar código o configuración de la aplicación; instalar dependencias; cambiar documentación fuera de esta bitácora; crear PR; publicar o desplegar; fusionar o sincronizar ramas; modificar `main`; comenzar la migración de módulos.
+- Rama y SHA inicial: `EnOrden-Desarrollo` — `7aad5c5ac499ada2b05d5c2b6e86498c5fcf295e`.
+- Archivos, carpetas, datos o servicios involucrados: repositorio completo en modo lectura; `MIGRACION_CHECKLIST.md` únicamente para registrar esta entrada y su posterior salida.
+- Dependencias y requisitos previos: autorización expresa de Vale recibida en esta conversación; reglas y documentos rectores ya revisados en el trabajo previo.
+- Estado inicial: migración de código no iniciada; diagnóstico pendiente; sin proceso activo previo. SHA de `main` verificado al inicio: `7316c1098f2972481470bef18bc7b067c7cf7845`.
+- Riesgos: repositorio extenso; archivos o funcionalidades no reflejados en las especificaciones; limitaciones de lectura del conector; no inferir ausencia de implementación a partir de búsquedas parciales.
+- Resultado esperado: diagnóstico sustentado en archivos reales, con inventario de estructura y funcionalidades, mapa preliminar de dependencias, persistencia, integraciones y pruebas, además de riesgos, vacíos y preguntas pendientes.
+- Criterios de salida: inspección suficiente del código real; hallazgos respaldados por rutas/archivos; pruebas existentes y comandos identificados sin ejecutarlos salvo que se autorice expresamente; límites y elementos no revisados declarados; ninguna modificación de código ni de `main`.
+- Aprobación de Vale / referencia: autorización expresa: “Autorizado!” en esta conversación (2026-11-30).
+- Responsable o chat que inicia: ChatGPT — inicio de Etapa 0.
+- Estado: EN CURSO
