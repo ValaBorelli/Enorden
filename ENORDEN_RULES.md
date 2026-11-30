@@ -48,6 +48,80 @@
 - **Criterio de cumplimiento:** ninguna integración se considerará arquitectónicamente completa si crea una dependencia evitable que impida sustituir al proveedor sin reconstruir los módulos consumidores.
 - Este principio tiene carácter fundamental y prevalece sobre decisiones particulares de implementación. Ninguna especificación de módulo podrá debilitarlo ni establecer una dependencia exclusiva sin una excepción expresamente revisada y autorizada por Vale.
 
+
+### 2.2. Metodología obligatoria de desarrollo modular
+
+**Cambio de metodología y motivo**
+
+- EnOrden comenzó desarrollándose con una estructura concentrada, en la que buena parte de la interfaz, los estados y la lógica de distintos módulos conviven en archivos compartidos. Este enfoque permitió avanzar con rapidez durante la etapa inicial, pero dificulta mantener límites claros, probar partes de forma aislada, sustituir tecnologías y hacer crecer varios módulos sin que los cambios de uno afecten a otros.
+- A medida que EnOrden incorpora más módulos, capacidades sin conexión, sincronización entre dispositivos e integraciones con funciones nativas, mantener esa concentración aumentaría el riesgo de dependencias accidentales, regresiones y dificultad para reemplazar proveedores o plataformas.
+- Por este motivo, la metodología oficial evoluciona hacia una **arquitectura modular por capas, con contratos explícitos y adaptadores sustituibles**. El objetivo es que cada módulo pueda desarrollarse, probarse y mantenerse con mayor independencia, sin perder la comunicación funcional que EnOrden necesita.
+- Este cambio es una evolución progresiva de la estructura, no una autorización para rehacer toda la aplicación de una vez. Se deberá preservar el comportamiento existente, los datos, las interacciones entre módulos y la versión web.
+
+**Documentos técnicos de referencia**
+
+- Antes de iniciar una tarea que afecte la arquitectura, la organización del código, las capas, los contratos, los adaptadores o la estructura de módulos, revisar también `ARQUITECTURA_TECNICA_SPEC.md`.
+- Este documento general establece las reglas obligatorias del proyecto. `ARQUITECTURA_TECNICA_SPEC.md` define la estructura técnica objetivo y cómo se aplican esas reglas. Los manuales `*_SPEC.md` definen el comportamiento y las reglas particulares de cada módulo.
+- Si estos documentos presentan contradicciones, aplicar el procedimiento de la sección 6: informar el conflicto y detener únicamente la parte afectada hasta recibir una definición de Vale.
+
+**Estructura uniforme obligatoria de los módulos**
+
+- Todos los módulos oficiales de EnOrden deberán utilizar la misma estructura interna: `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`.
+- La estructura será uniforme incluso en módulos pequeños. Si una capa todavía no requiere archivos, su carpeta se conservará vacía; no se eliminarán capas para crear excepciones.
+- La existencia de una carpeta no significa que la funcionalidad ya esté implementada. Se deberá respetar el estado real y los pendientes descritos en la especificación del módulo.
+- Los módulos oficiales actuales son Calendario, Tareas, Listas, Rutinas, Finanzas, Notas, Entretención, Mapa y Chat. El estado de creación e implementación de cada uno se rige por las decisiones de Vale y la documentación del proyecto.
+- Plan de emergencia no se considerará un módulo aprobado hasta que Vale confirme su creación.
+
+**Responsabilidades y límites entre capas**
+
+- `ui/` contiene la interfaz y los componentes visuales propios del módulo. Los componentes visuales neutrales y reutilizables entre módulos podrán ubicarse en `src/shared/ui/`.
+- `application/` contiene los casos de uso y la coordinación de las operaciones del módulo.
+- `domain/` contiene las reglas de negocio y modelos propios, sin depender de tecnologías concretas, interfaces visuales, proveedores ni APIs de plataforma.
+- `data/` contiene las implementaciones y adaptadores de acceso a datos del módulo.
+- `contracts/` contiene los contratos que el módulo necesita o expone para comunicarse con otras partes del sistema.
+- `tests/` contiene las pruebas correspondientes al módulo.
+- Las capas internas deberán depender de abstracciones y contratos, no de implementaciones concretas. La composición de la aplicación será responsable de conectar los contratos con sus implementaciones.
+
+**Contratos, adaptadores y proveedores**
+
+- Antes de conectar un módulo con almacenamiento, sincronización, una plataforma o un proveedor externo, identificar el contrato que representa la capacidad requerida.
+- Los módulos no deberán importar directamente SDK, clientes, formatos ni APIs específicas de proveedores o plataformas.
+- Los adaptadores de proveedores externos se mantendrán separados de los adaptadores de plataforma. Su organización objetivo se describe en `ARQUITECTURA_TECNICA_SPEC.md`.
+- Un contrato deberá definir claramente la operación, los datos de entrada y salida y los errores que puede comunicar. No deberá incluir la implementación técnica.
+- La sustitución de una tecnología o proveedor deberá realizarse en el adaptador correspondiente, realizando las migraciones y verificaciones necesarias, sin trasladar sus detalles al dominio o a la interfaz del módulo.
+
+**Comunicación entre módulos y prohibición de ciclos**
+
+- Los módulos no deberán importar archivos internos, manipular estados privados ni acceder directamente a los repositorios o almacenamiento de otros módulos.
+- La comunicación entre módulos se realizará mediante contratos públicos documentados, eventos internos o coordinación de aplicación, según corresponda.
+- Quedan prohibidas las dependencias circulares entre módulos y entre capas. La prohibición no elimina ni restringe las funcionalidades que requieren colaboración entre módulos: obliga a organizar esa colaboración sin ciclos ni acceso a implementaciones privadas.
+- Si una operación involucra varios módulos, identificar primero qué módulo es responsable de cada regla y coordinar el flujo mediante contratos o un caso de uso/orquestador de aplicación. No duplicar reglas de negocio en la capa de coordinación.
+- Antes de modificar una interacción existente entre módulos, documentar qué comportamiento debe conservarse y comprobar cómo se mantendrá con la nueva estructura. No eliminar ni simplificar una interacción solo para resolver una dependencia.
+- Si no está claro cómo conservar una función sin introducir un ciclo, detener esa parte y consultar a Vale antes de implementarla.
+
+**Migración progresiva y protección del funcionamiento existente**
+
+- La reorganización se realizará de forma incremental, con cambios acotados y verificables. No se autoriza una reescritura general ni una migración masiva por iniciativa propia.
+- Antes de mover o reescribir una pieza de código, identificar sus responsabilidades, quién la utiliza, qué datos modifica y qué comportamientos dependen de ella.
+- Conservar la funcionalidad existente, las integraciones entre módulos, los datos guardados, las preferencias, los recursos gráficos y el funcionamiento web.
+- No cambiar simultáneamente la arquitectura y el comportamiento funcional de un módulo salvo que Vale lo haya solicitado expresamente.
+- Mantener compatibilidad durante las transiciones cuando una parte antigua y otra reorganizada deban coexistir temporalmente. Retirar una implementación anterior solo después de comprobar que ya no tiene usos y que la nueva cubre sus responsabilidades.
+- Las migraciones de datos, almacenamiento, recursos y rutas deberán contar con una estrategia de conservación, validación y recuperación antes de ejecutarse.
+- No instalar herramientas, dependencias, frameworks ni tecnologías nuevas por el solo hecho de que aparezcan en la arquitectura objetivo. Su elección requiere revisión y autorización según el alcance de trabajo.
+
+**Pruebas y aceptación de cambios**
+
+- Cada cambio deberá probarse en el nivel adecuado: pruebas unitarias para reglas y casos de uso, pruebas de contratos para adaptadores, pruebas de integración para conexiones entre partes y pruebas de extremo a extremo para recorridos relevantes.
+- Al reorganizar una interacción entre módulos, comprobar expresamente que el flujo previo continúa funcionando.
+- Revisar que el cambio no cree dependencias circulares ni accesos a implementaciones privadas de otros módulos.
+- Distinguir entre revisión estática, pruebas automatizadas, pruebas manuales, revisión visual en Deploy Preview y pruebas en dispositivos reales. No declarar realizadas pruebas que no se hayan ejecutado.
+- Un cambio arquitectónico no se considerará terminado únicamente porque el código se haya movido a carpetas nuevas: debe respetar los límites definidos y conservar el comportamiento aprobado.
+
+**Regla de alcance**
+
+- Estas reglas definen la metodología de trabajo futura, pero no autorizan por sí solas modificaciones de código, creación de módulos, instalación de Capacitor, incorporación de servicios, cambios de plataforma ni publicación en `main`.
+- Cada tarea seguirá requiriendo una solicitud y un alcance autorizados por Vale. Se mantienen vigentes todas las reglas de ramas, revisión, protección de `main` y publicación establecidas en la sección 1.
+
 ## 3. Documentación obligatoria por módulo
 
 - Cada módulo debe tener un manual propio en la raíz del repositorio, con el formato `NOMBRE_SPEC.md` (por ejemplo, `ENTRETENCION_SPEC.md`).
