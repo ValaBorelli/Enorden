@@ -1130,9 +1130,9 @@ Antes de iniciar el siguiente módulo, verificar:
 
 ---
 
-## 11. Punto 6 — Mensajes oficiales de inicio para cada chat — APROBADO por Vale — 2026-11-30
+## 11. Punto 6 — Mensajes oficiales de inicio para cada chat — versión corregida pendiente de aprobación — 2026-11-30
 
-**Aprobación de Vale:** aprobó utilizar mensajes individuales para cada una de las 12 migraciones, construidos sobre reglas comunes. Cada mensaje es una instrucción de inicio independiente y copiable. No existe una autorización global: cada etapa mantiene su aprobación específica.
+**Antecedente de aprobación:** Vale aprobó el principio de utilizar 12 mensajes individuales, uno por migración, sin una autorización global de cambios. La estructura de la primera versión fue posteriormente observada por Vale y solicitada su corrección. Los mensajes autocontenidos que aparecen en esta sección son la nueva versión propuesta y quedan pendientes de aprobación. Cada etapa mantiene su autorización específica.
 
 ### 11.1. Secuencia y regla de uso
 
