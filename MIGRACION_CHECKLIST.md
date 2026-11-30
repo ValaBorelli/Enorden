@@ -626,3 +626,22 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Aprobación de Vale / referencia: autorización específica para instalar Vite y configurar Vite/npm dentro de la Etapa 3, manteniendo todos los límites de la propuesta: “Aprobado” (2026-11-30).
 - Responsable o chat que inicia: ChatGPT — continuación de migración EnOrden.
 - Estado: EN CURSO.
+
+#### SALIDA — MIG-0004 — Preparación de estructura mínima y punto de entrada
+
+- Fecha: 2026-11-30.
+- Estado: BLOQUEADO / interrumpido antes de modificar archivos de aplicación.
+- Trabajo realizado realmente: se verificó la rama y el SHA inicial; se comparó EnOrden-Desarrollo con main; se registró la ENTRADA de MIG-0004; se inspeccionó el HTML actual y el árbol del repositorio para confirmar el punto de entrada y la ausencia de manifiestos/configuración existentes. Se comprobó que el entorno de ejecución no puede resolver github.com ni registry.npmjs.org (errores DNS EAI_AGAIN / Could not resolve host).
+- Archivos modificados: únicamente MIGRACION_CHECKLIST.md, primero para registrar la ENTRADA y luego esta SALIDA. No se crearon ni modificaron package.json, package-lock.json, vite.config.js, netlify.toml, index.html ni archivos bajo src/.
+- Instalación de dependencias: no realizada. La consulta de disponibilidad de Vite en el registro npm falló por falta de resolución DNS; no se inventó una versión ni se generó un package-lock manual.
+- Pruebas ejecutadas y resultados: inspección estática del HTML y del árbol del repositorio; verificación de ramas y comparación GitHub. No se ejecutaron npm install, npm run build, servidor Vite ni pruebas de navegador porque no fue posible acceder al registro npm ni obtener una copia de trabajo del repositorio en el entorno local.
+- Pruebas no ejecutadas: instalación npm; build Vite; arranque local; validación de rutas/recursos; regresión funcional; vista previa Netlify.
+- Revisión visual / Deploy Preview: no realizada. No se creó PR ni se solicitó despliegue, conforme al alcance autorizado.
+- Problema bloqueante: el entorno disponible no tiene conectividad DNS hacia GitHub ni npm registry y no cuenta con Vite instalado ni en caché. Sin poder recuperar el repositorio y las dependencias no es posible implementar y verificar responsablemente la configuración autorizada.
+- Desviaciones: ninguna modificación de aplicación. Se detuvo el trabajo antes de crear archivos para evitar dejar una configuración incompleta o no verificable.
+- Decisiones tomadas: ninguna decisión técnica nueva; no se eligió versión de Vite ni se alteró la estrategia de arranque.
+- Pendientes para retomar: disponer de un entorno con acceso al repositorio y a registry.npmjs.org (por ejemplo, un entorno de desarrollo conectado), o que Vale proporcione una vía de trabajo autorizada con dependencias disponibles. Al retomar, abrir un nuevo proceso ENTRADA que haga referencia a MIG-0004 y verificar primero la rama/SHA; no reutilizar esta ENTRADA cerrada.
+- Rama y SHA al cierre: EnOrden-Desarrollo; SHA de referencia antes de esta SALIDA: 6fa6b9f2016ad64cd46f545ea8ceaf3c276ed221. El SHA final del commit que registra esta SALIDA se verificará después de guardar.
+- main: sin modificaciones; SHA comprobado al inicio: 7316c1098f2972481470bef18bc7b067c7cf7845.
+- Siguiente paso concreto: detener Etapa 3 hasta contar con un entorno que permita instalar Vite y ejecutar las verificaciones. No iniciar la migración de Listas.
+- Estado de MIG-0004: BLOQUEADO; entrada y salida registradas.
