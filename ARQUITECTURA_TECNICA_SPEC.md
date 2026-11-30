@@ -324,13 +324,13 @@ Reglas:
 
 Contendrá las implementaciones específicas de cada entorno.
 
-### 5.6. `src/styles/`
+### 5.7. `src/styles/`
 
 Contendrá estilos y recursos visuales globales realmente compartidos. Los estilos particulares de cada módulo deberán permanecer cerca de su interfaz cuando la herramienta elegida lo permita.
 
 No deberá convertirse en un lugar para almacenar reglas funcionales ni estilos que alteren módulos fuera del alcance de un cambio autorizado.
 
-### 5.7. `tests/`
+### 5.8. `tests/`
 
 Contendrá pruebas que necesiten verificar la integración entre varios módulos o el recorrido completo de la aplicación.
 
