@@ -237,8 +237,7 @@ La migración se hará de uno en uno. Cada módulo tendrá su propio proceso ENT
 
 - [ ] Registrar ENTRADA de preparación de publicación.
 - [ ] Confirmar alcance del PR y archivos incluidos.
-- [ ] Revisar pruebas, cambios y Deploy Preview.
-- [ ] Presentar el resultado a Vale y esperar autorización expresa para integrar en `main`.
+- [ ] Revisar pruebas, cambios y Deploy Preview.- [ ] Presentar el resultado a Vale y esperar autorización expresa para integrar en `main`.
 - [ ] Solo si Vale autoriza, realizar el merge mediante el flujo aprobado.
 - [ ] Registrar SHA publicado.
 - [ ] Seguir `ENORDEN_RULES.md` para evaluar y, si corresponde, sincronizar `EnOrden-Desarrollo` desde `main`.
@@ -478,7 +477,6 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Responsable o chat que inicia: ChatGPT — inicio de Etapa 1.
 - Estado: EN CURSO
 
-
 #### SALIDA — MIG-0002 — Mapa de dependencias y propuesta de orden
 
 - Fecha y hora: 2026-11-30 (hora local de cierre; hora exacta no registrada).
@@ -673,3 +671,22 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Rama y referencia al cierre: `EnOrden-Desarrollo`; último SHA conocido antes de esta anotación: `f6506d3d989ec9a6dc850cc7f2fc31d30a6b1e43`. `main` permanece en `7316c1098f2972481470bef18bc7b067c7cf7845`.
 - Siguiente paso concreto: iniciar la próxima sesión con una nueva verificación. Si se retoma el trabajo técnico de Etapa 3, abrir una nueva ENTRADA que haga referencia a MIG-0004; no reutilizar su ENTRADA ya cerrada.
 - Estado de la sesión: CERRADA. MIG-0004 continúa BLOQUEADO hasta que se pueda ejecutar y verificar la preparación autorizada.
+
+#### ENTRADA — MIG-0005 — Revalidación del entorno para retomar Etapa 3
+
+- Fecha y hora: 2026-11-30, hora local de esta sesión.
+- Etapa / módulo / área: Etapa 3 — preparación de estructura mínima y punto de entrada; verificación previa de disponibilidad del entorno.
+- Objetivo: comprobar si el entorno de ejecución disponible permite resolver y acceder a GitHub y al registro npm, y confirmar el estado de las ramas antes de decidir si puede reanudarse el trabajo autorizado en MIG-0004.
+- Motivo: MIG-0004 quedó bloqueado por errores DNS. En el cierre anterior se acordó volver a comprobar el entorno en la siguiente sesión antes de elegir otra alternativa.
+- Alcance incluido: revisar las reglas rectoras, arquitectura y bitácora; verificar la existencia de `EnOrden-Desarrollo`; comparar `main` con desarrollo; probar resolución DNS y acceso HTTP desde el entorno de ejecución a `github.com` y `registry.npmjs.org`; registrar resultados y decidir si el bloqueo continúa.
+- Fuera de alcance: instalar dependencias; ejecutar npm install; instalar o configurar Vite; crear o modificar archivos de aplicación; crear workflows o configurar Codespaces; cambiar código, datos, preferencias, configuraciones, recursos o integraciones; crear PR, desplegar, fusionar, sincronizar ramas o modificar `main`; iniciar la migración de Listas.
+- Rama y SHA inicial: `EnOrden-Desarrollo` — `6fd4b957d98bfd756958849290311f551fa4eb0c` (último commit registrado al inicio de esta sesión). SHA de `main`: `7316c1098f2972481470bef18bc7b067c7cf7845`.
+- Archivos, carpetas, datos o servicios involucrados: `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md` y `MIGRACION_CHECKLIST.md), en lectura; únicamente `MIGRACION_CHECKLIST.md) se actualizará para registrar esta entrada y su salida. No se prevé tocar archivos de aplicación.
+- Dependencias y requisitos previos: MIG-0001, MIG-0002 y MIG-0003 cerrados; MIG-0004 bloqueado con ENTRADA/SALIDA registradas; aprobación previa de Vale para la preparación mínima de Etapa 3, sujeta a todos los límites documentados.
+- Estado inicial: la rama `EnOrden-Desarrollo` existe; comparación inicial observada: 19 commits adelante y 0 detrás de `main`; `main) conserva SHA `7316c1098f2972481470bef18bc7b067c7cf7845`. No se ha realizado ninguna modificación de aplicación.
+- Riesgos: confundir la conectividad del conector GitHub con la conectividad de red del entorno de ejecución; afirmar que npm está accesible sin una prueba directa desde ese entorno; alterar ramas o archivos fuera del alcance.
+- Resultado esperado: evidencia clara de si GitHub y npm pueden resolverse y responder desde el entorno de ejecución; estado de ramas confirmado; decisión documentada sobre reanudar o mantener bloqueada Etapa 3.
+- Criterios de salida: revisar documentos rectores; verificar rama y comparación; realizar las pruebas de red posibles y registrar sus resultados exactos; no instalar dependencias ni cambiar código; cerrar con SALIDA aunque el entorno siga bloqueado.
+- Aprobación de Vale / referencia: solicitud de continuar y realizar la comprobación acordada en esta sesión, después de pedir el cierre de la sesión anterior y el reingreso para la prueba.
+- Responsable o chat que inicia: ChatGPT — continuación de EnOrden.
+- Estado: EN CURSO.
