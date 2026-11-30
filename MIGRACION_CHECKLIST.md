@@ -742,3 +742,97 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Proceso relacionado: MIG-0005.
 - La línea anterior que contiene el SHA de main tiene un delimitador de código mal cerrado. Su lectura correcta es: SHA de main: 7316c1098f2972481470bef18bc7b067c7cf7845.
 - Esta corrección es solo de formato; no altera los resultados ni el estado BLOQUEADO del proceso.
+
+
+---
+
+## 7. Acuerdos operativos y plan maestro aprobados por Vale — 2026-11-30
+
+Este apartado registra los acuerdos aprobados expresamente por Vale en la sesión de planificación del 2026-11-30. Se agrega como anexo cronológico: no reemplaza ni altera los registros anteriores, las etapas formales ya descritas ni las autorizaciones específicas requeridas para cada proceso.
+
+### 7.1. Punto 1 — Reglas generales de trabajo aprobadas
+
+**Aprobación de Vale:** “Apruebo las reglas generales del Punto 1: autonomía técnica dentro del alcance aprobado y autorización por etapa, sin consultar cada pequeño cambio”.
+
+Reglas obligatorias para todos los chats que participen en la migración:
+
+1. **Autonomía técnica dentro del alcance aprobado.** El chat puede elegir y aplicar soluciones técnicas internas, reversibles y compatibles con las reglas, la arquitectura y el alcance de la etapa aprobada. Puede organizar archivos, resolver errores de implementación, corregir imports y dependencias, y agrupar tareas relacionadas sin pedir autorización por cada archivo o ajuste.
+2. **Sin autonomía sobre decisiones de producto.** No puede cambiar funcionalidades, reglas de negocio, interfaz, diseño, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por iniciativa propia.
+3. **Consulta solo cuando sea necesaria.** Debe evitar preguntas sobre decisiones ya documentadas. Consultará a Vale únicamente si aparece una decisión que le corresponde, una contradicción real, una ampliación de alcance, una elección de tecnología/proveedor/dependencia no autorizada, un cambio de persistencia o un riesgo que no pueda resolver dentro del alcance.
+4. **Autorización por etapa.** Antes de implementar una etapa, el chat debe presentar su alcance concreto y obtener la aprobación de Vale. Una vez aprobado, puede ejecutar los cambios internos cubiertos por ese alcance sin solicitar microautorizaciones. La aprobación de una etapa no autoriza etapas posteriores ni cambios fuera de su alcance.
+5. **Guía paso a paso en Codespaces.** El chat debe dirigir a Vale con instrucciones concretas, secuenciales y verificables: indicar dónde actuar, entregar el comando completo cuando corresponda, esperar el resultado, revisarlo y solo entonces dar el siguiente paso. No debe entregar tandas extensas de comandos que impidan detectar errores entre pasos.
+6. **No avanzar a ciegas.** Debe detener la parte afectada si no puede verificar la rama/commit, encuentra cambios inesperados, contradicciones de especificación, riesgo de pérdida de datos, regresiones no explicadas o imposibilidad de comprobar un resultado. No puede afirmar que ejecutó pruebas, compiló, revisó visualmente o publicó algo si no lo hizo.
+7. **Resolver obstáculos dentro del alcance.** Si el problema es técnico y puede resolverse sin alterar funcionalidades, arquitectura aprobada, datos, dependencias no autorizadas ni alcance, el chat debe resolverlo y documentarlo. Ejemplos: corregir imports, errores de sintaxis o ciclos de dependencias dentro de los límites aprobados.
+8. **Escalar obstáculos que exigen decisión de Vale.** Si la solución exige cambiar formato/clave de almacenamiento, reglas funcionales, experiencia de usuario, proveedor, dependencia, tecnología o alcance, el chat detiene esa parte, explica opciones y riesgos de forma breve y solicita la decisión de Vale. No debe decidir por ella.
+9. **Prioridad de trabajo.** La prioridad es completar la migración aprobada de forma eficiente y preservar la aplicación existente. No introducir funcionalidades nuevas, rediseños ni refactorizaciones ajenas a la etapa para aprovechar la migración.
+10. **Integridad del repositorio.** Trabajar exclusivamente en `EnOrden-Desarrollo`. No modificar, fusionar, publicar, sincronizar ni escribir en `main` sin autorización expresa y específica de Vale. No hacer force-push ni descartar historial.
+
+### 7.2. Punto 2 — Plan maestro de migración aprobado
+
+**Aprobación de Vale:** aprobó el plan maestro y la regla de resolución de obstáculos descrita en este apartado.
+
+La secuencia conserva el orden previamente aprobado y distingue las etapas formales de la bitácora de la agrupación práctica de chats que Vale utilizará para mantener conversaciones separadas.
+
+#### A. Secuencia operativa de chats
+
+Cada bloque será trabajado en un chat independiente, iniciado con el mensaje oficial que se preparará en el Punto 6 de la planificación:
+
+1. **Migración 1 — Preparación de Vite y estructura.** Corresponde a la Etapa formal 3 de este documento. Instalar/configurar Vite dentro de la autorización ya concedida; preparar la estructura transversal y el punto de entrada mínimo; preservar el código funcional actual y comprobar que la aplicación web sigue operativa. No extraer módulos.
+2. **Migración 2 — Listas y Notas.** Primer y segundo módulos de la Etapa formal 4. Migrar Listas y después Notas, cada uno con diagnóstico, plan, implementación incremental, pruebas y cierre propios. No comenzar Notas hasta cerrar Listas.
+3. **Migración 3 — Calendario.** Tercer módulo de la Etapa formal 4. Preservar eventos, recordatorios, selector Reloj Rueda e integraciones con módulos consumidores.
+4. **Migración 4 — Tareas y Compartidos.** Cuarto módulo de la Etapa formal 4. Compartidos se mantiene como subsistema dentro de Tareas, no como módulo independiente. Preservar proyectos, participantes, permisos, tableros, datos e integraciones.
+5. **Migración 5 — Rutinas.** Quinto módulo de la Etapa formal 4. Preservar programación, eventos, alarmas y recordatorios, respetando las capacidades reales de la plataforma.
+6. **Migración 6 — Chat.** Sexto módulo de la Etapa formal 4. Preservar las funciones vigentes que correspondan a su especificación y respetar la decisión aprobada de que las Notas no generan conversaciones asociadas.
+7. **Migración 7 — Entretención.** Séptimo módulo de la Etapa formal 4. Preservar integración con TMDB, favoritos, caché, enlaces a plataformas e integración con Calendario.
+8. **Migración 8 — Servicios compartidos e infraestructura.** Corresponde a la Etapa formal 5. Consolidar únicamente las capacidades comunes justificadas por las necesidades reales de los módulos.
+9. **Migración 9 — Integración entre módulos.** Corresponde a la Etapa formal 6. Verificar contratos, flujos transversales, permisos, estados y persistencia.
+10. **Migración 10 — Pruebas generales y regresión.** Corresponde a la Etapa formal 7.
+11. **Migración 11 — Auditoría arquitectónica y documental.** Corresponde a la Etapa formal 8.
+12. **Migración 12 — Publicación y sincronización.** Corresponde a la Etapa formal 9 y solo puede ejecutarse con autorización expresa de Vale. La existencia de este paso en el plan no autoriza PR, despliegue, merge, modificación de `main` ni sincronización por sí misma.
+
+#### B. Reglas comunes para cada módulo
+
+- Cada módulo debe tener análisis detallado de la implementación real, no solo de su especificación.
+- El chat debe inventariar pantallas, componentes, estados, reglas, datos, persistencia, permisos, integraciones, flujos, dependencias y casos límite.
+- Debe proponer un plan de archivos/capas y riesgos antes de implementar; Vale aprueba el alcance de esa etapa.
+- La migración será incremental. No se permite reescribir toda la aplicación ni trasladar código en bloque sin verificación.
+- Deben preservarse todas las funcionalidades, datos, claves y formatos de persistencia, preferencias, configuraciones, recursos, integraciones, permisos y comportamiento web.
+- Cada módulo conserva las seis capas `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`. La existencia de una carpeta no significa que una capa esté implementada; puede permanecer vacía si no tiene responsabilidad real todavía.
+- No se comienza el módulo siguiente hasta que el actual tenga SALIDA, criterios verificados y cierre. Si queda bloqueado o parcial, debe declararse así y retomarse con una nueva ENTRADA.
+- Cada etapa debe dejar el repositorio en un estado identificable y recuperable en GitHub, en la rama de desarrollo. No depender exclusivamente de archivos no guardados dentro de Codespaces.
+
+#### C. Resolución de obstáculos aprobada
+
+El chat resolverá por su cuenta los obstáculos técnicos que pueda solucionar sin alterar el alcance, comportamiento, arquitectura aprobada, datos, dependencias o decisiones de producto.
+
+Debe detener únicamente la parte afectada y consultar a Vale cuando:
+- exista una contradicción real entre reglas o especificaciones;
+- la solución exija cambiar una regla funcional, interfaz, flujo o comportamiento;
+- sea necesario alterar claves, formatos o estrategia de persistencia;
+- se requiera incorporar una dependencia, framework, tecnología, proveedor o servicio no autorizado;
+- el cambio afecte otros módulos fuera del alcance aprobado;
+- exista riesgo de pérdida de datos o una regresión que no pueda resolverse con seguridad dentro del alcance.
+
+No debe convertir detalles técnicos ordinarios en preguntas innecesarias ni ofrecer alternativas que no cambien la decisión requerida.
+
+#### D. Etapas y módulos fuera del alcance actual
+
+- Finanzas permanece fuera de la secuencia funcional hasta que Vale confirme su alcance y especificación.
+- Mapa permanece fuera hasta confirmar alcance y especificación.
+- Plan de emergencia no es un módulo aprobado.
+- Compartidos pertenece a Tareas y no debe migrarse como módulo independiente.
+- No se agregarán nuevas funcionalidades durante la migración, salvo autorización específica y registro de ampliación de alcance.
+
+#### E. Estimación de planificación
+
+La estimación conversada para la migración completa es preliminar: aproximadamente 50–80 horas de uso efectivo de Codespaces, sujeta a revisión después de la preparación de Vite y, especialmente, después del primer módulo migrado. No es garantía de duración ni criterio para declarar una etapa terminada. Se prioriza la corrección y preservación de EnOrden por encima de consumir toda la cuota mensual.
+
+### 7.3. Estado de aprobación
+
+- Punto 1 — Reglas generales de trabajo: **APROBADO por Vale el 2026-11-30**.
+- Punto 2 — Plan maestro, agrupación de chats y resolución de obstáculos: **APROBADO por Vale el 2026-11-30**.
+- Punto 3 — Protocolo de Codespaces y guía operativa paso a paso: **PENDIENTE de revisión y aprobación**.
+- Puntos 4–6 — Bitácora/continuidad, control de calidad/seguridad y mensajes oficiales de inicio: **PENDIENTES de revisión y aprobación**.
+- Estado general de la planificación: EN CURSO. No se inicia todavía una nueva ejecución de migración por este registro.
+- Este acuerdo no abre una ENTRADA de implementación, no reanuda MIG-0004, no modifica código de aplicación, no instala dependencias y no autoriza crear el Codespace.
+- Próximo paso: revisar con Vale el Punto 3 — Protocolo de Codespaces; después completar y aprobar los puntos restantes antes de comenzar la Migración 1.
