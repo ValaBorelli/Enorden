@@ -71,7 +71,7 @@ Esta sección define el alcance de la primera versión funcional sin eliminar ni
 El módulo Chat se desarrollará manteniendo tres capas independientes:
 
 1. **Interfaz:** pantallas, lista de conversaciones, vista de mensajes, compositor, estados vacíos, controles y presentación visual. No contendrá reglas de persistencia ni decisiones propias del proveedor de almacenamiento.
-2. **Lógica del chat:** ciclos, vencimientos, creación y eliminación de conversaciones temporales, validaciones, respuestas, avisos y comportamiento de mensajes. No dependerá de una tecnología de servidor específica.
+2. **Lógica del chat:** ciclos, vencimientos, validaciones, respuestas, avisos y comportamiento de mensajes. No dependerá de una tecnología de servidor específica.
 3. **Conexión de datos:** adaptador responsable de leer y guardar mensajes y metadatos. En la etapa actual utilizará almacenamiento local de prueba. Más adelante podrá sustituirse por la conexión al servidor que se elija, sin reconstruir la interfaz ni reescribir las reglas de negocio.
 
 ## Limitaciones del prototipo local
@@ -111,8 +111,6 @@ La primera estructura funcional del módulo Chat está construida como **prototi
 - La pantalla del chat conserva una altura fija dentro del espacio disponible; el encabezado y el compositor permanecen visibles, mientras que el historial de mensajes tiene desplazamiento vertical independiente. Los mensajes antiguos no alargan la página y se consultan mediante scroll dentro del área de conversación.
 - El Chat Familia muestra permanentemente el campo de escritura, el botón de micrófono y el botón de envío en un único compositor.
 - El micrófono inicia o detiene el reconocimiento de voz; el idioma se toma de la configuración de EnOrden (es-CL, en-US o pt-BR) y el resultado se incorpora al mismo campo editable.
-- El usuario puede escribir y dictar dentro del mismo mensaje, sin cambiar de modo. Los chats asociados a notas siguen siendo exclusivamente de texto.
-- Los chats asociados a notas mantienen el formato de texto, de acuerdo con sus reglas aprobadas.
 - Se incorporó una presentación adaptable a pantallas pequeñas.
 - La interfaz y las capas están separadas lógicamente dentro del archivo actual; todavía no están divididas físicamente en archivos independientes.
 
@@ -137,7 +135,7 @@ Mientras la arquitectura definitiva de datos siga abierta, se puede continuar co
 
 1. **Revisión visual de la interfaz:** revisar la vista previa en distintos tamaños de pantalla, detectar problemas de jerarquía, espaciado, legibilidad, navegación y estados vacíos, y aplicar únicamente las correcciones aprobadas por Vale.
 2. **Pruebas funcionales locales:** comprobar los flujos de envío de texto y transcripción, respuestas, primer uso de Familia, inicio de ciclo, vencimiento y renovación.
-3. **Casos límite de las reglas temporales:** probar vencimientos exactos, ciclos sin mensajes posteriores, ciclos sin mensajes posteriores y reapertura del módulo después de períodos de inactividad.
+3. **Casos límite de las reglas temporales:** probar vencimientos exactos, ciclos sin mensajes posteriores y reapertura del módulo después de períodos de inactividad.
 4. **Robustez de la lógica:** separar y probar las reglas de negocio frente a la interfaz, evitar que una acción sobre una conversación afecte a otra y comprobar que los datos vencidos no vuelvan a mostrarse.
 5. **Estados y experiencia de uso:** revisar estados de carga, ausencia de mensajes, errores locales, confirmaciones y comportamiento de la interfaz cuando no hay mensajes.
 6. **Preparación de la capa de datos:** definir y documentar un contrato neutral del adaptador (por ejemplo, operaciones para consultar, crear, responder, actualizar y eliminar mensajes y metadatos), sin implementar todavía una integración externa ni asumir cómo se autenticarán los usuarios.
