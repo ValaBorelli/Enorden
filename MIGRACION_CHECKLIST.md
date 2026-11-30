@@ -836,3 +836,118 @@ La estimación conversada para la migración completa es preliminar: aproximadam
 - Estado general de la planificación: EN CURSO. No se inicia todavía una nueva ejecución de migración por este registro.
 - Este acuerdo no abre una ENTRADA de implementación, no reanuda MIG-0004, no modifica código de aplicación, no instala dependencias y no autoriza crear el Codespace.
 - Próximo paso: revisar con Vale el Punto 3 — Protocolo de Codespaces; después completar y aprobar los puntos restantes antes de comenzar la Migración 1.
+
+---
+## 8. Punto 3 — Protocolo operativo de GitHub Codespaces aprobado por Vale — 2026-11-30
+
+**Aprobación de Vale:** “Aprobado” respecto del protocolo de Codespaces presentado en esta sesión.
+
+Este apartado establece el procedimiento para preparar, abrir, utilizar, guardar y detener el único Codespace destinado a EnOrden. No constituye autorización para crear el entorno ahora mismo: primero deben completarse la planificación, la revisión de facturación/cuota y las verificaciones previas.
+
+### 8.1. Condiciones económicas obligatorias
+
+1. Utilizar un único Codespace personal de GitHub asociado al repositorio `ValaBorelli/Enorden` y a la rama `EnOrden-Desarrollo`.
+2. Elegir máquina de 2 núcleos, siempre que la disponibilidad y la configuración de la cuenta lo permitan.
+3. No registrar una tarjeta ni habilitar un método de pago para financiar consumo de Codespaces.
+4. Antes de crear el entorno, revisar en GitHub Billing el plan de la cuenta, cuota incluida, consumo acumulado del ciclo, métodos de pago y límites/presupuestos aplicables.
+5. Si existe un método de pago registrado o una configuración que pudiera permitir cargos, no crear ni reanudar el Codespace hasta comprobar que los cargos adicionales están bloqueados y que las condiciones de cero gasto pueden garantizarse. Si no puede garantizarse, detenerse y consultar a Vale.
+6. No contratar planes, comprar cuotas, aumentar límites, cambiar el plan ni habilitar gasto adicional.
+7. Revisar la cuota antes de cada periodo de trabajo y detener nuevas tareas de Codespaces cuando el margen disponible no permita completar un punto seguro de guardado y cierre.
+8. La cuota de computación y la de almacenamiento son independientes. Detener el Codespace deja de consumir computación, pero el almacenamiento continúa contabilizándose mientras el entorno exista. Vigilar ambos consumos.
+9. Si se agota una cuota y GitHub bloquea Codespaces, no intentar sortear el límite mediante máquinas adicionales, cuentas, métodos de pago o servicios de pago. Continuar únicamente las tareas que puedan hacerse de forma segura sin ejecución y dejar pruebas/validaciones pendientes claramente identificadas.
+
+### 8.2. Preparación inicial — una sola vez
+
+Antes de crear el Codespace:
+
+- Revisar GitHub Billing y verificar cuota y condiciones de facturación.
+- Revisar la configuración de Codespaces de la cuenta.
+- Configurar el tiempo de inactividad predeterminado en 5 minutos, si esa opción está disponible en la cuenta.
+- Confirmar que el repositorio y la rama `EnOrden-Desarrollo` existen y que `main` no será seleccionada.
+- Confirmar la máquina de 2 núcleos.
+- Crear un solo Codespace para este repositorio y rama, sin duplicados.
+- No instalar extensiones, herramientas o dependencias no necesarias o no autorizadas.
+
+La creación solo se realiza después de completar y registrar estas comprobaciones y de confirmar con Vale que las condiciones de costo cero están satisfechas.
+
+### 8.3. Rutina de apertura por sesión
+
+1. Consultar la bitácora y el cierre de la sesión anterior.
+2. Revisar cuota disponible y consumo de almacenamiento.
+3. Abrir la lista de Codespaces de GitHub y reanudar el Codespace existente de EnOrden; no crear otro si ya existe.
+4. Esperar a que el editor esté disponible.
+5. Abrir la terminal integrada.
+6. Verificar rama actual, estado de Git y SHA/commit antes de ejecutar cambios.
+7. Si la rama no es `EnOrden-Desarrollo`, hay cambios inesperados o el estado no coincide con la bitácora, detenerse antes de modificar archivos y resolver la discrepancia.
+8. Confirmar que el trabajo de la sesión corresponde al alcance y aprobación registrados.
+
+### 8.4. Guía durante el trabajo
+
+- El chat guía a Vale paso a paso, con una acción o comando concreto por mensaje.
+- Indicar siempre dónde realizar la acción (interfaz de GitHub, editor, terminal integrada o navegador de vista previa).
+- Entregar comandos completos y listos para copiar, explicando brevemente su propósito y si modifican archivos.
+- Esperar el resultado de cada comando y revisarlo antes de entregar el siguiente.
+- No pedir a Vale que interprete errores técnicos: debe compartir el resultado y el chat debe analizarlo.
+- No entregar bloques extensos de comandos encadenados que oculten errores intermedios.
+- Mantener la máquina encendida solo mientras se realizan operaciones que realmente la necesitan. El análisis, la planificación y la conversación que puedan hacerse fuera de Codespaces se preparan antes o se continúan después de apagarlo.
+- No ejecutar tareas largas o dejar procesos corriendo sin necesidad.
+- No cambiar la máquina a más núcleos ni crear otro Codespace para acelerar el trabajo.
+- El chat debe vigilar el consumo y avisar con anticipación cuando el margen disponible se reduzca.
+
+### 8.5. Guardado, commits y puntos de control
+
+Antes de cerrar una sesión o cuando se alcance un punto estable:
+
+1. Revisar los cambios con Git y comprobar que solo afectan archivos dentro del alcance aprobado.
+2. Ejecutar las verificaciones pertinentes al punto alcanzado.
+3. Guardar todos los archivos.
+4. Crear un commit descriptivo en `EnOrden-Desarrollo` cuando el conjunto de cambios sea coherente y recuperable.
+5. Subirlo a GitHub y verificar que el commit aparece en la rama remota.
+6. Registrar el SHA exacto y los archivos afectados en la bitácora.
+7. Si hay trabajo incompleto, describirlo como parcial y señalar qué falta. No presentarlo como terminado.
+8. Nunca subir secretos, tokens, credenciales, archivos de entorno con claves ni datos personales.
+9. No hacer commit ni push a `main`; no hacer force-push ni descartar cambios ajenos.
+
+Guardar en el editor no equivale a guardar en GitHub. Los cambios deben quedar confirmados en un commit remoto o, si eso no es posible, la sesión debe cerrarse como bloqueada/interrumpida con instrucciones explícitas para recuperar el trabajo sin perderlo.
+
+### 8.6. Rutina obligatoria de apagado
+
+Al finalizar cada sesión:
+
+1. Detener los servidores de desarrollo, procesos de prueba o comandos que sigan ejecutándose, cuando corresponda.
+2. Confirmar que los archivos están guardados.
+3. Confirmar que los cambios aprobados están subidos a `EnOrden-Desarrollo`, o registrar de forma precisa por qué no fue posible.
+4. Verificar el SHA remoto final y el estado de Git.
+5. Registrar SALIDA de sesión/proceso en la bitácora, incluyendo cuota/consumo conocido, pruebas, pendientes, riesgos y siguiente acción.
+6. En GitHub, abrir la lista de Codespaces.
+7. Localizar el Codespace de EnOrden, abrir el menú de tres puntos y seleccionar **Stop codespace**.
+8. Esperar y comprobar que el estado indique detenido.
+9. No considerar que cerrar la pestaña, cerrar el navegador o apagar el dispositivo equivale a detener Codespaces.
+
+El apagado automático de inactividad de 5 minutos es una protección adicional, no sustituye el apagado manual al terminar.
+
+### 8.7. Interrupción, agotamiento de cuota o cambio de chat
+
+Si el tiempo de computación o almacenamiento llega al límite, si el entorno se bloquea o si el chat está por terminar:
+
+- Detener nuevos cambios y buscar primero un punto seguro de guardado.
+- Si es posible, guardar, hacer commit y push de los cambios coherentes en `EnOrden-Desarrollo`.
+- No dejar trabajo importante únicamente en el almacenamiento de Codespaces.
+- Registrar SALIDA con estado PARCIAL, BLOQUEADO o INTERRUMPIDO según corresponda.
+- Registrar el último SHA remoto confirmado, archivos modificados, pruebas ejecutadas/no ejecutadas, comandos pendientes y el siguiente paso exacto.
+- Si quedan cambios locales sin subir, indicar con precisión su estado y no afirmar que están respaldados en GitHub. No eliminar el Codespace mientras esos cambios no estén recuperados o se haya confirmado que pueden descartarse con autorización de Vale.
+- El siguiente chat debe revisar las reglas, la bitácora, la especificación del módulo y el SHA remoto antes de continuar.
+- Abrir una nueva ENTRADA para reanudar cualquier proceso cerrado/interrumpido; no reutilizar una ENTRADA anterior ya cerrada.
+- Si Codespaces está bloqueado por cuota, continuar solo con análisis, documentación o preparación que pueda realizarse mediante herramientas disponibles sin ejecución. No declarar verificadas pruebas que requieren el entorno.
+
+### 8.8. Estado de aprobación
+
+- Punto 3 — Protocolo de Codespaces: **APROBADO por Vale el 2026-11-30**.
+- Punto 1 — Reglas generales: APROBADO.
+- Punto 2 — Plan maestro: APROBADO.
+- Punto 4 — Bitácora y continuidad entre chats: PENDIENTE de revisión y aprobación.
+- Punto 5 — Control de calidad y seguridad: PENDIENTE de revisión y aprobación.
+- Punto 6 — Mensajes oficiales de inicio para cada chat: PENDIENTE de revisión y aprobación.
+- Estado general de la planificación: EN CURSO.
+- No se ha creado ni iniciado un Codespace como consecuencia de este acuerdo. No se ha instalado Vite ni modificado código de aplicación.
+- Próximo paso: revisar el Punto 4 — Bitácora y continuidad entre chats.
