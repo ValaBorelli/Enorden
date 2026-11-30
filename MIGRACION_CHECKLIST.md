@@ -605,3 +605,24 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Estado: COMPLETADO; patrón aprobado y proceso cerrado.
 - Próximo paso: presentar el alcance y plan de Etapa 3. No comenzar modificaciones hasta registrar su ENTRADA y contar con autorización específica.
 
+
+
+#### ENTRADA — MIG-0004 — Preparación de estructura mínima y punto de entrada
+
+- Fecha: 2026-11-30 (hora local; hora exacta no registrada).
+- Etapa / módulo / área: Etapa 3 — estructura mínima del proyecto y arranque web.
+- Objetivo: preparar una estructura técnica mínima para iniciar la transición progresiva hacia módulos ES y Vite, manteniendo operativa la aplicación web actual y sin extraer ni migrar módulos.
+- Motivo: disponer de un punto de entrada y una configuración de construcción verificables antes de comenzar la migración individual de módulos.
+- Alcance incluido, expresamente aprobado por Vale el 2026-11-30: instalar Vite como dependencia de desarrollo mediante npm y crear la configuración mínima necesaria; preparar únicamente la estructura transversal mínima acordada (src/app/, src/shared/ui/, src/infrastructure/providers/, src/platform/web/ y src/styles/); crear el punto de entrada inicial de la aplicación; adaptar index.html solo en lo estrictamente necesario para conectar el arranque, sin trasladar ni reescribir el código funcional existente; incorporar package.json y el archivo de bloqueo generado por npm; crear vite.config.js; evaluar netlify.toml únicamente si la configuración de construcción de Netlify lo requiere para esta estructura. Ejecutar instalación y verificaciones técnicas correspondientes dentro de este alcance.
+- Fuera de alcance: instalar Vitest u otras dependencias; crear carpetas internas de módulos; extraer, mover, dividir o reescribir el JavaScript actual; migrar funcionalidades; alterar pantallas, estilos, navegación, reglas de negocio, datos, claves o formatos de persistencia, preferencias, configuraciones, recursos o integraciones; cambiar proveedores; incorporar Capacitor u otras plataformas; modificar especificaciones fuera de lo estrictamente necesario y aprobado; crear PR, desplegar/publicar, fusionar, sincronizar ramas o modificar main.
+- Rama y SHA inicial: EnOrden-Desarrollo — 2e3354ad666135ff959319627872ea5f20aaeeb9.
+- Estado de main al inicio: 7316c1098f2972481470bef18bc7b067c7cf7845; comparación verificada: desarrollo 16 commits adelante y 0 detrás; diferencias existentes son documentación previamente registrada. main permanece protegida e intacta.
+- Archivos, carpetas, datos o servicios potencialmente involucrados: index.html; nuevos package.json, archivo de bloqueo npm, vite.config.js; estructura mínima bajo src/; netlify.toml solo si se demuestra necesario; MIGRACION_CHECKLIST.md para la bitácora. No se prevé modificar datos persistidos ni servicios existentes.
+- Dependencias y requisitos previos: MIG-0001, MIG-0002 y MIG-0003 cerrados; patrón técnico aprobado; alcance de Etapa 3 presentado y aprobado expresamente por Vale: “Aprobado” (2026-11-30). Se verificaron rama, SHA y comparación con main antes de abrir este proceso.
+- Estado inicial: aplicación concentrada en index.html (~493.8 KB); no se identificó estructura modular física, manifiesto npm ni configuración Vite en el diagnóstico. La aplicación web actual debe seguir siendo el comportamiento de referencia.
+- Riesgos: incompatibilidad entre el arranque actual y módulos ES; rutas relativas de recursos; dependencias de funciones globales, scripts inline y orden de inicialización; diferencias entre ejecución estática actual y servidor/build Vite; configuración Netlify incorrecta; regresiones funcionales si se mueve o modifica código fuera del mínimo indispensable.
+- Resultado esperado: configuración mínima Vite/npm y estructura transversal inicial; arranque web funcional; código funcional actual preservado sin migración de módulos; instalación reproducible mediante archivo de bloqueo.
+- Criterios de salida: instalación npm completada; build de Vite ejecutado y resultado registrado; arranque/servido local validado en la medida que permitan las herramientas disponibles; comprobación de que el HTML y los recursos necesarios se resuelven; inspección de diff para confirmar que no se migraron módulos ni se alteraron datos/reglas/funcionalidades; configuración Netlify solo si necesaria y documentada; cualquier prueba no disponible queda expresamente declarada como no ejecutada. Si el arranque requiere cambios funcionales, cambios fuera de alcance o decisiones no aprobadas, detener esa parte y registrar bloqueo en SALIDA.
+- Aprobación de Vale / referencia: autorización específica para instalar Vite y configurar Vite/npm dentro de la Etapa 3, manteniendo todos los límites de la propuesta: “Aprobado” (2026-11-30).
+- Responsable o chat que inicia: ChatGPT — continuación de migración EnOrden.
+- Estado: EN CURSO.
