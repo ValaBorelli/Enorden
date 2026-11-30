@@ -218,7 +218,6 @@ La migración se hará de uno en uno. Cada módulo tendrá su propio proceso ENT
 - [ ] Registrar SALIDA con cobertura y limitaciones conocidas.
 
 **Criterio de salida:** pruebas acordadas ejecutadas y aprobadas; toda prueba no disponible o pendiente queda identificada. No se declara cobertura total sin evidencia.
-
 ### Etapa 8 — Auditoría de arquitectura y documentación
 
 - [ ] Registrar ENTRADA de auditoría.
@@ -437,8 +436,7 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
   - Confirmados vacíos funcionales/documentales visibles: Finanzas muestra una pantalla de acceso protegido y un aviso de que la planilla se construirá después; Mapa cae en la pantalla genérica de módulo pendiente; no se encontró `MAPA_SPEC.md` ni `FINANZAS_SPEC.md` en el árbol actual.
   - No se encontraron manifiestos de dependencias/build, directorios de pruebas ni archivos de configuración de test en el árbol inspeccionado. El repositorio visible contiene una aplicación HTML estática, documentación y la fuente tipográfica Caveat/licencia.
 - Archivos y recursos creados: ninguno durante el diagnóstico.
-- Archivos y recursos modificados: únicamente `MIGRACION_CHECKLIST.md` para registrar ENTRADA y SALIDA. No se modificó `index.html` ni otro archivo de la aplicación.
-- Archivos y recursos movidos o eliminados: ninguno.
+- Archivos y recursos modificados: únicamente `MIGRACION_CHECKLIST.md` para registrar ENTRADA y SALIDA. No se modificó `index.html` ni otro archivo de la aplicación.- Archivos y recursos movidos o eliminados: ninguno.
 - Pruebas ejecutadas y resultados: ninguna. Se realizó inspección estática del repositorio y del código fuente.
 - Pruebas no ejecutadas: no hay suite ni scripts de pruebas identificables en el árbol; no se ejecutó la aplicación ni se verificó comportamiento en navegador.
 - Revisión visual / Deploy Preview: no realizada; no era parte de este diagnóstico y no se creó PR.
@@ -645,3 +643,33 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - main: sin modificaciones; SHA comprobado al inicio: 7316c1098f2972481470bef18bc7b067c7cf7845.
 - Siguiente paso concreto: detener Etapa 3 hasta contar con un entorno que permita instalar Vite y ejecutar las verificaciones. No iniciar la migración de Listas.
 - Estado de MIG-0004: BLOQUEADO; entrada y salida registradas.
+
+---
+
+## Registro de cierre de sesión — 2026-11-30
+
+#### SALIDA DE SESIÓN — Verificación de conectividad y alternativas para retomar MIG-0004
+
+- Fecha: 2026-11-30.
+- Tipo de registro: cierre de la sesión de revisión de alternativas. Esta anotación no abre ni cierra una nueva etapa de migración y no sustituye la ENTRADA/SALIDA formal que deberá registrarse antes de reanudar trabajo técnico.
+- Contexto: MIG-0004 permanece BLOQUEADO, con su ENTRADA y SALIDA formal ya registradas. La sesión de hoy tuvo como objetivo comprobar el estado del repositorio y evaluar opciones para disponer de un entorno de ejecución sin exigir a Vale configuraciones adicionales ni generar costos.
+- Trabajo realizado:
+  - Se confirmó que la rama `EnOrden-Desarrollo` existe.
+  - Se volvió a consultar la bitácora en la rama de desarrollo y se verificó que MIG-0004 sigue registrado como BLOQUEADO.
+  - Se comparó `main` con `EnOrden-Desarrollo`: desarrollo aparece 18 commits adelante y 0 detrás. El SHA de `main` continúa en `7316c1098f2972481470bef18bc7b067c7cf7845`.
+  - Se revisaron las capacidades disponibles del conector de GitHub: permite consultar y modificar recursos del repositorio, pero no ofrece terminal, shell, ejecución de npm ni control directo de Codespaces.
+  - Se evaluaron Codespaces, GitHub Actions y Netlify como posibles alternativas. No se encontró una vía disponible en esta sesión que permita ejecutar la instalación/build directamente, sin configuración adicional de Vale y sin introducir cambios o posibles costos. No se creó ningún workflow ni archivo auxiliar.
+  - Se acordó esperar hasta la siguiente sesión para volver a intentar la prueba de conectividad/ejecución antes de decidir otra alternativa.
+- Verificaciones y límites:
+  - La conectividad DNS del entorno de ejecución no se pudo volver a probar durante esta sesión: no hay una terminal o entorno de ejecución con acceso de red disponible en las herramientas actuales. El último resultado directo registrado sigue siendo el error `EAI_AGAIN` / `Could not resolve host` documentado en la SALIDA de MIG-0004.
+  - La conectividad pública de GitHub sí fue comprobada mediante el conector. Esto no demuestra que el entorno de ejecución pueda resolver `registry.npmjs.org`.
+  - No se volvió a ejecutar `npm view`, `npm install` ni ningún comando de Vite.
+- Archivos y recursos modificados durante esta sesión: ninguno hasta este registro. Se modifica únicamente `MIGRACION_CHECKLIST.md` para dejar constancia de este cierre.
+- Código, dependencias y configuración: sin cambios. No se instaló Vite ni ninguna otra dependencia; no se crearon archivos, workflows, carpetas ni configuraciones.
+- Pruebas no ejecutadas: prueba DNS desde terminal; consulta al registro npm desde el entorno de ejecución; instalación npm; build Vite; servidor local; pruebas de navegador; revisión visual o Deploy Preview.
+- PR / despliegue / merge: ninguno.
+- Decisiones: mantener la migración pausada y volver a comprobar la disponibilidad del entorno en la próxima sesión. No se autoriza por esta anotación configurar Codespaces, crear workflows, añadir herramientas ni modificar archivos de aplicación.
+- Pendientes: mañana, antes de reanudar MIG-0004, revisar las reglas y la bitácora, verificar nuevamente las ramas/SHA y comprobar si existe una vía real para probar GitHub y npm desde un entorno de ejecución. Si las herramientas disponibles no permiten hacer esa prueba, informarlo claramente y no afirmar que DNS está recuperado.
+- Rama y referencia al cierre: `EnOrden-Desarrollo`; último SHA conocido antes de esta anotación: `f6506d3d989ec9a6dc850cc7f2fc31d30a6b1e43`. `main` permanece en `7316c1098f2972481470bef18bc7b067c7cf7845`.
+- Siguiente paso concreto: iniciar la próxima sesión con una nueva verificación. Si se retoma el trabajo técnico de Etapa 3, abrir una nueva ENTRADA que haga referencia a MIG-0004; no reutilizar su ENTRADA ya cerrada.
+- Estado de la sesión: CERRADA. MIG-0004 continúa BLOQUEADO hasta que se pueda ejecutar y verificar la preparación autorizada.
