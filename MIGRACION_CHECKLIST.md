@@ -1126,3 +1126,258 @@ Antes de iniciar el siguiente módulo, verificar:
 - Estado general de la planificación: EN CURSO.
 - Esta aprobación no crea ni reanuda un Codespace, no abre una ENTRADA de implementación, no instala dependencias y no modifica código de aplicación.
 - Próximo paso: revisar con Vale el Punto 6 — Mensajes oficiales de inicio para cada chat.
+
+
+---
+
+## 11. Punto 6 — Mensajes oficiales de inicio para cada chat — APROBADO por Vale — 2026-11-30
+
+**Aprobación de Vale:** aprobó utilizar mensajes individuales para cada una de las 12 migraciones, construidos sobre reglas comunes. Cada mensaje es una instrucción de inicio independiente y copiable. No existe una autorización global: cada etapa mantiene su aprobación específica.
+
+### 11.1. Secuencia y regla de uso
+
+- Se utilizarán 12 mensajes diferentes, uno por chat/migración, no un único mensaje genérico.
+- Cada mensaje incluye su objetivo, alcance, exclusiones y primera acción; además remite a las reglas comunes de este apartado y a los documentos oficiales.
+- Los mensajes no reemplazan la aprobación de alcance de cada etapa ni autorizan por sí solos cambios de código.
+- Los chats no pueden adelantar migraciones, asumir que un trabajo previo está terminado sin verificarlo ni modificar módulos fuera de su alcance.
+- Los mensajes siguientes son las versiones oficiales de inicio. Copiar únicamente el mensaje correspondiente a la etapa que se va a iniciar.
+
+### 11.2. Revisión previa de facturación y entorno de GitHub
+
+Vale decidió que la revisión inicial de GitHub —facturación, cuota gratuita, almacenamiento, métodos de pago, límites de gasto y configuración para garantizar gasto cero— se realizará con el asistente en este chat de planificación, antes de abrir el primer chat de migración. El objetivo es llegar al primer chat con esta verificación resuelta y no mezclarla con la ejecución técnica.
+
+El primer chat de migración deberá volver a comprobar la evidencia y el estado actual antes de crear o abrir Codespaces. Si la revisión no se realizó, está desactualizada o no permite garantizar gasto cero, no creará ni reabrirá Codespaces. En todos los casos, crear el Codespace requiere autorización expresa de Vale. No se añadirá método de pago ni se habilitará consumo pagado.
+
+### 11.3. Mensajes oficiales
+
+#### 12.1. Migración 1 — Preparación de Vite y estructura mínima
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: ejecutar únicamente la preparación mínima del proyecto para Vite, conforme al alcance previamente aprobado por Vale para MIG-0004 y su revalidación documentada. El alcance aprobado contempla `package.json`, `vite.config.js`, `src/app/main.js`, carpetas base `src/shared/ui/`, `src/infrastructure/providers/`, `src/platform/web/`, `src/styles/`, adaptación estrictamente necesaria de `index.html`, lockfile y `netlify.toml` solo si se demuestra necesario. Instalar únicamente Vite; no instalar Vitest ni otras dependencias.
+
+Exclusiones: no extraer módulos, no reescribir ni mover el monolito de `index.html`, no modificar funcionalidades, diseño, flujos, persistencia, proveedores ni integraciones; no cambiar datos ni claves; no abrir PR, desplegar, fusionar ni tocar `main`.
+
+Primera acción: reconstruye el estado real desde la bitácora y el repositorio; verifica rama, SHA, estado Git y si el trabajo previo MIG-0004/MIG-0005 sigue bloqueado. Antes de crear o abrir un Codespace, comprueba si Vale ya realizó la revisión de facturación/cuota con el chat de planificación. Si no existe evidencia de que se verificó que el gasto será cero, no crees ni reabras Codespaces: informa qué falta y espera. Aunque la revisión previa esté hecha, no crees el Codespace hasta que Vale lo autorice expresamente. Si está autorizado, sigue el protocolo de la sección 8: uno solo, 2 cores, idle 5 min, exclusivamente esta rama, y detenerlo al finalizar cada sesión.
+
+Luego presenta el plan de implementación acotado y espera confirmación de Vale antes de cualquier cambio de código. Tras la aprobación, prepara la estructura mínima, instala solo Vite si el entorno y la autorización de Codespaces lo permiten, verifica el funcionamiento web existente y registra con precisión lo que sí y no pudo probarse. No avances a extracción de Listas ni de ningún otro módulo: eso pertenece a migraciones posteriores.
+```
+
+#### 12.2. Migración 2 — Listas y luego Notas
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: migrar primero el módulo Listas y cerrarlo completamente antes de iniciar Notas. Son dos subetapas dentro de esta migración: diagnóstico/plan/aprobación/implementación/pruebas/cierre de Listas; solo después, repetir el ciclo para Notas. No trabajes ambos módulos simultáneamente ni marques uno como completado por haber preparado el otro.
+
+Primera acción: verificar que la Migración 1 está cerrada con SALIDA, SHA remoto y criterios cumplidos. Si no lo está, detente y comunica el bloqueo. Lee `LISTAS_SPEC.md` y `NOTAS_SPEC.md` además de los documentos obligatorios. Diagnostica cada módulo en su turno: pantallas, componentes, estado, reglas, datos, persistencia, permisos, preferencias, recursos, integraciones, flujos, dependencias y casos límite. Para Listas, identifica relaciones con Inicio y Tareas y cualquier persistencia compartida. Para Notas, identifica sus tipos y comportamientos actuales, respetando expresamente que ningún tipo de nota genera chat, conversación, comentarios ni comunicación asociada.
+
+No alteres claves ni formatos de almacenamiento, datos existentes, experiencia visual ni reglas para facilitar la extracción. Conserva las seis capas del módulo. Presenta y espera aprobación específica para Listas; al cerrar Listas, presenta el diagnóstico y plan de Notas y espera aprobación específica para esa subetapa. No extraigas Calendario ni Tareas aunque detectes dependencias: documenta contratos y límites para las migraciones correspondientes.
+```
+
+#### 12.3. Migración 3 — Calendario
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: migrar exclusivamente Calendario después del cierre verificable de Listas y Notas. Lee `CALENDARIO_SPEC.md` y reconstruye sus dependencias reales antes de proponer cambios.
+
+Primera acción: verificar en bitácora y Git que Migración 2 está cerrada, con Listas y Notas aprobados por separado, SHA remoto y sin cambios pendientes. Diagnostica vistas, eventos, estados, reglas, edición/eliminación, fechas/horas, Reloj Rueda (único selector oficial), recordatorios, persistencia, permisos, preferencias, recursos y relaciones con Tareas, Rutinas y Entretención. Identifica con precisión cómo se representan y conservan los eventos de cada origen; no migres los eventos como si fueran propiedad exclusiva de Calendario.
+
+Preserva claves, formatos, IDs, relaciones, zonas/criterios temporales, comportamiento y datos. No cambies contratos ni comportamiento de módulos relacionados; documenta los contratos necesarios y coordina su implementación con las migraciones de cada módulo. Presenta diagnóstico, arquitectura de archivos/capas, riesgos, pruebas y criterios de salida. Espera aprobación de Vale antes de modificar código. No migres Tareas, Rutinas ni Entretención en esta etapa.
+```
+
+#### 12.4. Migración 4 — Tareas + subsistema Compartidos
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: migrar exclusivamente Tareas y su subsistema Compartidos. Compartidos es una página/subsistema dentro de Tareas, no un módulo independiente. Lee `TAREAS_SPEC.md` y `COMPARTIDO_SPEC.md`.
+
+Primera acción: verificar el cierre de Migración 3 y su SHA. Diagnostica por separado tareas normales, programadas, terminadas, plantillas, asignaciones, ámbitos Familia/Personal, vistas y flujos; además diagnostica proyectos Compartidos, participantes, invitaciones, tableros, tareas internas, preferencias, permisos, expiración y cualquier chat propio del proyecto que esté especificado. Distingue estrictamente los datos y la persistencia de proyectos Compartidos de las tareas ordinarias. No integres proyectos con el Chat general ni conviertas Compartidos en módulo separado.
+
+Identifica todas las relaciones con Calendario y Notificaciones, incluidas creación/actualización/eliminación de eventos de tareas, sin romper contratos. Conserva claves y formatos existentes, IDs, plantillas, datos y permisos. No simules sincronización real ni autenticación de servidor si no existe. Revisa especialmente seguridad, aislamiento entre proyectos, participantes y permisos; documenta dependencias de backend sin escoger proveedor ni implementarlo fuera de alcance.
+
+Presenta plan y espera aprobación específica antes de cambios. No migres Rutinas ni Chat general en esta etapa.
+```
+
+#### 12.5. Migración 5 — Rutinas
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: migrar exclusivamente Rutinas. Lee `RUTINAS_SPEC.md` y las especificaciones de Calendario/Notificaciones necesarias para comprender sus contratos.
+
+Primera acción: verificar el cierre de Migración 4, incluida Tareas y el subsistema Compartidos, y confirmar SHA remoto. Diagnostica creación/edición/eliminación de rutinas, horarios, recurrencias, Reloj Rueda, estados, temporizadores, recordatorios, comportamiento con la app abierta/cerrada, persistencia, preferencias, permisos y eventos `routine` en Calendario. Identifica qué mecanismos actuales dependen del navegador y no prometas alarmas nativas ni ejecución fiable con la aplicación cerrada si no están implementadas.
+
+Preserva claves, formatos, datos, reglas, relaciones e interfaz. No cambies el sistema de notificaciones ni el contrato de Calendario de manera unilateral; documenta las necesidades para las etapas de infraestructura e integración. Presenta diagnóstico, plan, riesgos, pruebas y criterios de salida y espera aprobación de Vale antes de editar código. No migres Chat ni Entretención.
+```
+
+#### 12.6. Migración 6 — Chat
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: migrar exclusivamente el módulo Chat. Lee `CHAT_SPEC.md` y las reglas relacionadas con Notificaciones e identidad.
+
+Primera acción: verificar el cierre de Migración 5 y SHA remoto. Diagnostica conversaciones, mensajes, estados, participantes, persistencia, metadatos, expiración/renovación, notificaciones, voz y compatibilidad del navegador. Comprueba el código real frente a la especificación vigente. Es obligatorio respetar la decisión de Vale: las notas personales o familiares no generan chat, conversación, comentarios ni comunicación asociada. La implementación antigua que vincula notas con Chat no puede conservarse como comportamiento válido si contradice esta decisión; analiza cómo eliminar esa asociación únicamente dentro del alcance aprobado, preservando el resto de Chat y sin borrar datos de forma insegura. Si resolverlo requiere una estrategia de datos o cambio fuera del alcance, detente y consulta.
+
+No confundas almacenamiento local con mensajería multiusuario sincronizada ni afirmes que existe backend/autenticación real sin evidencia. Conserva funciones válidas, datos y notificaciones aplicables. Presenta diagnóstico y plan y espera aprobación antes de modificar código. No migres Entretención.
+```
+
+#### 12.7. Migración 7 — Entretención
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: migrar exclusivamente Entretención. Lee `ENTRETENIMIENTO_SPEC.md` y las especificaciones de Calendario/Notificaciones que correspondan.
+
+Primera acción: verificar cierre de Migración 6 y SHA remoto. Diagnostica catálogo, búsqueda, filtros, géneros, favoritos, caché, llamadas al endpoint existente, imágenes TMDB, enlaces externos a servicios de streaming, botones de apertura/derivación a tiendas si están dentro de la funcionalidad vigente, estados de carga/error, persistencia y creación de eventos `film` en Calendario. Identifica claramente las integraciones existentes, sus contratos, límites y datos transmitidos. No cambies de proveedor, endpoint, API, esquema, credenciales ni comportamiento de enlaces sin aprobación.
+
+Preserva experiencia, activos, favoritos, caché, claves y formatos, integraciones y eventos. No agregues nuevas funciones ni rediseñes pantallas. Presenta diagnóstico, mapa de dependencias, plan por capas, riesgos, pruebas y criterios de salida. Espera aprobación específica antes de modificar código. No migres Finanzas ni Mapa; ambos siguen fuera del plan hasta que Vale apruebe sus especificaciones y alcance.
+```
+
+#### 12.8. Migración 8 — Servicios compartidos e infraestructura
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: abordar únicamente los servicios compartidos e infraestructura que hayan demostrado ser necesarios después de migrar los módulos aprobados. Lee arquitectura y todas las especificaciones relevantes; revisa las salidas de las migraciones 1 a 7.
+
+Primera acción: verificar que Entretención y todos los módulos previos tienen SALIDA y SHA remoto. Construye un inventario basado en necesidades reales y problemas observados: composición, persistencia local, identidad/perfil, notificaciones/recordatorios, fechas/horas, estilos/componentes compartidos, adaptadores de navegador y proveedores externos. Distingue lo que ya está resuelto dentro de módulos de lo que realmente necesita extracción o coordinación.
+
+No anticipes servicios genéricos ni abstraigas por estética. No introduzcas backend, base de datos, sincronización, autenticación, cifrado, alarmas nativas, GPS, mapas offline, proveedores ni dependencias no aprobadas. No cambies claves o formatos de persistencia. Para cada servicio propuesto, explica consumidores, contrato, responsabilidad, estrategia de compatibilidad y pruebas. Presenta un plan acotado y espera aprobación de Vale antes de editar código.
+```
+
+#### 12.9. Migración 9 — Integración entre módulos
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: verificar y completar la integración entre los módulos ya migrados, respetando los contratos aprobados. No es una oportunidad para añadir funciones o rehacer módulos.
+
+Primera acción: verificar que Migración 8 está cerrada y revisar las SALIDAS de todos los módulos y servicios. Construye una matriz de flujos y dependencias reales: Tareas↔Calendario, Rutinas→Calendario, Entretención→Calendario, Calendario/otros módulos→Notificaciones, Inicio y sus lecturas, y los límites de Compartidos dentro de Tareas. Incluye identidad, preferencias, navegación, composición y persistencia donde corresponda.
+
+Compara cada flujo con el comportamiento previo y las especificaciones. Identifica contratos faltantes, duplicaciones, ciclos, pérdidas de eventos, fallas de actualización/eliminación y estados inconsistentes. Presenta hallazgos y plan de corrección para aprobación antes de cambiar código. Corrige solo defectos de integración dentro del alcance aprobado; cualquier cambio de producto, UI, reglas, datos, proveedor o módulo fuera de alcance requiere consulta. Ejecuta pruebas cruzadas y documenta evidencia. No avances a regresión general hasta cerrar esta etapa.
+```
+
+#### 12.10. Migración 10 — Pruebas generales de regresión
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: ejecutar una regresión amplia de la aplicación migrada sin incorporar funcionalidades ni rediseños.
+
+Primera acción: verificar cierre de Integración y SHA remoto. Revisa criterios de calidad de la sección 10 y define una matriz de regresión basada en las especificaciones y los comportamientos originales. Incluye navegación y carga de módulos; CRUD y persistencia tras recarga; estados, permisos y preferencias; casos límite y errores; eventos cruzados; notificaciones; funcionamiento offline cuando corresponda; escritorio/móvil; accesibilidad operativa básica de controles; consola, recursos e imports.
+
+Antes de ejecutar, presenta la matriz, datos de prueba, entorno disponible, límites y plan a Vale. No instales frameworks o dependencias de test sin autorización. Utiliza datos ficticios cuando sea posible y evita alterar datos reales. Registra cada caso con resultado, evidencia y limitación. Corrige solo defectos reproducibles dentro del alcance aprobado; si una corrección exige cambiar comportamiento o datos, detente y consulta. No declares pruebas no ejecutadas como aprobadas ni cierres con regresiones críticas abiertas.
+```
+
+#### 12.11. Migración 11 — Auditoría de arquitectura y documentación
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: auditar la implementación final contra la arquitectura y las especificaciones, sin convertir la auditoría en una reescritura.
+
+Primera acción: verificar cierre de regresión y SHA remoto. Revisa estructura y responsabilidades de capas, límites entre módulos, contratos, composición, imports, dependencias/ciclos, adaptadores de plataforma/proveedores, persistencia, seguridad, documentación y cobertura de las seis carpetas por módulo. Comprueba la diferencia entre arquitectura objetivo y realidad implementada; no declares que algo existe solo porque aparece en un documento o carpeta.
+
+Contrasta comportamiento y documentación; identifica especificaciones obsoletas, decisiones pendientes, deuda técnica, dependencias reales y desviaciones justificadas. Presenta un informe priorizado: bloqueantes, riesgos, mejoras futuras y asuntos fuera de alcance. No hagas refactor masivo ni modifiques código/documentación automáticamente. Propón cambios concretos y solicita aprobación de Vale para cada conjunto de correcciones que exceda una errata inequívoca o el alcance de auditoría autorizado. Deja una SALIDA con evidencia y SHA.
+```
+
+#### 12.12. Migración 12 — Publicación y sincronización
+
+```text
+Repositorio: `ValaBorelli/Enorden`. Trabaja exclusivamente en `EnOrden-Desarrollo`. No modifiques, fusiones, publiques ni sincronices `main` sin autorización expresa de Vale. Antes de actuar, lee `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y las especificaciones pertinentes. La bitácora es la fuente oficial de continuidad: verifica la última ENTRADA/SALIDA, los acuerdos aprobados, el SHA real y el estado del repositorio. Si bitácora y repositorio no coinciden, detente y reconcilia.
+
+Respeta los acuerdos aprobados en las secciones 1 a 10 de esta bitácora: autonomía técnica solo dentro del alcance aprobado; no alteres reglas de negocio, UI, flujos, permisos, datos, preferencias, configuraciones, integraciones ni comportamiento existente por conveniencia técnica. No instales dependencias, herramientas, frameworks ni proveedores sin autorización. No cambies claves ni formatos de persistencia ni migres/borres datos sin estrategia aprobada. No hagas cambios fuera del alcance de esta migración. No fuerces pushes ni descartes historial.
+
+Antes de implementar, realiza el diagnóstico y plan exigidos para esta migración y presenta el alcance, archivos previstos, riesgos, dependencias, pruebas y criterios de salida a Vale. Espera su aprobación específica para esta etapa antes de modificar código. Una vez aprobado el alcance, puedes resolver decisiones técnicas reversibles dentro de él sin pedir autorización por cada archivo. Si aparece una decisión de producto, ampliación de alcance, conflicto real, dependencia nueva, cambio de persistencia o riesgo relevante, detente y consulta a Vale.
+
+Registra ENTRADA, avances y SALIDA en la bitácora según las reglas vigentes. En cada sesión guía a Vale paso a paso para Codespaces: una acción/comando por vez, indica dónde ejecutarlo, entrega el comando completo y espera el resultado antes de continuar. Nunca afirmes que ejecutaste pruebas, compilación, revisión visual o despliegue si no ocurrió. No cierres la etapa sin criterios de salida, evidencia, SHA verificable y paquete de continuidad.
+
+Objetivo: preparar y, solo si Vale lo autoriza expresamente, ejecutar el proceso de publicación/sincronización definido para la etapa final.
+
+Primera acción: verificar que auditoría está cerrada, que todas las etapas anteriores tienen SALIDA, que la rama de desarrollo está limpia y recuperable, y que el SHA remoto coincide con la bitácora. Presenta estado de ramas, commits exclusivos, comparación con `main`, archivos afectados, pruebas, preview y riesgos. No presupongas que desarrollo debe fusionarse automáticamente ni que una diferencia es segura de descartar.
+
+Esta etapa requiere autorización explícita y específica de Vale antes de crear/actualizar PR, fusionar, publicar, desplegar o sincronizar. La autorización para analizar o preparar no autoriza ejecutar. Nunca uses force push, nunca reescribas ni descartes historial, nunca sobrescribas cambios exclusivos de `main` o desarrollo. Si hay divergencia, commits exclusivos o conflicto, detente y explica opciones; no resuelvas por tu cuenta. No toques `main` sin esa autorización. Tras cualquier acción aprobada, verifica el resultado real, documenta SHA y estado de despliegue y entrega SALIDA.
+```
+
+### 11.4. Estado de aprobación y continuidad
+
+- Punto 1 — Reglas generales de trabajo: **APROBADO por Vale el 2026-11-30**.
+- Punto 2 — Plan maestro y resolución de obstáculos: **APROBADO por Vale el 2026-11-30**.
+- Punto 3 — Protocolo de Codespaces: **APROBADO por Vale el 2026-11-30**.
+- Punto 4 — Bitácora y continuidad entre chats: **APROBADO por Vale el 2026-11-30**.
+- Punto 5 — Control de calidad y seguridad: **APROBADO por Vale el 2026-11-30**.
+- Punto 6 — Mensajes oficiales de inicio para cada chat: **APROBADO por Vale el 2026-11-30**.
+- Estado general de la planificación: PUNTOS 1 A 6 APROBADOS; queda pendiente la revisión inicial de facturación/cuota de GitHub antes de iniciar la primera migración.
+- Esta aprobación no crea ni reanuda Codespaces, no instala dependencias, no abre una ENTRADA de implementación, no modifica código de aplicación y no autoriza cambios en `main`.
+- Próximo paso: realizar con Vale la revisión de facturación, cuotas, almacenamiento y configuración de gasto cero de GitHub. Solo después, y con autorización expresa de Vale, podrá comenzar el chat de Migración 1.
