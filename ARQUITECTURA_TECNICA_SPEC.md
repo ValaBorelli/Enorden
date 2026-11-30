@@ -356,7 +356,7 @@ El inventario oficial de módulos de EnOrden, según la definición de Vale, es 
 
 **Plan de emergencia:** está en evaluación y todavía no se ha decidido si se creará. Por lo tanto, no forma parte del inventario confirmado ni de la estructura obligatoria de módulos. Si se aprueba su creación, se incorporará con la misma estructura interna uniforme.
 
-En el repositorio también existen `COMPARTIDO_SPEC.md` y `CONFIGURACION_SPEC.md`. Su existencia documental no los convierte automáticamente en módulos independientes del inventario oficial. Las capacidades de Compartido y Configuración deberán ubicarse según sus responsabilidades y los límites que definan sus especificaciones, sin agregarlos como módulos autónomos ni eliminarlos por esta decisión.
+En el repositorio también existen `COMPARTIDO_SPEC.md` y `CONFIGURACION_SPEC.md`. Su existencia documental no los convierte automáticamente en módulos independientes del inventario oficial. **Compartidos es una página interna del módulo Tareas**, y sus proyectos constituyen un subsistema funcional diferenciado dentro de Tareas; su implementación deberá respetar esa pertenencia sin mezclarse con las tareas normales. Las capacidades de Configuración deberán ubicarse según sus responsabilidades y los límites que defina su especificación, sin agregarla como módulo autónomo ni eliminarla por esta decisión.
 
 Todos los módulos confirmados deberán seguir exactamente la misma estructura interna definida en la sección 5.3: `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`. Las carpetas se conservarán aunque alguna capa todavía no tenga implementación.
 
@@ -631,7 +631,8 @@ Pendientes técnicos:
 - La creación e implementación del módulo Finanzas permanece pendiente.
 - La especificación y el alcance funcional del módulo Mapa deberán completarse.
 - La creación del Plan de emergencia sigue en evaluación.
-- La ubicación definitiva de las capacidades descritas en `COMPARTIDO_SPEC.md` y `CONFIGURACION_SPEC.md` deberá respetar el inventario oficial y sus responsabilidades.
+- La página **Tareas → Compartidos** y las capacidades de proyectos descritas en `COMPARTIDO_SPEC.md` deberán implementarse dentro del ámbito del módulo Tareas, manteniendo separados sus flujos y datos de las tareas normales.
+- La ubicación definitiva de las capacidades descritas en `CONFIGURACION_SPEC.md` deberá respetar el inventario oficial y sus responsabilidades.
 
 La estructura descrita es el objetivo aprobado, no el estado actual del repositorio. Este documento no autoriza por sí solo cambios de código, instalación de dependencias, incorporación de Capacitor, cambios de plataforma, modificaciones de módulos ni publicación en `main`.
 
