@@ -98,11 +98,11 @@ Las etapas describen el recorrido global. El orden definitivo de los módulos y 
 
 ### Etapa 1 — Mapa y orden de migración
 
-- [~] Crear inventario de módulos y áreas transversales.
-- [ ] Registrar para cada módulo su estado actual, dependencias, complejidad y riesgos.
-- [ ] Identificar servicios compartidos y capacidades de infraestructura de las que depende cada módulo.
-- [ ] Proponer un orden de migración justificado por dependencias y riesgo.
-- [ ] Identificar tareas previas que deban resolverse antes de migrar módulos.
+- [x] Crear inventario de módulos y áreas transversales.
+- [x] Registrar para cada módulo su estado actual, dependencias, complejidad y riesgos.
+- [x] Identificar servicios compartidos y capacidades de infraestructura de las que depende cada módulo.
+- [x] Proponer un orden de migración justificado por dependencias y riesgo.
+- [x] Identificar tareas previas que deban resolverse antes de migrar módulos.
 - [ ] Presentar el mapa y el orden propuesto a Vale.
 - [ ] Registrar las decisiones y aprobaciones recibidas.
 
@@ -351,15 +351,15 @@ Agregar aquí todos los registros de ENTRADA, SALIDA, interrupción y ampliació
 
 Actualizar este bloque después de cada proceso relevante. Debe permitir que un chat nuevo continúe sin depender de recuerdos conversacionales.
 
-- **Etapa actual:** Etapa 1 — mapa y orden de migración (MIG-0002 en curso).
-- **Proceso abierto:** MIG-0002 — Mapa de dependencias y propuesta de orden.
-- **Último proceso cerrado:** MIG-0001 — Diagnóstico del código actual (completado).
+- **Etapa actual:** Etapa 1 — mapa y propuesta de orden elaborados; pendientes de revisión y aprobación de Vale.
+- **Proceso abierto:** Ninguno.
+- **Último proceso cerrado:** MIG-0002 — Mapa de dependencias y propuesta de orden (análisis completado parcialmente; pendiente aprobación de Vale).
 - **Última ENTRADA:** MIG-0002 — 2026-11-30.
-- **Última SALIDA:** MIG-0001 — 2026-11-30 (completado).
+- **Última SALIDA:** MIG-0002 — 2026-11-30 (parcial; mapa y propuesta listos, aprobación pendiente).
 - **Módulo en curso:** Ninguno.
-- **Último SHA verificado:** `7aad5c5ac499ada2b05d5c2b6e86498c5fcf295e` al inicio de MIG-0001 (antes del commit de esta entrada).
+- **Último SHA verificado:** `7d25e270c002bddbec5f8f53ac114260f1990921` al cierre de MIG-0002.
 - **Estado de main:** protegida; no modificar sin autorización expresa.
-- **Próxima acción:** completar el mapa de dependencias y proponer el orden de migración; presentar resultados a Vale para validación.
+- **Próxima acción:** presentar a Vale el mapa y el orden propuesto; registrar sus decisiones antes de iniciar Etapa 2.
 - **Instrucción para el chat que retome:** leer primero `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md), `ARQUITECTURA_SPEC.md) y este documento completo. Revisar después las especificaciones pertinentes. Comprobar la rama y los SHA actuales. Continuar desde el estado y el último registro de esta bitácora; no asumir que un proceso está completo si falta su SALIDA. No modificar `main`.
 
 ---
@@ -451,3 +451,68 @@ Esta bitácora es el registro operativo de la migración. Ante cualquier duda so
 - Aprobación de Vale / referencia: autorización expresa: “Autorizado!” en esta conversación (2026-11-30).
 - Responsable o chat que inicia: ChatGPT — inicio de Etapa 1.
 - Estado: EN CURSO
+
+
+#### SALIDA — MIG-0002 — Mapa de dependencias y propuesta de orden
+
+- Fecha y hora: 2026-11-30 (hora local de cierre; hora exacta no registrada).
+- Entrada relacionada: ENTRADA — MIG-0002 — Mapa de dependencias y propuesta de orden.
+- Estado final: COMPLETADO PARCIALMENTE — análisis y propuesta elaborados; presentación y aprobación de Vale pendientes. La Etapa 1 no se considera cerrada hasta validar el mapa y la secuencia.
+- Trabajo realizado:
+  - Reconfirmada la rama EnOrden-Desarrollo y revisado index.html completo (4.025 líneas) en modo lectura. Revisadas las especificaciones de Calendario, Tareas, Listas, Rutinas, Notas, Entretención, Chat, Configuración, Compartidos y los documentos rectores de arquitectura.
+  - Confirmado el inventario de nueve módulos oficiales: Calendario, Tareas, Listas, Rutinas, Finanzas, Notas, Entretención, Mapa y Chat. Configuración y Notificaciones son áreas transversales; Compartidos es un subsistema dentro de Tareas, no un módulo.
+  - Identificada la estructura transversal actual: un único archivo concentra navegación, renderizado, estado global, modales, idioma, temas, perfil/seguridad y lógica de módulos. La función render() despacha hacia los módulos y el contenedor/nav/FAB dependen del estado global.
+  - Identificado un mecanismo de persistencia centralizado parcial: save() escribe conjuntamente tareas, productos/listas y eventos; saveRoutines() escribe rutinas y eventos. Otros módulos guardan directamente sus claves localStorage. Esto crea acoplamientos y riesgo de sobrescritura al separar responsabilidades.
+  - Inventariadas las claves locales observadas: enorden_tasks, enorden_products, enorden_events, enorden_routines, enorden_event_countdowns, enorden_task_templates, enorden_shared_projects, enorden_shared_board_<projectId>, enorden_shared_project_prefs, enorden_notes_v1, enorden_notes_owner_id, enorden_entertainment_favorites, enorden_entertainment_streaming_cache_v1, enorden_chat_v1_messages, enorden_chat_v1_meta, enorden_notifications, enorden_notifications_opened, y preferencias/datos de perfil, idioma, tema, hogar y seguridad/Finanzas. El inventario se limita a llamadas localStorage visibles en el archivo inspeccionado.
+  - Mapeadas las dependencias funcionales principales:
+    - Tareas → Calendario: una tarea programada crea un evento event_task; la edición/fecha se sincroniza entre ambos; eliminar una tarea elimina su evento; eliminar el evento puede limpiar la programación de la tarea. Tareas también consume el conteo/filtro de próximos eventos de Calendario.
+    - Rutinas → Calendario: la programación de rutinas genera/elimina eventos routine; el calendario los muestra, pero las alarmas de tareas de rutina se gestionan desde Rutinas.
+    - Entretención → Calendario: programar un Film crea un evento film con sus datos y recordatorios; los avisos pasan por el procesador de alertas de Calendario.
+    - Calendario → Notificaciones: procesa alertas de eventos y escribe en el centro común.
+    - Rutinas → Notificaciones: crea avisos previos a activaciones programadas.
+    - Chat → Notificaciones: el ciclo del chat genera un aviso local de vencimiento/renovación.
+    - Inicio → Tareas, Listas y Calendario: el resumen consulta tareas pendientes, productos no comprados y próximos eventos.
+    - Tareas → Compartidos (interno): proyectos, carpetas, tareas internas, pizarra, participantes, chat del proyecto y preferencias usan un modelo y persistencia diferenciados de tareas normales.
+  - Identificadas capacidades transversales que deben definirse en Etapa 2: composición/navegación y ciclo de renderizado; persistencia local y futura sincronización; identidad/perfil y hogar/participantes; notificaciones/recordatorios/alarma; fecha/hora y Reloj Rueda; ventanas/modales/confirmaciones; preferencias de idioma/tema; adaptadores de plataforma para voz, temporizadores, notificaciones y enlaces.
+  - Identificados módulos/áreas con bajo acoplamiento funcional actual: Listas (productos y secciones, almacenamiento local propio en enorden_products, aunque actualmente comparte save()); Notas (persistencia propia e identidad local de propietario; sin dependencia funcional válida con Chat según decisión vigente); Chat (datos propios y reconocimiento de voz del navegador, pero usa notificaciones); Entretención (catálogo/favoritos/caché propios y proveedor externo, con vínculo al Calendario).
+  - Identificados riesgos/prerrequisitos relevantes:
+    - La migración de events no puede tratarse como exclusiva de Calendario sin contratos de escritura/lectura para Tareas, Rutinas y Entretención.
+    - La migración de save() y de los repositorios debe preservar claves, formatos, IDs, relaciones, plantillas, fechas y datos ya guardados; no se debe cambiar el formato ni mover datos sin estrategia de compatibilidad y respaldo.
+    - Notificaciones necesita un contrato transversal, pero cada módulo conserva la regla que decide cuándo emitirlas.
+    - Identidad, perfil y hogar son hoy datos locales parcialmente simulados; no equivalen a autenticación/autorización multiusuario.
+    - Compartidos tiene datos locales y UI de participantes/solicitudes; invitaciones, permisos y sincronización reales requieren backend, como indica su especificación.
+    - Rutinas depende de temporizadores del navegador para alarmas activas; la ejecución fiable con aplicación cerrada requiere adaptador/infraestructura de plataforma todavía no implementada.
+    - Entretención consulta directamente un endpoint intermediario y abre enlaces de plataforma desde el cliente; la abstracción del proveedor y los deep links deben quedar aislados.
+    - El selector de hora y fecha, ventanas globales y estilos compartidos son componentes transversales: moverlos junto con un módulo podría afectar a otros.
+    - Finanzas está reconocido pero no implementado como módulo funcional; Mapa está pendiente y carece de especificación identificada. No se recomienda migrarlos como si existiera una implementación completa.
+    - Permanecen discrepancias de código ya registradas en MIG-0001: código residual del Reloj Analógico y flujos Chat asociados a notas, que contradicen decisiones documentales vigentes.
+  - Preparada una propuesta de secuencia, sujeta a la aprobación de Vale:
+    1. Etapa 2 primero: acordar el patrón técnico, límites del shell y contratos mínimos de persistencia, identidad, notificaciones, calendario/eventos, fecha/hora y plataforma. No iniciar migraciones de módulos antes de aprobarlo.
+    2. Listas: primer módulo piloto por su alcance acotado; separar su repositorio de la función global save() y comprobar preservación de productos/secciones.
+    3. Notas: módulo relativamente aislado, con propiedad/visibilidad local; aplicar decisión de no generar chats y preservar notas/papelera/corrección/posición/color.
+    4. Calendario: migrar el núcleo de eventos y recurrencia una vez acordado el contrato de eventos, antes de trasladar los módulos que generan eventos.
+    5. Tareas: después del contrato de Calendario; incluye tareas normales, jerarquías, asignaciones, plantillas y el subsistema Compartidos como ámbito separado dentro de Tareas.
+    6. Rutinas: después de Calendario y del contrato de notificaciones/alarma; conservar programación, eventos, ejecución y posposiciones.
+    7. Entretención: después de Calendario y del patrón de adaptador de proveedor; conservar catálogo, filtros, ruleta, favoritos, caché, disponibilidad y programación de Film.
+    8. Chat: después de definir identidad y notificaciones; aislar persistencia/ciclos y voz del navegador. Mantenerlo independiente de Notas y del chat de proyecto de Compartidos.
+    9. Finanzas y Mapa: mantener fuera de la secuencia de migración funcional hasta que Vale confirme alcance, reglas y especificaciones; Finanzas requiere definición de módulo y Mapa requiere definición funcional, aunque ambos permanezcan en el inventario.
+    10. Integración/regresión: revisar todos los contratos y flujos cruzados después de migrar los módulos que los consumen.
+  - Se deja constancia de que este orden es una propuesta basada en el código y documentos actuales, no una decisión aprobada ni una autorización para modificar módulos o elegir proveedores.
+- Archivos y recursos creados: ninguno.
+- Archivos y recursos modificados: únicamente MIGRACION_CHECKLIST.md para registrar la ENTRADA y esta SALIDA, además de actualizar el estado operativo y los checks de análisis de Etapa 1.
+- Archivos y recursos movidos o eliminados: ninguno.
+- Pruebas ejecutadas y resultados: ninguna; análisis estático de código y documentación en modo lectura.
+- Pruebas no ejecutadas: no se ejecutó la aplicación, no se hicieron pruebas de navegador, no se validó comportamiento en Netlify ni se probaron flujos runtime.
+- Revisión visual / Deploy Preview: no realizada; fuera del alcance de este proceso.
+- Problemas o desviaciones:
+  - Las dependencias están identificadas a nivel funcional/estático; la trazabilidad exhaustiva de todas las referencias, estados y casos límite deberá completarse en el análisis particular de cada módulo antes de migrarlo.
+  - La secuencia propuesta requiere revisión de Vale; por ello Etapa 1 no se declara aprobada/cerrada.
+- Decisiones tomadas y por quién: ninguna decisión funcional ni técnica nueva. La propuesta de orden queda pendiente de aprobación de Vale.
+- Pendientes:
+  - Presentar el mapa y la propuesta de orden a Vale.
+  - Registrar sus correcciones, prioridades y aprobación o rechazo en una nueva anotación fechada; no borrar esta salida.
+  - Tras aprobar Etapa 1, abrir MIG-0003 para Etapa 2 mediante una nueva ENTRADA, antes de cualquier trabajo de definición técnica adicional.
+- Riesgos conocidos: acoplamiento por estado global y persistencia compartida; pérdida/corrupción de datos al separar repositorios; dependencias de eventos y notificaciones; capacidades nativas/segundo plano no disponibles en el prototipo web; falta de backend multiusuario; alcance pendiente de Finanzas y Mapa.
+- Rama y SHA final: EnOrden-Desarrollo; SHA de referencia al cierre: 7d25e270c002bddbec5f8f53ac114260f1990921. main se mantiene en 7316c1098f2972481470bef18bc7b067c7cf7845.
+- Siguiente paso concreto: presentar a Vale el mapa y el orden propuesto; esperar aprobación expresa antes de abrir Etapa 2.
+- Instrucciones para retomar: no iniciar Etapa 2 ni migración de código hasta que Vale revise y apruebe el mapa/secuencia. Si Vale modifica el orden, registrar la decisión antes de iniciar MIG-0003. Mantener main intacta.
