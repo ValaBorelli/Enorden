@@ -321,7 +321,7 @@
 - Toda ventana nueva deberá clasificarse antes de implementarse y partir de la estructura base correspondiente, manteniendo sus características particulares.
 ## 15. Selectores de hora personalizados
 
-### 15.1. Reloj Rueda (selector activo)
+### 15.1. Reloj Rueda (único selector oficial)
 
 - **Reloj Rueda** es el selector de hora oficial y activo de EnOrden.
 - Todo botón, campo o control que permita seleccionar o modificar una hora deberá utilizar el componente compartido **Reloj Rueda**. No se utilizarán selectores nativos del navegador o del sistema operativo (como `input type="time"`, `showPicker()` u otros equivalentes) para la interacción de selección de hora.
@@ -331,16 +331,7 @@
 - El componente recibirá el valor inicial del campo que lo invoca y deberá funcionar tanto al crear como al editar información.
 - Cualquier nueva funcionalidad que incorpore selección de hora deberá reutilizar este componente. No crear selectores de hora independientes ni excepciones por módulo sin autorización expresa de Vale.
 - Esta regla se aplica a todos los módulos y a cualquier flujo futuro que permita elegir una hora. Los campos de hora almacenados internamente pueden conservar el formato de datos que requiera su función; la regla define la interfaz de selección.
-### 15.2. Reloj Analógico (componente conservado y oculto)
-
-- El componente anteriormente denominado selector de hora analógico pasa a llamarse **Reloj Analógico**.
-- El Reloj Analógico queda oculto y fuera de uso: no será invocado por botones de hora actuales ni por nuevas funcionalidades mientras permanezca pendiente de revisión.
-- Se conservará su implementación y sus reglas visuales como referencia para retomarlo posteriormente. Su ocultamiento no implica eliminarlo ni rediseñarlo.
-- **Pendiente:** revisar y resolver la dificultad de selección individual de minutos en el Reloj Analógico. Solo después de esa revisión Vale decidirá si vuelve a habilitarse o si requiere otros ajustes.
-- Las reglas de apariencia que se conservan para el Reloj Analógico son: círculo exterior vacío con acabado negro metálico; círculo interior con color base `var(--surface2)`, contrastes, degradados y sombras; borde exterior negro `#000`; paleta fija independiente del tema y del dispositivo.
-
-
-### 15.3. Selector de Fecha EnOrden (componente oficial)
+### 15.2. Selector de Fecha EnOrden (componente oficial)
 - Todo campo, botón o control que permita seleccionar una fecha utilizará el componente propio **Selector de Fecha EnOrden**. No se utilizarán controles nativos del navegador o del sistema operativo, como `input type="date"`, `showPicker()` ni calendarios externos.
 - El selector se mostrará en una ventana modal centrada sobre la pantalla. El fondo oscurecido no será interactivo: tocar fuera de la ventana no la cerrará ni ejecutará acciones.
 - La ventana incluirá el título «Selecciona una fecha», una vista previa en formato `DD Mmm AAAA` (por ejemplo, «25 Nov 2026») y un botón con lápiz para activar la escritura manual.
@@ -490,6 +481,7 @@ EnOrden contiene dos funciones diferentes que utilizan la palabra «chat». Debe
 
 ### 18.2. Chat de Proyectos (función integrada en Tareas)
 
+- **Compartidos es una página interna del módulo Tareas**, no un módulo independiente. Desde esa página se crean y administran proyectos colaborativos.
 - El nombre **«chat de Proyectos»** identifica exclusivamente la conversación integrada en la página o plantilla de cada proyecto, ubicada en **Tareas → Compartidos → Proyectos**.
 - No es un módulo independiente ni forma parte del módulo Chat de la navegación principal.
 - Cuando Vale se refiera al «chat de Proyectos», «chat dentro de proyectos» o utilice la ruta completa **«el chat que está dentro de la página plantilla de proyectos que está dentro de la página de Compartidos del módulo Tareas»**, la solicitud se refiere únicamente a esta función integrada.
