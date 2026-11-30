@@ -1040,3 +1040,89 @@ El paquete debe coincidir con la bitácora y el repositorio. No puede presentar 
 - Estado general de la planificación: EN CURSO.
 - Este acuerdo no crea ni reanuda un Codespace, no abre una ENTRADA de implementación, no instala dependencias y no modifica código de aplicación.
 - Próximo paso: revisar con Vale el Punto 5 — Control de calidad y seguridad.
+
+
+---
+
+## 10. Punto 5 — Control de calidad y seguridad aprobado por Vale — 2026-11-30
+
+**Aprobación de Vale:** aprobó los controles de calidad, preservación, seguridad y verificación descritos en este apartado. Son obligatorios y se aplican durante cada migración, no solo en la auditoría final.
+
+### 10.1. Preservación y control de cambios
+
+1. Antes de modificar código, registrar el SHA inicial y revisar el estado de Git y la rama activa.
+2. Antes de cada commit, inspeccionar el diff y comprobar que solo incluya archivos y cambios dentro del alcance aprobado.
+3. No eliminar ni reemplazar código antiguo hasta verificar que la alternativa conserva todas sus funciones, relaciones y dependencias.
+4. No cambiar claves o formatos de almacenamiento, ni borrar, reinicializar o transformar datos existentes sin estrategia específica aprobada por Vale.
+5. Evitar utilizar datos personales reales en pruebas cuando puedan utilizarse datos ficticios equivalentes.
+6. Conservar puntos de recuperación verificables en GitHub, en `EnOrden-Desarrollo`; no depender exclusivamente de cambios locales en Codespaces.
+
+### 10.2. Pruebas funcionales por módulo
+
+Las pruebas se definirán a partir de las funciones reales y del alcance aprobado para cada módulo. Según corresponda, comprobarán:
+
+- Creación, lectura, edición y eliminación de información.
+- Persistencia después de recargar o reabrir la aplicación.
+- Estados, permisos, preferencias y configuraciones.
+- Casos límite, campos vacíos, errores y operaciones repetidas.
+- Integraciones y flujos con otros módulos.
+- Comportamiento sin conexión y recuperación de conectividad cuando la función contemple uso offline.
+
+Que una pantalla cargue no demuestra que el módulo funcione. Las pruebas deben comprobar los comportamientos y resultados relevantes, y registrar evidencia y resultados reales.
+
+### 10.3. Seguridad
+
+1. No exponer claves, tokens, credenciales ni secretos en código, repositorio, commits, registros o capturas compartidas.
+2. Validar y tratar los datos ingresados por usuarios; prevenir inyección de contenido y ejecución de código no confiable.
+3. Comprobar que cada operación respete los permisos y límites de acceso correspondientes.
+4. Mantener diferenciadas la seguridad local del dispositivo y la autenticación/autorización del servidor.
+5. No presentar un PIN local, almacenamiento local o controles visuales como si proporcionaran seguridad del servidor o autorización remota.
+6. No incorporar servicios externos ni transmitir información personal a terceros sin autorización expresa.
+7. Revisar especialmente los datos, participantes, invitaciones y permisos del subsistema Compartidos cuando se alcance su migración.
+8. Si se detecta una exposición de secretos, acceso indebido o posible vulnerabilidad relevante, detener la parte afectada, evitar propagar el dato y documentar el incidente sin reproducir credenciales.
+
+### 10.4. Verificación técnica y visual
+
+- Revisar imports, dependencias, ciclos, errores de consola y carga de recursos.
+- Ejecutar las pruebas disponibles y registrar cuáles no pudieron ejecutarse, con el motivo.
+- Comprobar la aplicación web mediante Netlify Deploy Preview cuando corresponda y esté disponible.
+- Revisar las pantallas afectadas en tamaños de escritorio y móvil.
+- Comprobar navegación, botones, formularios, modales y flujos principales que puedan verse afectados.
+- No instalar herramientas de prueba, dependencias, extensiones o servicios nuevos sin autorización de Vale.
+- No declarar una revisión visual, prueba, compilación o validación como realizada si no se ejecutó realmente.
+
+### 10.5. Criterios obligatorios para cerrar una migración
+
+Un módulo o etapa solo puede declararse completado cuando:
+
+1. Cumple el alcance aprobado y sus criterios de salida.
+2. Conserva las funcionalidades, datos, persistencia, permisos, preferencias, configuraciones, recursos e integraciones que debía preservar.
+3. Supera las pruebas aplicables que pueden ejecutarse en el entorno disponible.
+4. No mantiene regresiones conocidas sin resolver que afecten el alcance o la seguridad.
+5. Tiene revisión visual cuando corresponde.
+6. Tiene documentadas las limitaciones, riesgos y pruebas pendientes o no ejecutadas.
+7. Cuenta con SALIDA en la bitácora y un SHA verificable en la rama correcta.
+
+Si una prueba no puede ejecutarse por una limitación del entorno, se registra como pendiente y no como aprobada. Un riesgo grave, una posible pérdida o corrupción de datos, una vulnerabilidad relevante o una regresión crítica impide cerrar la etapa hasta resolverla o acordar expresamente su tratamiento con Vale.
+
+### 10.6. Control antes de avanzar al siguiente módulo
+
+Antes de iniciar el siguiente módulo, verificar:
+
+- Que el cierre del módulo actual está registrado y respaldado por evidencia.
+- Que los cambios están guardados y confirmados en `EnOrden-Desarrollo`.
+- Que el SHA remoto coincide con el registrado.
+- Que el repositorio está en un estado recuperable y no hay cambios inesperados.
+- Que no se modificó `main` ni se ejecutó una publicación o sincronización no autorizada.
+
+### 10.7. Estado de aprobación
+
+- Punto 1 — Reglas generales de trabajo: **APROBADO por Vale el 2026-11-30**.
+- Punto 2 — Plan maestro y resolución de obstáculos: **APROBADO por Vale el 2026-11-30**.
+- Punto 3 — Protocolo de Codespaces: **APROBADO por Vale el 2026-11-30**.
+- Punto 4 — Bitácora y continuidad entre chats: **APROBADO por Vale el 2026-11-30**.
+- Punto 5 — Control de calidad y seguridad: **APROBADO por Vale el 2026-11-30**.
+- Punto 6 — Mensajes oficiales de inicio para cada chat: **PENDIENTE de revisión y aprobación**.
+- Estado general de la planificación: EN CURSO.
+- Esta aprobación no crea ni reanuda un Codespace, no abre una ENTRADA de implementación, no instala dependencias y no modifica código de aplicación.
+- Próximo paso: revisar con Vale el Punto 6 — Mensajes oficiales de inicio para cada chat.
