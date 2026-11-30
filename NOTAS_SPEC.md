@@ -16,6 +16,7 @@ Notas es una pizarra visual de corcho donde los integrantes del hogar pueden col
   - **Personal:** solo la persona creadora puede verla y administrarla.
   - **Familiar:** todos los integrantes de la familia pueden verla y administrarla.
 - La nota registra a su creador. Solo esa persona puede realizar la corrección única.
+- Crear una nota de cualquier alcance (**Personal** o **Familiar**) no genera ni crea un chat, conversación, comentarios ni canal de comunicación asociado. Las notas no tienen chats asociados.
 - El modelo de datos debe conservar identificador, texto original, color, alcance, creador, fecha de creación, posición, orientación, estado de corrección y estado de papelera.
 
 ## 4. Movimiento y papelera
