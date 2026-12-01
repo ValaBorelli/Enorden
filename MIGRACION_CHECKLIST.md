@@ -2593,3 +2593,21 @@ Se actualizaron los 12 mensajes oficiales de inicio de la sección 11.3. Cada me
 También se sustituyó en los 12 mensajes la instrucción genérica de presentar un nuevo plan y esperar otra aprobación por una instrucción de verificación focalizada y ejecución directa del alcance aprobado. Las salvaguardas de preservación, seguridad, pruebas, bitácora, límites de rama y autorizaciones especiales permanecen vigentes.
 
 Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige la forma de ejecutarlas para evitar reevaluaciones y demoras innecesarias.
+
+
+#### ENTRADA — MIG-0007 — Retoma de preparación mínima de Vite (Etapa 3)
+
+- Fecha: 2026-11-30.
+- Entrada anterior relacionada: MIG-0006 — BLOQUEADO por falta de resolución DNS hacia GitHub y npm; MIG-0006 conserva su ENTRADA, SALIDA y aclaración históricas sin sobrescritura.
+- Etapa / área: Etapa 3 — preparación de estructura mínima y punto de entrada.
+- Objetivo: retomar y ejecutar el alcance de preparación de Vite ya aprobado por Vale, sin reabrir decisiones ni presentar un nuevo plan.
+- Aprobación vigente de Vale en esta conversación: autoriza `package.json`, `vite.config.js`, `src/app/main.js` como puente de arranque, cuatro carpetas transversales con README descriptivos, adaptación mínima de `index.html`, lockfile npm, `netlify.toml` solo si es técnicamente necesario y Vite como única dependencia. No autoriza Vitest ni otras herramientas. Autoriza expresamente crear un único Codespace de EnOrden con 2 núcleos y 5 minutos de inactividad si está disponible, condicionado a que un preflight actual confirme que no habrá cargos. Se mantienen las exclusiones: no reescritura del monolito, extracción de módulos, cambios funcionales o de datos, modificación de `main`, PR ni despliegues.
+- Rama y SHA remoto inicial verificado: `EnOrden-Desarrollo` — `d538c1e9a1c0def0e0ce342358d7d8f8ad51d353`.
+- Estado de `main` de referencia anterior: `7316c1098f2972481470bef18bc7b067c7cf7845`; no se modifica.
+- Archivos previstos: `MIGRACION_CHECKLIST.md` para el registro; implementación posterior limitada a `package.json`, `package-lock.json`, `vite.config.js`, `src/app/main.js`, README de `src/shared/ui/`, `src/infrastructure/providers/`, `src/platform/web/`, `src/styles/`, y adaptación mínima de `index.html`; `netlify.toml` solo si se demuestra necesario.
+- Estado inicial verificado antes de esta entrada: el árbol remoto consultado contiene `index.html` pero no `package.json`, `package-lock.json`, `vite.config.js` ni archivos bajo `src/`; no se observó `netlify.toml`. No se ha editado ningún archivo de aplicación.
+- Preflight pendiente y obligatorio antes de crear el Codespace: confirmar estado de facturación, uso/cuota vigente y bloqueo de gasto para Codespaces. Los valores de la revisión histórica de la sección 12 no se consideran evidencia actual. La autorización de Vale es condicional y no permite crear el entorno si el preflight no demuestra costo cero.
+- Restricción de herramientas conocida al abrir: las herramientas GitHub disponibles permiten lecturas GET de repositorios y escrituras de contenido en repositorios, pero no exponen acciones de Codespaces ni acceso al panel de facturación/uso de la cuenta. No se debe inferir costo cero ni cuota disponible a partir del registro histórico. No se intentará crear ni reanudar el entorno sin evidencia actual.
+- Resultado esperado: si el preflight puede verificarse y resulta seguro, crear el único Codespace autorizado, comprobar rama/SHA/estado Git y conectividad a GitHub/npm, y ejecutar directamente la implementación aprobada con pruebas. Si no es posible verificar costo cero, bloquear la creación y registrar la evidencia/limitación sin buscar alternativas.
+- Riesgos: cargos no verificables, cuota actual desconocida y conectividad DNS previamente fallida. No se ejecutará ninguna operación que pueda generar cargos sin verificación actual.
+- Estado: EN CURSO; todavía no se ha creado ni reanudado Codespace y no se han modificado archivos de aplicación.
