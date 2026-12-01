@@ -1198,6 +1198,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -1233,7 +1244,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -1303,6 +1314,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -1336,7 +1358,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -1399,6 +1421,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -1432,7 +1465,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -1493,6 +1526,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -1526,7 +1570,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -1589,6 +1633,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -1622,7 +1677,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -1683,6 +1738,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -1716,7 +1782,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -1775,6 +1841,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -1808,7 +1885,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -1869,6 +1946,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -1902,7 +1990,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -1965,6 +2053,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -1998,7 +2097,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -2067,6 +2166,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -2100,7 +2210,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -2161,6 +2271,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -2194,7 +2315,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -2255,6 +2376,17 @@ Esta base tecnológica es una referencia para migrar progresivamente. Su aprobac
 - Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
 - No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
 
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
 **5. Preservación obligatoria**
 Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
 - No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
@@ -2288,7 +2420,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Primero reconstruye el estado desde la documentación y el repositorio; después registra o actualiza la ENTRADA correspondiente y realiza el diagnóstico indicado para esta migración. Presenta tus hallazgos y el plan de trabajo a Vale. No modifiques código hasta recibir su aprobación específica.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
 
 ## Objetivo y alcance de esta migración
 
@@ -2439,3 +2571,25 @@ Vale confirmó expresamente que nunca había utilizado GitHub Codespaces y que j
 - Comparación verificada inmediatamente después de registrar la SALIDA: `EnOrden-Desarrollo` 35 commits adelante y 0 detrás de `main`; los archivos diferentes continúan siendo únicamente documentación.
 - Se corrigió un paréntesis tipográfico sobrante después de `NETLIFY_PREVIEW.md` en la lista de documentos revisados.
 - Esta aclaración es documental y no cambia el estado BLOQUEADO de MIG-0006 ni amplía el alcance.
+
+
+---
+
+## 13. Aclaración transversal — ejecución directa del plan aprobado — 2026-11-30
+
+**Solicitud y aprobación de Vale:** evitar que los chats de migración vuelvan a evaluar, rediseñar o ampliar el trabajo ya planificado. La prioridad es avanzar con la implementación prevista, no generar nuevas rondas de diagnóstico, propuestas o aprobaciones redundantes.
+
+Se actualizaron los 12 mensajes oficiales de inicio de la sección 11.3. Cada mensaje incorpora una regla prioritaria autocontenida que establece:
+
+1. La planificación maestra, la arquitectura, la secuencia y las decisiones marcadas como aprobadas son vigentes y deben ejecutarse.
+2. El objetivo, alcance y exclusiones del mensaje correspondiente, junto con las especificaciones aprobadas, delimitan el trabajo autorizado.
+3. Cada chat verifica el estado real y los requisitos previos, registra/continúa la ENTRADA y retoma desde el último punto verificable; no repite diagnósticos generales ya resueltos.
+4. No vuelve a presentar planes generales, no inventa etapas, herramientas, dependencias, proveedores, alternativas ni cambios de método y no pide aprobaciones duplicadas.
+5. Tiene autonomía para resolver detalles técnicos dentro del alcance sin alterar el comportamiento aprobado.
+6. Solo consulta ante bloqueos reales, contradicciones, riesgos relevantes o cambios imprescindibles fuera del alcance.
+7. Si existe un bloqueo, registra evidencia e impacto y continúa las tareas no afectadas; no improvisa soluciones ni incorpora herramientas no aprobadas.
+8. Las autorizaciones especiales se mantienen: en particular, preflight y autorización expresa para crear/reanudar Codespaces, y autorización específica para publicar o modificar `main`.
+
+También se sustituyó en los 12 mensajes la instrucción genérica de presentar un nuevo plan y esperar otra aprobación por una instrucción de verificación focalizada y ejecución directa del alcance aprobado. Las salvaguardas de preservación, seguridad, pruebas, bitácora, límites de rama y autorizaciones especiales permanecen vigentes.
+
+Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige la forma de ejecutarlas para evitar reevaluaciones y demoras innecesarias.
