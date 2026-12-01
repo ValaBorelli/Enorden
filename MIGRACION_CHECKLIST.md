@@ -2611,3 +2611,33 @@ Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige
 - Resultado esperado: si el preflight puede verificarse y resulta seguro, crear el único Codespace autorizado, comprobar rama/SHA/estado Git y conectividad a GitHub/npm, y ejecutar directamente la implementación aprobada con pruebas. Si no es posible verificar costo cero, bloquear la creación y registrar la evidencia/limitación sin buscar alternativas.
 - Riesgos: cargos no verificables, cuota actual desconocida y conectividad DNS previamente fallida. No se ejecutará ninguna operación que pueda generar cargos sin verificación actual.
 - Estado: EN CURSO; todavía no se ha creado ni reanudado Codespace y no se han modificado archivos de aplicación.
+
+
+#### SALIDA — MIG-0007 — Retoma de preparación mínima de Vite (Etapa 3)
+
+- Fecha: 2026-11-30.
+- Entrada relacionada: ENTRADA — MIG-0007.
+- Estado final: BLOQUEADO antes de crear Codespaces o modificar archivos de aplicación.
+- Trabajo realizado:
+  - Leída la continuidad vigente de `MIGRACION_CHECKLIST.md` y confirmada la SALIDA BLOQUEADA de MIG-0006. MIG-0006 no se reabrió ni se sobrescribió.
+  - Verificada la rama remota `EnOrden-Desarrollo` y el estado del árbol. SHA al abrir MIG-0007: `d538c1e9a1c0def0e0ce342358d7d8f8ad51d353`. El árbol consultado contiene `index.html` y no contiene `package.json`, `package-lock.json`, `vite.config.js`, `src/` ni `netlify.toml`.
+  - Registrada la ENTRADA MIG-0007 con la aprobación explícita de Vale y el límite condicional de costo cero.
+  - Inspeccionado el inventario de herramientas disponible en esta sesión: no hay ninguna acción de Codespaces para listar, crear, reanudar, configurar o detener instancias. La herramienta GitHub disponible para fetch está limitada a solicitudes GET de recursos/repositorios aprobados y excluye expresamente endpoints sensibles de usuario/facturación. Las acciones de escritura de GitHub disponibles son operaciones de contenido del repositorio, no de administración de Codespaces.
+  - Por lo anterior, no existe en esta sesión una vía autorizada para consultar el panel actual de facturación/cuota/bloqueo de gasto de la cuenta ni para crear el Codespace solicitado. El registro histórico de la sección 12 no se usó como evidencia actual.
+- Preflight de costo cero:
+  - Facturación actual: NO VERIFICABLE desde las herramientas disponibles.
+  - Cuota de cómputo actual: NO VERIFICABLE.
+  - Cuota de almacenamiento disponible actual: NO VERIFICABLE.
+  - Presupuesto/bloqueo de gasto actual: NO VERIFICABLE.
+  - Resultado: preflight NO APROBADO por falta de evidencia. No se puede afirmar que la creación no generará cargos.
+- Codespaces: no se creó ni reanudó ningún entorno. No se intentó ninguna operación de creación. No se modificaron planes, tarjetas, presupuesto ni configuración de gasto.
+- Conectividad: no se ejecutaron pruebas DNS/HTTPS desde Codespaces porque no fue posible verificar el preflight ni crear el entorno. Por tanto, no se afirma que DNS continúe bloqueado ni que se haya recuperado. La última evidencia DNS disponible sigue siendo la de MIG-0006 y no se presenta como una medición actual.
+- Implementación: no se modificó `index.html` ni ningún archivo de aplicación; no se crearon manifiestos, configuración Vite, carpetas o lockfile; no se instaló Vite ni ninguna otra dependencia.
+- Pruebas: no se ejecutaron instalación npm, build, servidor Vite, pruebas de aplicación, persistencia, revisión visual ni Deploy Preview, porque el entorno de ejecución autorizado no pudo crearse bajo las condiciones de costo cero verificables.
+- PR / despliegue / merge / sincronización / cambios en `main`: ninguno.
+- Archivos modificados: únicamente `MIGRACION_CHECKLIST.md`, para registrar ENTRADA y SALIDA MIG-0007.
+- Riesgo/bloqueo: falta de acceso verificable a facturación/cuotas actuales y ausencia de acciones de administración de Codespaces en esta sesión. Crear el entorno sin ese control contravendría la regla de costo cero.
+- Decisiones de Vale: no se requiere una nueva aprobación del alcance ni del plan técnico. La aprobación y autorización condicional expresadas en esta conversación permanecen vigentes; no se solicita repetirlas.
+- Siguiente paso concreto: retomar MIG-0007 cuando esta sesión disponga de acceso verificable al preflight de facturación/cuota y a la creación de Codespaces; antes de eso no crear el entorno ni modificar el código.
+- Estado de MIG-0007: BLOQUEADO; ENTRADA y SALIDA registradas.
+- SHA remoto al abrir MIG-0007: `d538c1e9a1c0def0e0ce342358d7d8f8ad51d353`. SHA del commit que registra la SALIDA: pendiente de verificación posterior a esta escritura.
