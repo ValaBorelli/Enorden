@@ -374,16 +374,17 @@ Agregar aquí todos los registros de ENTRADA, SALIDA, interrupción y ampliació
 
 Actualizar este bloque después de cada proceso relevante. Debe permitir que un chat nuevo continúe sin depender de recuerdos conversacionales.
 
-- **Etapa actual:** Etapa 3 — preparación de estructura mínima y punto de entrada (pendiente de iniciar un proceso propio).
-- **Proceso abierto:** Ninguno.
-- **Último proceso cerrado:** MIG-0003 — Definición del patrón técnico de migración; patrón aprobado por Vale con límites expresos.
-- **Última ENTRADA:** MIG-0003 — 2026-11-30.
-- **Última SALIDA:** MIG-0003 — 2026-11-30; propuesta técnica aprobada, sin cambios de código ni instalación de dependencias.
-- **Módulo en curso:** Ninguno.
-- **Último SHA verificado:** se actualizará al abrir el siguiente proceso; MIG-0003 partió desde `33c73eba0fdcf70dc5cf689c211a755b14c79c9f`.
-- **Estado de main:** protegida; SHA `7316c1098f2972481470bef18bc7b067c7cf7845`; no modificar sin autorización expresa.
-- **Próxima acción:** preparar y presentar el plan acotado de Etapa 3; registrar ENTRADA propia y obtener aprobación específica antes de crear estructura o modificar archivos de aplicación.
-- **Instrucción para el chat que retome:** leer primero `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md), `ARQUITECTURA_SPEC.md) y este documento completo. Revisar después las especificaciones pertinentes. Comprobar la rama y los SHA actuales. Continuar desde el estado y el último registro de esta bitácora; no asumir que un proceso está completo si falta su SALIDA. No modificar `main`.
+- **Etapa actual:** Etapa 3 — preparación de estructura mínima y punto de entrada; implementación todavía bloqueada por falta de conectividad DNS desde el entorno de ejecución.
+- **Proceso abierto:** MIG-0006 — revalidación del entorno y diagnóstico de retoma de Etapa 3 (2026-11-30).
+- **Últimos procesos formales:** MIG-0004 y MIG-0005 — ambos BLOQUEADOS, con ENTRADA y SALIDA registradas; ninguno se reutiliza.
+- **Última etapa cerrada:** Etapa 2 / MIG-0003 — patrón técnico aprobado y cerrado.
+- **Última ENTRADA:** MIG-0006 — 2026-11-30.
+- **Última SALIDA cerrada:** MIG-0005 — 2026-11-30; revalidación DNS fallida para GitHub y npm. MIG-0006 sigue en curso hasta registrar su SALIDA.
+- **Módulo en curso:** Ninguno. No se ha iniciado la extracción de Listas.
+- **SHA remoto al abrir MIG-0006:** `b31b11c33345e4da478898ca5ac2296f6236a7b3`.
+- **Estado de main:** SHA `7316c1098f2972481470bef18bc7b067c7cf7845`; el proyecto la considera protegida y prohíbe modificarla sin autorización. La consulta actual a GitHub API devuelve `protected=false` y `protection.enabled=false`; no se modifica esa configuración en esta etapa.
+- **Próxima acción:** mantener bloqueada la implementación hasta disponer de un entorno con DNS hacia GitHub y npm. Antes de reanudar, registrar una nueva ENTRADA, comprobar rama/SHA y obtener autorización expresa de Vale si se pretende crear o reanudar Codespaces.
+- **Instrucción para el chat que retome:** leer los documentos rectores y esta bitácora; verificar el SHA y el estado remoto; no suponer recuperada la conectividad; no crear ni reanudar Codespaces sin preflight de costo cero y autorización expresa; no modificar `main` ni iniciar la migración de Listas.
 
 ---
 
@@ -2360,3 +2361,23 @@ Vale confirmó expresamente que nunca había utilizado GitHub Codespaces y que j
 **Archivos modificados por este registro:** únicamente MIGRACION_CHECKLIST.md.  
 **Commit/SHA:** se completará con el resultado de la actualización remota.
 
+
+
+#### ENTRADA — MIG-0006 — Revalidación del entorno y diagnóstico de retoma de Etapa 3
+
+- Fecha y hora: 2026-11-30, hora local de inicio; hora exacta no registrada.
+- Etapa / módulo / área: Etapa 3 — preparación de estructura mínima y punto de entrada.
+- Objetivo: reconstruir el estado actual del repositorio y comprobar si el entorno disponible permite continuar la preparación mínima previamente aprobada, sin alterar la aplicación.
+- Motivo: MIG-0004 y MIG-0005 quedaron BLOQUEADOS por errores DNS. Ambos procesos tienen ENTRADA/SALIDA cerradas; esta sesión requiere un registro nuevo y evidencia actual.
+- Alcance incluido: lectura de documentos rectores y bitácora; verificación de ramas, SHA y diferencias; inspección de los archivos y carpetas previstos para Etapa 3; comprobación de disponibilidad de Node/npm y DNS hacia GitHub/npm desde el entorno de ejecución; diagnóstico y propuesta de plan, sin implementar.
+- Fuera de alcance: modificar archivos de aplicación; instalar Vite u otras dependencias; generar package.json, lockfile o configuración; crear/reanudar Codespaces; crear workflows; cambiar código, datos, persistencia, recursos o integraciones; crear PR, desplegar, fusionar, sincronizar ramas o modificar main; iniciar la migración de Listas.
+- Rama y SHA inicial: `EnOrden-Desarrollo` — `b31b11c33345e4da478898ca5ac2296f6236a7b3`.
+- Estado de main: SHA `7316c1098f2972481470bef18bc7b067c7cf7845`; comparación inicial: desarrollo 33 commits adelante y 0 detrás. La diferencia listada corresponde a documentación. La consulta de GitHub API informa que main no tiene protección de rama activada (`protected=false`, `protection.enabled=false`); se mantiene la prohibición del proyecto de modificarla.
+- Archivos, carpetas, datos o servicios involucrados: documentos rectores, `MIGRACION_CHECKLIST.md`, `index.html`, y comprobación de ausencia/presencia de `package.json`, `package-lock.json`, `vite.config.js`, `src/app/main.js`, carpetas base y `netlify.toml`. Solo esta bitácora puede modificarse en este proceso.
+- Dependencias y requisitos previos: Etapas 0, 1 y 2 cerradas; MIG-0004 y MIG-0005 bloqueados y cerrados; patrón y alcance mínimo de Etapa 3 aprobados por Vale el 2026-11-30. No hay autorización para crear/reanudar Codespaces.
+- Estado inicial: `index.html` continúa siendo la aplicación completa; no se identifican manifiestos npm, configuración Vite ni carpetas `src/`. La diferencia de desarrollo respecto de main contiene solo documentación.
+- Riesgos: DNS no disponible; no se puede recuperar/instalar Vite ni verificar el build. El JavaScript funcional sigue dentro de un script clásico inline, con funciones globales y handlers inline; convertirlo directamente a módulo ES o moverlo excedería el alcance y podría romper el comportamiento. Debe definirse un puente de entrada real y no vacío que preserve el arranque actual.
+- Resultado esperado: evidencia actual del estado remoto y del entorno; identificación de bloqueos y un plan de implementación acotado para revisión de Vale.
+- Criterios de salida: rama/SHA y archivos verificados; conectividad probada y resultados exactos registrados; no modificar aplicación ni instalar dependencias; entregar plan y cerrar con SALIDA.
+- Responsable o chat que inicia: ChatGPT — continuación de EnOrden.
+- Estado: EN CURSO.
