@@ -384,6 +384,7 @@ Actualizar este bloque después de cada proceso relevante. Debe permitir que un 
 - **Módulo en curso:** Ninguno. No se ha iniciado la extracción de Listas.
 - **SHA remoto al abrir MIG-0006:** `b31b11c33345e4da478898ca5ac2296f6236a7b3`.
 - **SHA del commit de ENTRADA MIG-0006:** `865a91ec4fd03b7d06c9e6e9e6ab7bd14571c0d1`.
+- **SHA del commit que registró la SALIDA MIG-0006:** `73cc18dad5da5eb052ef293607a2d9bf5e274299`.
 - **Estado de main:** SHA `7316c1098f2972481470bef18bc7b067c7cf7845`; el proyecto prohíbe modificarla sin autorización. La consulta actual a GitHub API devuelve `protected=false` y `protection.enabled=false`; no se modifica esa configuración en esta etapa.
 - **Próxima acción:** Vale debe revisar y aprobar el plan técnico presentado. Después, si se elige Codespaces, realizar preflight actualizado de costo cero; crear/reanudar únicamente con autorización expresa e independiente.
 - **Instrucción para el chat que retome:** leer documentos rectores y bitácora; verificar SHA/estado remoto; no asumir conectividad recuperada; no crear/reanudar Codespaces sin preflight y autorización; no modificar `main` ni iniciar la migración de Listas.
@@ -2391,7 +2392,7 @@ Vale confirmó expresamente que nunca había utilizado GitHub Codespaces y que j
 - Entrada relacionada: ENTRADA — MIG-0006.
 - Estado final: BLOQUEADO / diagnóstico completado; implementación no iniciada.
 - Trabajo realizado:
-  - Revisados `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y `NETLIFY_PREVIEW.md), además del punto de entrada HTML y los archivos previstos. La bitácora confirma Etapas 0, 1 y 2 cerradas: MIG-0001 completado, MIG-0002 aprobado y MIG-0003 completado/aprobado.
+  - Revisados `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y `NETLIFY_PREVIEW.md`, además del punto de entrada HTML y los archivos previstos. La bitácora confirma Etapas 0, 1 y 2 cerradas: MIG-0001 completado, MIG-0002 aprobado y MIG-0003 completado/aprobado.
   - Confirmado que MIG-0004 y MIG-0005 están BLOQUEADOS, cada uno con ENTRADA y SALIDA; no se reutilizan.
   - Verificada la rama `EnOrden-Desarrollo`, inicialmente en SHA `b31b11c33345e4da478898ca5ac2296f6236a7b3`; la ENTRADA de MIG-0006 quedó registrada en el commit `865a91ec4fd03b7d06c9e6e9e6ab7bd14571c0d1`.
   - Comparación actual al abrir el proceso: desarrollo 33 commits adelante y 0 detrás de main; la lista de diferencias contiene documentación y no archivos de aplicación.
@@ -2428,3 +2429,13 @@ Vale confirmó expresamente que nunca había utilizado GitHub Codespaces y que j
 - Rama y SHA remoto de referencia al registrar esta SALIDA: `EnOrden-Desarrollo`; el SHA del commit de cierre se verificará inmediatamente después de guardar. main: `7316c1098f2972481470bef18bc7b067c7cf7845`.
 - Siguiente paso concreto: esperar la aprobación de Vale al plan; solo después evaluar el preflight de Codespaces o una alternativa conectada, sin crear/reanudar un entorno sin autorización expresa.
 - Estado de MIG-0006: BLOQUEADO; ENTRADA y SALIDA registradas.
+
+
+#### ACLARACIÓN — MIG-0006 — SHA de cierre y corrección de formato
+
+- Fecha: 2026-11-30.
+- Proceso relacionado: MIG-0006.
+- SHA del commit que registró la SALIDA BLOQUEADA: `73cc18dad5da5eb052ef293607a2d9bf5e274299`.
+- Comparación verificada inmediatamente después de registrar la SALIDA: `EnOrden-Desarrollo` 35 commits adelante y 0 detrás de `main`; los archivos diferentes continúan siendo únicamente documentación.
+- Se corrigió un paréntesis tipográfico sobrante después de `NETLIFY_PREVIEW.md` en la lista de documentos revisados.
+- Esta aclaración es documental y no cambia el estado BLOQUEADO de MIG-0006 ni amplía el alcance.
