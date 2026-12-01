@@ -2958,3 +2958,13 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Criterios de salida de esta subetapa: migración implementada dentro del alcance aprobado; compatibilidad de datos y clave demostrada; operaciones de Listas verificadas; contador de Inicio y coexistencia con Tareas comprobados; imports y límites entre capas revisados; build y pruebas pertinentes ejecutados y registrados; diff limitado y revisado; commit y SHA remoto de `EnOrden-Desarrollo` confirmados; SALIDA propia de Listas incorporada. No iniciar Notas antes de cumplirlos.
 - Codespaces: no se creó ni reanudó durante el diagnóstico; no se ejecutaron comandos de terminal. Estado de la instancia existente no comprobado en esta sesión.
 - Estado: EN CURSO — diagnóstico y plan pendientes de presentación/aprobación; sin cambios de código.
+
+
+#### ACUERDO — MIG-0011 — Aprobación específica del alcance de Listas
+
+- Fecha: 2026-12-01.
+- Vale aprueba el plan de migración de Listas y autoriza expresamente el ajuste técnico mínimo de integración con Inicio que permita consultar el contador de productos mediante una interfaz pública de Listas, sin acceder a la variable global `products`.
+- Límites obligatorios de esa autorización: Inicio conserva exactamente su diseño, comportamiento y resultado; Listas conserva todas sus funcionalidades y comportamiento; no se introducen cambios funcionales, visuales ni de experiencia de usuario; la integración no crea dependencias innecesarias ni condiciona futuras modificaciones de ambos módulos; se mantiene la libertad de ampliar Inicio y Listas posteriormente.
+- La autorización se limita exclusivamente a esa integración técnica. No autoriza otros cambios en Inicio, navegación global, Tareas, Calendario ni otros módulos, ni cambios funcionales, visuales o de experiencia de usuario en Listas.
+- Se ratifica la preservación de claves, formatos, IDs, relaciones, permisos, preferencias y datos existentes. No se incorporarán dependencias o tecnologías nuevas.
+- Estado: alcance aprobado. Implementación pendiente de iniciar dentro de estos límites; no se declara realizado ningún cambio funcional ni técnico por este acuerdo.
