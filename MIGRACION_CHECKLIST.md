@@ -374,17 +374,19 @@ Agregar aquí todos los registros de ENTRADA, SALIDA, interrupción y ampliació
 
 Actualizar este bloque después de cada proceso relevante. Debe permitir que un chat nuevo continúe sin depender de recuerdos conversacionales.
 
-- **Etapa actual:** Etapa 3 — preparación de estructura mínima y punto de entrada; implementación todavía bloqueada por falta de conectividad DNS desde el entorno de ejecución.
-- **Proceso abierto:** MIG-0006 — revalidación del entorno y diagnóstico de retoma de Etapa 3 (2026-11-30).
-- **Últimos procesos formales:** MIG-0004 y MIG-0005 — ambos BLOQUEADOS, con ENTRADA y SALIDA registradas; ninguno se reutiliza.
+- **Etapa actual:** Etapa 3 — preparación de estructura mínima y punto de entrada; implementación BLOQUEADA por falta de conectividad DNS desde el entorno de ejecución.
+- **Proceso abierto:** Ninguno.
+- **Último proceso cerrado:** MIG-0006 — revalidación del entorno y diagnóstico de retoma de Etapa 3; SALIDA BLOQUEADA el 2026-11-30.
+- **Procesos anteriores de Etapa 3:** MIG-0004 y MIG-0005 — ambos BLOQUEADOS y cerrados con ENTRADA/SALIDA; no reutilizar sus entradas.
 - **Última etapa cerrada:** Etapa 2 / MIG-0003 — patrón técnico aprobado y cerrado.
 - **Última ENTRADA:** MIG-0006 — 2026-11-30.
-- **Última SALIDA cerrada:** MIG-0005 — 2026-11-30; revalidación DNS fallida para GitHub y npm. MIG-0006 sigue en curso hasta registrar su SALIDA.
+- **Última SALIDA:** MIG-0006 — 2026-11-30; DNS a GitHub/npm no disponible, sin cambios de aplicación ni instalación.
 - **Módulo en curso:** Ninguno. No se ha iniciado la extracción de Listas.
 - **SHA remoto al abrir MIG-0006:** `b31b11c33345e4da478898ca5ac2296f6236a7b3`.
-- **Estado de main:** SHA `7316c1098f2972481470bef18bc7b067c7cf7845`; el proyecto la considera protegida y prohíbe modificarla sin autorización. La consulta actual a GitHub API devuelve `protected=false` y `protection.enabled=false`; no se modifica esa configuración en esta etapa.
-- **Próxima acción:** mantener bloqueada la implementación hasta disponer de un entorno con DNS hacia GitHub y npm. Antes de reanudar, registrar una nueva ENTRADA, comprobar rama/SHA y obtener autorización expresa de Vale si se pretende crear o reanudar Codespaces.
-- **Instrucción para el chat que retome:** leer los documentos rectores y esta bitácora; verificar el SHA y el estado remoto; no suponer recuperada la conectividad; no crear ni reanudar Codespaces sin preflight de costo cero y autorización expresa; no modificar `main` ni iniciar la migración de Listas.
+- **SHA del commit de ENTRADA MIG-0006:** `865a91ec4fd03b7d06c9e6e9e6ab7bd14571c0d1`.
+- **Estado de main:** SHA `7316c1098f2972481470bef18bc7b067c7cf7845`; el proyecto prohíbe modificarla sin autorización. La consulta actual a GitHub API devuelve `protected=false` y `protection.enabled=false`; no se modifica esa configuración en esta etapa.
+- **Próxima acción:** Vale debe revisar y aprobar el plan técnico presentado. Después, si se elige Codespaces, realizar preflight actualizado de costo cero; crear/reanudar únicamente con autorización expresa e independiente.
+- **Instrucción para el chat que retome:** leer documentos rectores y bitácora; verificar SHA/estado remoto; no asumir conectividad recuperada; no crear/reanudar Codespaces sin preflight y autorización; no modificar `main` ni iniciar la migración de Listas.
 
 ---
 
@@ -2381,3 +2383,48 @@ Vale confirmó expresamente que nunca había utilizado GitHub Codespaces y que j
 - Criterios de salida: rama/SHA y archivos verificados; conectividad probada y resultados exactos registrados; no modificar aplicación ni instalar dependencias; entregar plan y cerrar con SALIDA.
 - Responsable o chat que inicia: ChatGPT — continuación de EnOrden.
 - Estado: EN CURSO.
+
+
+#### SALIDA — MIG-0006 — Revalidación del entorno y diagnóstico de retoma de Etapa 3
+
+- Fecha: 2026-11-30 (hora local).
+- Entrada relacionada: ENTRADA — MIG-0006.
+- Estado final: BLOQUEADO / diagnóstico completado; implementación no iniciada.
+- Trabajo realizado:
+  - Revisados `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md` y `NETLIFY_PREVIEW.md), además del punto de entrada HTML y los archivos previstos. La bitácora confirma Etapas 0, 1 y 2 cerradas: MIG-0001 completado, MIG-0002 aprobado y MIG-0003 completado/aprobado.
+  - Confirmado que MIG-0004 y MIG-0005 están BLOQUEADOS, cada uno con ENTRADA y SALIDA; no se reutilizan.
+  - Verificada la rama `EnOrden-Desarrollo`, inicialmente en SHA `b31b11c33345e4da478898ca5ac2296f6236a7b3`; la ENTRADA de MIG-0006 quedó registrada en el commit `865a91ec4fd03b7d06c9e6e9e6ab7bd14571c0d1`.
+  - Comparación actual al abrir el proceso: desarrollo 33 commits adelante y 0 detrás de main; la lista de diferencias contiene documentación y no archivos de aplicación.
+  - Confirmado que el árbol del repositorio contiene `index.html`, documentación y `assets/fonts/`; no contiene `package.json`, `package-lock.json`, `vite.config.js`, `src/` ni `netlify.toml`.
+  - Inspeccionado el HTML: el CSS, la estructura visual y el JavaScript funcional siguen concentrados en `index.html`. Existe un único script clásico inline; declara funciones globales y la interfaz utiliza handlers inline. La función global `render()` y su llamada inicial final se pueden separar conceptualmente sin mover el resto del código; una posible conexión mínima es trasladar únicamente esa llamada inicial a `src/app/main.js`, sujeto a validar que el cambio de timing no altere el arranque. No se implementó.
+  - Consultado el endpoint de rama de GitHub: `main` permanece en SHA `7316c1098f2972481470bef18bc7b067c7cf7845`. La API devuelve `protected=false` y `protection.enabled=false`, discrepancia con la descripción operativa de rama protegida. No se cambió la configuración; la prohibición del proyecto de modificar main se mantiene.
+  - El entorno de ejecución dispone de Node.js `v22.16.0` y npm `10.9.2`, pero no puede resolver los dominios necesarios.
+- Archivos y recursos modificados: únicamente `MIGRACION_CHECKLIST.md` para registrar ENTRADA, actualizar continuidad y añadir esta SALIDA. No se modificó `index.html`, no se crearon archivos de aplicación y no se alteró ningún dato.
+- Pruebas ejecutadas y resultados:
+  - `node --version`: `v22.16.0`.
+  - `npm --version`: `10.9.2`.
+  - `getent ahosts github.com`: sin direcciones; código 2.
+  - `getent ahosts registry.npmjs.org`: sin direcciones; código 2.
+  - `curl -I --max-time 5 https://github.com`: error 6, no se pudo resolver el host.
+  - `curl -I --max-time 5 https://registry.npmjs.org/vite`: error 28, expiró el tiempo de resolución DNS.
+  - El conector de GitHub sí permitió consultar la API y los archivos del repositorio; esto no demuestra conectividad desde npm/terminal.
+- Pruebas no ejecutadas: `npm view`, `npm install`, build de Vite, servidor local Vite, validación HTTP de la aplicación, revisión en navegador, pruebas de persistencia/regresión, inspección visual y Deploy Preview. No se ejecutaron por el bloqueo DNS y la ausencia de una copia local del repositorio en este entorno.
+- Codespaces: no se creó ni reanudó ningún Codespace. No se realizó el preflight actualizado porque no se solicitó ni autorizó crear/reanudar uno; la revisión histórica de costo cero sigue siendo solo antecedente y no se considera garantía actual.
+- PR / despliegue / merge / sincronización: ninguno.
+- Problema bloqueante: la terminal actual dispone de Node/npm pero no puede resolver `github.com` ni `registry.npmjs.org`; no se puede instalar Vite ni generar un lockfile verificable ni ejecutar el build. El problema DNS persiste en este entorno.
+- Plan técnico propuesto a Vale, pendiente de aprobación antes de editar:
+  1. Crear `package.json` con scripts mínimos `dev`, `build` y `preview`, y solo Vite como dependencia directa de desarrollo; fijar versión exacta disponible al momento de instalación.
+  2. Generar `package-lock.json` mediante npm; no fabricarlo manualmente.
+  3. Crear `vite.config.js` mínimo con salida de build en `dist/`, sin plugins ni configuración ajena al alcance.
+  4. Crear `src/app/main.js` como puente de arranque: conservar el script clásico inline y sus funciones globales; conectar Vite con el arranque heredado moviendo únicamente la llamada inicial `render()` al módulo, sin volver a ejecutar render ni mover la lógica funcional. Verificar cuidadosamente el momento de inicialización antes de aceptar este enfoque; si no conserva el comportamiento, detenerse y consultar a Vale.
+  5. Adaptar `index.html` solo para cargar el módulo de entrada y retirar la llamada inicial duplicada; mantener intactos estilos, estructura, handlers inline y el resto del JavaScript.
+  6. Crear las carpetas base `src/shared/ui/`, `src/infrastructure/providers/`, `src/platform/web/` y `src/styles/`. Git no conserva carpetas vacías; se propone añadir un README breve con la responsabilidad de cada carpeta, en lugar de archivos vacíos o implementaciones ficticias.
+  7. Mantener `assets/` y sus rutas existentes; comprobar su resolución en dev/build. No mover recursos.
+  8. No crear `netlify.toml` salvo que se demuestre necesario para el build/Deploy Preview.
+  9. Ejecutar instalación, build, servidor local y comprobación de carga HTML/recursos; revisar el diff, imports, consola y persistencia. No instalar Vitest ni otras dependencias. No crear PR ni desplegar.
+- Criterios de salida pendientes: Vite instalado y bloqueado reproduciblemente; build exitoso; app web servida y arranque validado; recursos resueltos; persistencia y comportamiento conservados; diff limitado a los archivos aprobados; limitaciones de revisión visual/Deploy Preview declaradas.
+- Decisiones que requieren Vale: aprobación del plan anterior, incluida la solución de arranque transitorio y el uso de README descriptivos para representar carpetas base. Cualquier cambio que implique mover el código funcional queda fuera de alcance y requerirá autorización separada.
+- Riesgos: no se ha probado el build; posible diferencia de timing al delegar el render inicial al módulo; resolución de la fuente local bajo `assets/`; GitHub informa que main no tiene protección técnica activa. Este último asunto es ajeno al alcance y no se modificó.
+- Rama y SHA remoto de referencia al registrar esta SALIDA: `EnOrden-Desarrollo`; el SHA del commit de cierre se verificará inmediatamente después de guardar. main: `7316c1098f2972481470bef18bc7b067c7cf7845`.
+- Siguiente paso concreto: esperar la aprobación de Vale al plan; solo después evaluar el preflight de Codespaces o una alternativa conectada, sin crear/reanudar un entorno sin autorización expresa.
+- Estado de MIG-0006: BLOQUEADO; ENTRADA y SALIDA registradas.
