@@ -2648,3 +2648,80 @@ Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige
 - Fecha: 2026-11-30.
 - La SALIDA BLOQUEADA de MIG-0007 quedó registrada en el commit remoto `3fa8345ae11619543d89bdedbbe06e20bf5503e7`.
 - La ENTRADA y SALIDA de MIG-0007 permanecen cerradas como BLOQUEADAS; no se creó Codespace ni se modificó código de aplicación.
+
+---
+
+## 14. Revisión integral de continuidad, preflight de Codespaces y preparación de creación — 2026-11-30
+
+#### ENTRADA — MIG-0008 — Revisión integral y preflight operativo de Codespaces
+
+- Fecha y hora de inicio: 2026-11-30 23:22:23 (America/Santiago, UTC-03:00).
+- Proceso anterior relacionado: MIG-0007 — cerrado como BLOQUEADO porque en aquella sesión no existían herramientas para consultar la cuenta ni administrar Codespaces. MIG-0007 conserva intactas su ENTRADA, SALIDA y aclaración.
+- Etapa / área: Etapa 3 — preparación mínima de Vite; preflight económico y preparación manual de GitHub Codespaces.
+- Objetivo: revisar nuevamente la bitácora completa, el plan maestro, las reglas y las dos especificaciones de arquitectura; documentar las verificaciones de facturación/configuración que Vale realizó directamente en GitHub; determinar si se cumplen las condiciones aprobadas para crear un único Codespace y preparar la guía paso a paso que Vale ejecutará en la interfaz.
+- Motivo: Vale solicita que la bitácora refleje las verificaciones realizadas y que el asistente la guíe, una acción por vez, para crear, configurar, abrir, guardar y detener el Codespace, dado que el asistente no dispone de acciones de administración de Codespaces en esta sesión.
+- Rama y SHA inicial: `EnOrden-Desarrollo` — `5d421a38c833924409fec766b70f694e4a0776fd`.
+- SHA de `main` no consultado en este proceso; no se requiere modificarlo. Se mantiene la prohibición absoluta de tocar `main` sin autorización expresa y específica.
+- Documentos revisados en la rama `EnOrden-Desarrollo`:
+  - `MIGRACION_CHECKLIST.md` completo (2.651 líneas al iniciar): historial MIG-0001 a MIG-0007, aprobaciones, plan maestro, protocolo Codespaces, continuidad entre chats, calidad/seguridad y los 12 mensajes oficiales de inicio.
+  - `ENORDEN_RULES.md`: reglas de rama, alcance, arquitectura modular, preservación, dependencias, seguridad, pruebas y precedencia documental.
+  - `ARQUITECTURA_TECNICA_SPEC.md`: estructura objetivo, responsabilidades de app/shared/modules/providers/platform/styles, seis capas, contratos, adaptadores, dirección de dependencias, prohibición de ciclos, datos y estrategia de transición.
+  - `ARQUITECTURA_SPEC.md`: requisitos generales, funcionamiento offline-first y multiplataforma, almacenamiento, sincronización, seguridad, distribución y decisiones técnicas que siguen pendientes.
+- Plan vigente confirmado: Etapas 0, 1 y 2 cerradas/aprobadas; corresponde ejecutar Etapa 3 antes de migrar módulos. El orden posterior aprobado permanece: Listas, Notas, Calendario, Tareas (incluido Compartidos), Rutinas, Chat y Entretención; luego servicios/infraestructura, integración, regresión, auditoría y publicación solo con autorización expresa. No se adelantan módulos ni se rediseña el plan.
+- Alcance aprobado de Etapa 3, sin ampliación: `package.json`, `package-lock.json`, `vite.config.js`, `src/app/main.js` como puente mínimo de arranque, READMEs descriptivos en `src/shared/ui/`, `src/infrastructure/providers/`, `src/platform/web/` y `src/styles/`, adaptación mínima de `index.html`; `netlify.toml` únicamente si se demuestra técnicamente necesario. Vite será la única dependencia nueva. No instalar Vitest ni otras herramientas. No extraer módulos, reescribir el monolito, cambiar UI, reglas, datos, claves/formatos de persistencia, proveedores o integraciones. No crear PR, desplegar, fusionar ni modificar `main`.
+- Protocolo Codespaces confirmado: un solo Codespace personal para `ValaBorelli/Enorden`, rama `EnOrden-Desarrollo`, máquina de 2 núcleos, inactividad de 5 minutos si la opción está disponible. No crear duplicados ni aumentar recursos. Guía de trabajo obligatoria de una acción/comando por vez, esperando el resultado de Vale antes de avanzar. Guardar, verificar SHA remoto y detener manualmente al final de cada sesión.
+- Evidencia de facturación y uso comunicada por Vale durante esta sesión:
+  - Plan de GitHub: Free, US$0.00/mes.
+  - Billing overview: consumo medido actual US$0.00; uso facturable de Codespaces US$0.00; consumo facturable mostrado US$0.00 y descuentos US$0.00.
+  - En el detalle de Codespaces para el periodo 1–31 de diciembre de 2026 no aparece uso facturable registrado.
+  - Presupuesto de Codespaces: US$0.00 gastado de US$0.00; 100%; estado `Usage blocked`.
+  - Vale confirmó expresamente que no tiene método de pago registrado y que nunca ha agregado uno.
+  - Vale confirmó que nunca ha creado ni utilizado Codespaces y que esta es la primera aplicación que trabaja en GitHub con este flujo. La página `https://github.com/codespaces` muestra únicamente plantillas y no muestra instancias personales existentes.
+  - Por la confirmación de que no existen instancias previas, no hay almacenamiento de Codespaces preexistente de Vale que deba inspeccionarse. No se afirmó haber consultado un medidor numérico de almacenamiento disponible.
+- Cuota incluida del plan GitHub Free contrastada con la documentación oficial de GitHub consultada en esta sesión: 120 core-hours de Codespaces por desarrollador al mes y 15 GB-month de almacenamiento por desarrollador. Una máquina de 2 núcleos consume 2 core-hours por hora real; el máximo teórico con 120 core-hours es 60 horas de ejecución en el ciclo. La cuota es mensual; detener el entorno detiene el cómputo, pero el almacenamiento continúa mientras la instancia exista.
+- Configuración de Codespaces de cuenta que Vale mostró:
+  - Tiempo de inactividad predeterminado actual: 30 minutos; deberá cambiarse a 5 minutos antes de crear, si GitHub permite ese valor.
+  - Retención predeterminada: 30 días; no se indicó que deba cambiarse.
+  - Imagen de host: Stable.
+  - Región: Automatic.
+  - No hay Codespaces secrets configurados.
+  - Preferencias de editor disponibles: Visual Studio Code, Visual Studio Code for the Web y JupyterLab preview; se utilizará VS Code para la Web para la guía desde navegador, sin instalar extensiones.
+  - Otras opciones visibles de sincronización, GPG y notificaciones aparecen desactivadas; no forman parte de la configuración aprobada y no se modificarán.
+  - En la sección de acceso y seguridad, la opción observada aparece en Disabled; no se ampliarán permisos ni se cambiará esta configuración como parte de la creación.
+- Conclusión del preflight: con la información aportada por Vale, el plan Free, ausencia confirmada de método de pago, presupuesto de Codespaces en cero con `Usage blocked`, consumo facturable mostrado en cero y ausencia confirmada de uso/instancias anteriores, se cumplen las condiciones operativas de costo cero establecidas en el protocolo para proceder con la creación del único Codespace aprobado. No se habilitará gasto ni se añadirá un método de pago. La cuota incluida no debe confundirse con un permiso para consumir más allá de ella.
+- Limitaciones: el asistente no dispone de una acción de administración para crear, listar, reanudar, configurar o detener Codespaces directamente. Vale realizará las acciones gráficas siguiendo instrucciones paso a paso; el asistente revisará cada resultado antes de indicar la siguiente acción. La interfaz de GitHub puede cambiar o presentar opciones distintas; no se deben adivinar valores ni seleccionar `main`.
+- Resultado esperado: dejar asentada la revisión y comenzar la preparación manual de la configuración de cuenta; después crear exactamente un Codespace en `EnOrden-Desarrollo`, 2 núcleos, 5 minutos de inactividad, editor web, imagen Stable y región automática si se mantienen disponibles. Verificar rama, SHA y estado Git desde terminal antes de modificar archivos.
+- Fuera de alcance: cambiar facturación, añadir método de pago, habilitar consumo adicional, comprar cuota, cambiar plan, modificar permisos/seguridad no aprobados, crear instancias duplicadas, instalar extensiones no autorizadas, tocar `main`, modificar código de aplicación en esta revisión.
+- Archivos previstos para modificación en este proceso: únicamente `MIGRACION_CHECKLIST.md`, para registrar esta ENTRADA y SALIDA. No modificar archivos de aplicación.
+- Estado: EN CURSO al registrar la ENTRADA.
+
+#### SALIDA — MIG-0008 — Revisión integral y preflight operativo de Codespaces
+
+- Fecha y hora de término: 2026-11-30 23:22:23 (America/Santiago, UTC-03:00; mismo sello de la consulta de hora local usada para esta revisión).
+- Entrada relacionada: ENTRADA — MIG-0008.
+- Estado final: COMPLETADO para revisión documental y preflight; preparación/creación gráfica del Codespace queda como siguiente actividad guiada, no ejecutada todavía.
+- Trabajo realizado:
+  - Revisada nuevamente la bitácora completa y sus acuerdos vigentes, incluyendo las salidas bloqueadas MIG-0004, MIG-0005, MIG-0006 y MIG-0007, sin reabrirlas ni sobrescribirlas.
+  - Revisados el plan maestro, la secuencia aprobada, el alcance exacto de Etapa 3, el protocolo operativo de Codespaces y las reglas de continuidad y control de calidad.
+  - Revisados `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md` y `ARQUITECTURA_SPEC.md`. No se detectó contradicción que impida iniciar la preparación de Codespaces dentro del alcance ya aprobado.
+  - Documentadas las evidencias de cuenta y configuración entregadas por Vale, y contrastada la cuota incluida de GitHub Free con documentación oficial.
+  - Confirmado que no se debe volver a pedir a Vale que repita comprobaciones ya realizadas, salvo que las condiciones cambien o se necesite verificar el consumo antes de una sesión futura.
+  - Confirmado que la guía a Vale será estrictamente secuencial: una acción o comando por mensaje, indicando dónde realizarlo y esperando el resultado antes de continuar.
+- Archivos modificados: solo `MIGRACION_CHECKLIST.md` mediante este registro. No se modificó código ni configuración de la aplicación.
+- Pruebas ejecutadas: revisión documental y contraste de cuota del plan. No se ejecutaron comandos, instalación, compilación, servidor local, pruebas funcionales, inspección visual ni Deploy Preview.
+- Pruebas no ejecutadas: todas las pruebas de Etapa 3 que requieren Codespaces quedan pendientes hasta que el entorno esté creado y se verifique su estado.
+- Codespaces: todavía no creado ni iniciado. No se ha consumido cuota de cómputo o almacenamiento mediante una instancia de EnOrden en esta sesión.
+- Configuración de cuenta: no se cambió aún el tiempo de inactividad de 30 a 5 minutos; queda como primera acción gráfica de preparación.
+- Problemas o desviaciones: ninguna desviación del plan. El asistente no puede operar directamente la interfaz de administración de Codespaces, por lo que Vale realizará las acciones siguiendo instrucciones.
+- Decisiones de Vale vigentes: autorización condicional ya otorgada para crear un único Codespace de 2 núcleos con inactividad de 5 minutos, siempre bajo las condiciones de costo cero comprobadas; no se solicita una aprobación duplicada.
+- Pendientes:
+  1. Cambiar el tiempo de inactividad predeterminado a 5 minutos, si GitHub ofrece el valor.
+  2. Crear un único Codespace desde el repositorio `ValaBorelli/Enorden`, seleccionando expresamente `EnOrden-Desarrollo`, nunca `main`.
+  3. Seleccionar máquina de 2 núcleos y VS Code para la Web; mantener imagen Stable y región Automatic si aparecen como opciones.
+  4. Verificar desde la terminal rama, SHA y estado de Git antes de cualquier cambio.
+  5. Continuar Etapa 3 según el alcance ya aprobado.
+- Riesgos conocidos: el cómputo se consume mientras la instancia está activa; el almacenamiento se sigue contabilizando mientras exista aunque esté detenida. La protección de inactividad de 5 minutos no sustituye el apagado manual. No hay margen para habilitar uso pagado ni crear otra instancia.
+- Rama y SHA final de referencia de este proceso: `EnOrden-Desarrollo`; el commit que registra esta SALIDA se verificará inmediatamente después de la escritura.
+- Siguiente paso concreto: Vale abrir `https://github.com/settings/codespaces` y cambiar el tiempo de inactividad predeterminado de 30 a 5 minutos si el selector lo permite. El asistente debe esperar la captura/confirmación antes de indicar el paso siguiente.
+- Estado de MIG-0008: ENTRADA y SALIDA registradas; revisión y preflight completados. La creación del Codespace no forma parte de lo ejecutado en este registro.
+
