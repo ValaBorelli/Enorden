@@ -2320,3 +2320,41 @@ Al cerrar o interrumpir la sesión, deja el registro correspondiente en MIGRACIO
 - Estado general de la planificación: PUNTOS 1 A 6 APROBADOS. Sigue pendiente la revisión inicial de facturación/cuota de GitHub antes de iniciar la primera migración.
 - Esta aprobación no crea ni reanuda Codespaces, no instala dependencias, no abre una ENTRADA de implementación, no modifica código de aplicación y no autoriza cambios en `main`.
 - Próximo paso: realizar con Vale la revisión de facturación, cuotas, almacenamiento y configuración de gasto cero de GitHub. Solo después, y con autorización expresa de Vale, podrá comenzar el chat de Migración 1.
+
+---
+
+## 12. Ampliación cronológica — revisión de facturación y preflight de Codespaces
+
+### Registro — 2026-11-30 — Verificación de condiciones de costo cero
+
+A solicitud de Vale se revisaron, desde la configuración de GitHub, las condiciones de facturación y uso de Codespaces antes de iniciar la Migración 1.
+
+**Información observada y comunicada por Vale:**
+
+- Plan actual: **GitHub Free**, con costo de plan de **US$0.00/mes**.
+- El panel de Licensing del plan Free indica una cuota incluida de **120 core-hours de Codespaces por desarrollador al mes** y **15 GB de almacenamiento de Codespaces por desarrollador**. Para una máquina de 2 núcleos, 120 core-hours equivalen a un máximo teórico de 60 horas de ejecución mensual.
+- En Usage by products → Codespaces, el panel consultado mostró consumo facturable de **US$0.00** y consumo registrado de **US$0.00** para el período que aparecía seleccionado (1–31 de diciembre de 2026).
+- En Budgets and alerts, el presupuesto de Codespaces mostró **US$0.00 / US$0.00 spent**, 100% y estado **Usage blocked**.
+- En Payment information, Vale confirmó que no tiene un método de pago registrado y que no agregó ninguno.
+- Billing overview mostró GitHub Free a US$0.00/mes y consumo medido actual de US$0.00.
+- Los valores de compute incluido y almacenamiento de Actions que aparecían en Billing overview corresponden a GitHub Actions; no se utilizaron como evidencia de cuota de Codespaces.
+
+**Aclaración sobre almacenamiento y uso previo:**
+
+Vale confirmó expresamente que nunca había utilizado GitHub Codespaces y que jamás había creado una instancia. Por ese motivo, se determinó que no era necesario realizar una inspección adicional de almacenamiento ocupado por Codespaces preexistentes: no hay instancias previas de Vale que deban revisarse. La cuota de 15 GB incluida queda documentada como cuota del plan, no como una medición independiente del espacio restante. No se afirmó haber consultado una cifra de almacenamiento disponible en tiempo real.
+
+**Conclusión y límites:**
+
+- La revisión administrativa de facturación y uso previo queda documentada con los datos observados y la confirmación de Vale.
+- No se creó, abrió ni reanudó ningún Codespace.
+- No se agregó método de pago, no se modificó presupuesto, límite de gasto, plan ni configuración de facturación.
+- La política de gasto cero se mantiene. Antes de crear o reanudar un Codespace en el futuro, el chat responsable deberá volver a comprobar las condiciones vigentes de facturación, cuota y configuración de gasto; no debe asumir que esta revisión seguirá vigente.
+- La creación de un Codespace continúa requiriendo autorización expresa y específica de Vale. Este registro no constituye dicha autorización.
+- No se ejecutaron pruebas, compilaciones ni cambios de código como parte de esta revisión.
+
+**Estado:** revisión de uso previo cerrada; preflight futuro de creación de Codespaces sujeto a nueva comprobación y autorización expresa.
+
+**Rama:** EnOrden-Desarrollo.  
+**Archivos modificados por este registro:** únicamente MIGRACION_CHECKLIST.md.  
+**Commit/SHA:** se completará con el resultado de la actualización remota.
+
