@@ -3967,8 +3967,6 @@ function processRoutineAutoStarts(){
 processRoutineCalendarNotifications();processRoutineAutoStarts();setInterval(()=>{processRoutineCalendarNotifications();processRoutineAutoStarts()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&current==='finanzas')startFinanceLockTimer();else if(!document.hidden){if(pruneExpiredCompletedTasks())save();processCalendarEventAlerts()}});
 window.addEventListener('pagehide',()=>{if(current==='finanzas')startFinanceLockTimer()});
-render();
-
 /* Selector de Fecha EnOrden */
 let enordenDatePickerState=null;
 const enordenDateMonths=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -4021,5 +4019,6 @@ function updateRoutineEndDate(){const value=document.getElementById('routineEndD
 
 </script>
 <div id="enordenDatePickerRoot"></div>
+<script type="module" src="/src/app/main.js"></script>
 </body>
 </html>

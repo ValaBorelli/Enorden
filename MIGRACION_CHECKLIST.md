@@ -2818,3 +2818,34 @@ Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige
 - SHA del blob actualizado de `MIGRACION_CHECKLIST.md`: `000a7da300f74e0d699ff7b3c818bae56459ce38`.
 - La referencia `820e1be212df0d28ad0c1257e6172d9659f37ef5` mencionada en la SALIDA de MIG-0009 corresponde al SHA remoto consultado al iniciar el proceso, no al SHA final posterior a registrar esta bitácora. Esta aclaración conserva el registro original y deja constancia del SHA final verificado.
 - Verificación: rama `EnOrden-Desarrollo`; commit remoto coincide exactamente con `c382e1b9041182c3e0d4e7e8aab16f202cc2244b`; ENTRADA y SALIDA MIG-0009 presentes en el archivo.
+
+#### ENTRADA — MIG-0010 — Preparación mínima de Vite (Etapa 3)
+
+- Fecha y hora: 2026-12-01 00:56:14 (America/Santiago, UTC-03:00).
+- Etapa / área: Etapa 3 — preparación mínima de Vite.
+- Objetivo: preparar la estructura mínima de Vite y conectar la aplicación existente mediante un puente de arranque, preservando íntegramente su comportamiento.
+- Alcance autorizado: `package.json`, `package-lock.json`, `vite.config.js`, `src/app/main.js`, READMEs descriptivos en `src/shared/ui/`, `src/infrastructure/providers/`, `src/platform/web/` y `src/styles/`, y adaptación mínima de `index.html`. `netlify.toml` solo si se demuestra técnicamente necesario. Vite será la única dependencia nueva.
+- Fuera de alcance: extraer módulos, reescribir el monolito, modificar UI, navegación, reglas funcionales, datos, claves o formatos de persistencia, proveedores e integraciones; instalar Vitest u otras herramientas; incorporar Capacitor, sincronización o servicios nativos; crear PR, desplegar, fusionar o modificar `main`.
+- Antecedentes: MIG-0008 aprobó este alcance; MIG-0009 completó la creación y diagnóstico inicial del Codespace. Se revisaron `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md` y los registros previos de `MIGRACION_CHECKLIST.md`.
+- Estado inicial del repositorio: rama `EnOrden-Desarrollo`; SHA local sincronizado `c2597c16d46fbc1168ced5b35d1201313a0caa6c`; árbol limpio según verificaciones previas de esta sesión.
+- Inventario confirmado: no existen `package.json`, `package-lock.json`, `vite.config.js` ni carpeta `src/`. La aplicación está concentrada en `index.html` y `assets/`.
+- Condición técnica observada: `index.html` contiene un único script clásico con funciones globales y manejadores inline. La llamada inicial `render()` está en la línea 3970, antes de la inicialización de `enordenDatePickerState`. Cualquier adaptación deberá conservar el script clásico y verificar que el puente no altere el comportamiento.
+- Criterios de salida: crear únicamente los archivos autorizados; instalar solo Vite; verificar configuración y build; revisar el diff completo; documentar pruebas ejecutadas y no ejecutadas; verificar rama y SHA; realizar commit únicamente en `EnOrden-Desarrollo`; detener manualmente el Codespace.
+- Responsable: Vale ejecuta los comandos secuenciales; asistente analiza cada salida y proporciona el siguiente comando.
+- Estado: EN CURSO.
+
+#### SALIDA — MIG-0010 — Preparación mínima de Vite (Etapa 3)
+
+- Fecha y hora: 2026-12-01 01:21:24 (America/Santiago, UTC-03:00).
+- Resultado: preparación mínima de Vite completada dentro del alcance autorizado.
+- Archivos incorporados: `package.json`, `package-lock.json`, `vite.config.js`, `src/app/main.js` y los cuatro README descriptivos autorizados.
+- `index.html`: se conservó el script clásico y sus funciones globales. Se retiró únicamente la llamada inicial a `render()` y se incorporó el puente de arranque al final del documento. No se reescribió ni dividió el monolito.
+- Dependencias: Vite 8.4.0 como única dependencia directa nueva. `npm list --depth=0` confirmó esa condición. `npm audit` informó cero vulnerabilidades.
+- Verificación de compilación: `npm run build` finalizó correctamente; Vite transformó cinco módulos. Se inspeccionó el HTML generado y el puente de arranque.
+- Verificación visual: se inició el servidor de desarrollo y Vale confirmó que la aplicación se visualizaba y funcionaba correctamente a grandes rasgos.
+- Limitaciones de las pruebas: no se ejecutaron pruebas unitarias ni una suite automatizada de regresión funcional. La comprobación visual no equivale a una validación exhaustiva de todos los módulos y flujos.
+- Limpieza: se eliminó `dist/` después de la compilación. `node_modules/` permanece como instalación local y no debe incorporarse al repositorio.
+- Configuración de Netlify: no se creó `netlify.toml`, porque no se demostró que fuera técnicamente necesario.
+- Alcance respetado: no se extrajeron módulos ni se modificaron reglas funcionales, interfaz, navegación, datos, persistencia, proveedores, integraciones o recursos existentes. No se instalaron Vitest ni otras herramientas. No se incorporó Capacitor ni servicios nativos.
+- Publicación e integración: no se creó PR, no se desplegó ni se fusionó. `main` no fue modificado.
+- Estado: implementación y verificaciones técnicas completadas; pendiente revisión final del estado Git, registro del commit y verificación de sincronización remota.
