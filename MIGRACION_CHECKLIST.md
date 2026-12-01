@@ -2725,3 +2725,87 @@ Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige
 - Siguiente paso concreto: Vale abrir `https://github.com/settings/codespaces` y cambiar el tiempo de inactividad predeterminado de 30 a 5 minutos si el selector lo permite. El asistente debe esperar la captura/confirmación antes de indicar el paso siguiente.
 - Estado de MIG-0008: ENTRADA y SALIDA registradas; revisión y preflight completados. La creación del Codespace no forma parte de lo ejecutado en este registro.
 
+
+
+---
+
+## MIG-0009 — Creación y diagnóstico inicial del Codespace
+
+#### ENTRADA — MIG-0009 — Creación y diagnóstico inicial del Codespace
+
+- Fecha y hora: 2026-12-01 00:31:13 (America/Santiago, UTC-03:00).
+- Etapa / área: preparación operativa previa a Etapa 3; GitHub Codespaces y almacenamiento.
+- Objetivo: crear y validar el único Codespace autorizado, comprobar la rama y configuración visible, medir el espacio del entorno y establecer un protocolo de trabajo que reduzca el tiempo de cómputo activo.
+- Motivo: habilitar un entorno donde ejecutar la preparación mínima de Vite aprobada para Etapa 3, manteniendo el control de cuota y evitando gastos.
+- Alcance incluido: creación guiada del Codespace en `EnOrden-Desarrollo`; apertura en VS Code para la Web; aceptación de confianza de la carpeta del repositorio; revisión de datos visibles de máquina/almacenamiento; consultas de solo lectura mediante `df` y `du`; revisión de la vista de facturación comunicada por Vale; definición del protocolo operativo de sesiones.
+- Fuera de alcance: instalar Vite o dependencias; modificar archivos de aplicación; cambiar la máquina; crear otra instancia; eliminar el Codespace; cambiar plan, presupuesto, método de pago o configuración de seguridad; modificar `main`; crear PR, desplegar o fusionar.
+- Rama y SHA inicial remoto: `EnOrden-Desarrollo`, SHA `820e1be212df0d28ad0c1257e6172d9659f37ef5` (verificado al iniciar este registro). El Codespace se creó seleccionando explícitamente `EnOrden-Desarrollo`, nunca `main`.
+- Archivos y recursos involucrados: repositorio `ValaBorelli/Enorden`; `MIGRACION_CHECKLIST.md` para este registro. No se planificó modificar archivos de aplicación.
+- Dependencias y requisitos previos: MIG-0008; GitHub Free; autorización previa de Vale para una única instancia de 2 núcleos y timeout de inactividad de 5 minutos, bajo condición de costo cero.
+- Estado inicial: no existía Codespace para este repositorio. Vale había ajustado previamente el timeout de inactividad a 5 minutos. El preflight de MIG-0008 documentó plan Free, ausencia de método de pago, presupuesto Codespaces de US$0 con estado `Usage blocked` y uso facturable mostrado de US$0.
+- Riesgos: cómputo se consume mientras la instancia está activa; el almacenamiento puede seguir contabilizándose mientras exista aunque esté detenida. La capacidad del disco virtual no equivale a la cuota mensual facturable. El indicador de 11,21 GB debe tratarse como tamaño/almacenamiento mostrado para la instancia, no como 11,21 GB-mes ya consumidos.
+- Resultado esperado: un solo Codespace en la rama correcta, 2 núcleos, sin gastos habilitados; mediciones iniciales documentadas; ningún cambio funcional o de código; entorno detenido al finalizar la sesión.
+- Criterios de salida: creación y rama confirmadas por la interfaz; configuración visible de 2 núcleos; comandos de diagnóstico completados; resultados y límites de medición asentados; instancia detenida por Vale; SHA remoto y archivos modificados documentados.
+- Aprobación de Vale: autorización previa registrada en MIG-0008 para crear exactamente un Codespace de 2 núcleos con timeout de 5 minutos y costo cero. Vale estableció además el protocolo de trabajo breve, secuencial y basado en comandos.
+- Responsable: Vale realiza las acciones gráficas y ejecuta los comandos; asistente proporciona instrucciones y analiza resultados.
+- Estado: EN CURSO al registrar la ENTRADA.
+
+#### SALIDA — MIG-0009 — Creación y diagnóstico inicial del Codespace
+
+- Fecha y hora de término: 2026-12-01 00:31:13 (America/Santiago, UTC-03:00; hora de registro de esta salida).
+- Entrada relacionada: ENTRADA — MIG-0009.
+- Estado final: COMPLETADO para creación y diagnóstico inicial. La comprobación de consumo facturable de almacenamiento permanece pendiente por limitación/ausencia de datos en la interfaz de facturación; esto no bloquea el registro de las mediciones locales ni autoriza asumir una cifra facturable.
+- Trabajo realizado:
+  - Vale creó exactamente un Codespace desde el repositorio, seleccionando explícitamente la rama `EnOrden-Desarrollo`. No seleccionó `main`.
+  - Nombre automático mostrado: `ubiquitous succotash`; propietario mostrado: `ValaBorelli`.
+  - La lista de Codespaces mostró: `EnOrden-Desarrollo`, `No changes`, máquina `2-core • 8GB RAM • 32 GB`, indicador de almacenamiento `11.21GB` y última actividad aproximada de 11 minutos al momento de la consulta.
+  - Vale abrió el Codespace mediante `Open in browser` (VS Code para la Web) y aceptó `Trust the authors of the files in this folder` para el repositorio propio.
+  - Se confirmó visualmente que el prompt de terminal indicaba `/workspaces/Enorden (EnOrden-Desarrollo)`.
+  - Se ejecutaron únicamente comandos de lectura:
+    1. `df -h`:
+       - `overlay`: 32G tamaño, 12G usados, 19G disponibles, 38%, montado en `/`.
+       - `tmpfs`: 64M, 0 usado.
+       - `shm`: 64M, 0 usado.
+       - `/dev/root`: 29G tamaño, 16G usados, 14G disponibles, 54%, montado en `/vscode`.
+       - `/dev/sdb1`: 44G tamaño, 2.3G usados, 40G disponibles, 6%, montado en `/tmp`.
+       - `/dev/loop4`: 32G tamaño, 12G usados, 19G disponibles, 38%, montado en `/workspaces`.
+    2. `du -h -d 1 /workspaces/Enorden /home/codespace 2>/dev/null | sort -h`:
+       - repositorio `/workspaces/Enorden`: 2.8M total.
+       - `assets`: 412K.
+       - `.git`: 1.4M.
+       - `/home/codespace`: 896M total.
+       - subcarpetas relevantes: `.cache` 562M; `.local` 245M; `.vscode-remote` 39M; `.npm` 35M; `.oh-my-zsh` 17M; restantes, tamaños menores.
+    3. `sudo du -xhd1 / 2>/dev/null | sort -h`:
+       - raíz visible `/`: 9.5G.
+       - `/usr`: 7.1G.
+       - `/opt`: 1.4G.
+       - `/home`: 896M.
+       - `/go`: 183M.
+       - `/var`: 25M.
+       - `/root`: 19M.
+       - otras carpetas, tamaños menores.
+  - Interpretación registrada: el repositorio ocupa 2.8 MB; la mayor parte de los tamaños observados corresponde al sistema/herramientas del entorno y no al código de EnOrden. Las mediciones de `df` describen sistemas de archivos/capacidad de disco de la instancia y no deben equipararse a los 15 GB-mes incluidos ni interpretarse directamente como consumo facturable de almacenamiento.
+  - Facturación: Vale consultó Usage by products > Codespaces y observó Billable usage US$0, Consumed usage US$0 y Discounts US$0. En el detalle del período 1–31 de diciembre de 2026 apareció `No usage found`; al cambiar a `Last month`, la interfaz primero siguió mostrando `Not found` y luego `Something went wrong`. No se obtuvo una medición de GB-mes de almacenamiento facturable. No se debe concluir que el almacenamiento facturable sea cero solo por esos mensajes.
+  - Vale informó que el menú de tres puntos de la instancia contiene: Rename; Export change to a branch; Change machine type; Auto delete codespace; Open in browser; Open in Visual Studio Code; Open in JupyterLab. No se cambió la máquina ni se activó auto-delete.
+  - Al terminar, Vale detuvo manualmente el Codespace desde la lista de `https://github.com/codespaces`. No se eliminó.
+  - Vale estableció el protocolo de trabajo para las siguientes sesiones: mientras el Codespace esté activo, el asistente enviará un solo comando por mensaje, breve y preciso; Vale lo copiará/pegará en terminal y devolverá la salida completa; no habrá explicaciones ni preguntas extensas durante el tiempo activo. Si hace falta conversar, explicar o decidir, el asistente indicará expresamente que detenga el Codespace antes de conversar. Mantener orden, una acción por vez y esperar cada resultado.
+- Archivos creados/modificados/movidos/eliminados durante el diagnóstico: ninguno en la aplicación. Los comandos ejecutados fueron de consulta. La interfaz mostró `No changes`; no se ejecutó `git status` dentro de la terminal ni se obtuvo SHA local, por lo que ambos quedan pendientes de verificación antes de editar.
+- Pruebas ejecutadas: ninguna prueba de aplicación. Solo consultas de tamaño/uso de disco mediante `df` y `du`.
+- Pruebas no ejecutadas: `git status`, `git branch --show-current`, `git rev-parse HEAD`, instalación de Vite, build, servidor local, pruebas funcionales, revisión visual y Deploy Preview.
+- Revisión visual / Deploy Preview: no realizada.
+- Problemas o desviaciones:
+  - La interfaz de facturación no permitió recuperar un registro fiable del mes anterior; el error `Something went wrong` se conserva como limitación observada, no se atribuye a una causa no demostrada.
+  - No se ha medido directamente el consumo facturable de almacenamiento en GB-mes.
+  - La capacidad de disco de 32 GB y el uso de 12 GB mostrados por `df` no son equivalentes a la cuota mensual incluida de 15 GB-mes.
+- Decisiones de Vale: adoptar el protocolo de ping-pong de comandos descrito arriba; evitar conversaciones largas mientras la instancia está activa; detener el Codespace para cualquier explicación o decisión. No se autoriza ampliar el alcance de Etapa 3.
+- Pendientes:
+  1. En la próxima sesión, reabrir la misma instancia detenida; no crear otra.
+  2. Antes de cualquier modificación, ejecutar de uno en uno `git branch --show-current`, `git status --short --branch` y `git rev-parse HEAD`; comprobar que la rama es `EnOrden-Desarrollo`, que el árbol está limpio o explicar cualquier diferencia, y que el SHA local corresponde al remoto esperado.
+  3. Consultar de nuevo el medidor de uso/almacenamiento de Codespaces si la interfaz ya refleja el ciclo actual; no asumir que el mensaje de error equivale a consumo cero.
+  4. Continuar Etapa 3 exactamente según el alcance aprobado en MIG-0008: Vite únicamente; archivos permitidos `package.json`, `package-lock.json`, `vite.config.js`, puente mínimo `src/app/main.js`, README descriptivos en las carpetas aprobadas y adaptación mínima de `index.html`; `netlify.toml` solo si es técnicamente necesario. No Vitest, no módulos, no reescritura, no cambios funcionales/datos/persistencia/proveedores/integraciones.
+  5. Registrar cada proceso con ENTRADA/SALIDA y SHA, y detener manualmente el Codespace al cerrar cada sesión.
+- Riesgos conocidos: las 120 core-hours mensuales de GitHub Free equivalen teóricamente a 60 horas de reloj en máquina de 2 núcleos; el cómputo se pausa al detener la instancia. El almacenamiento puede seguir contando mientras la instancia exista detenida. No añadir método de pago, no habilitar gasto, no superar cuotas ni crear duplicados. La configuración de 2 núcleos fue confirmada visualmente; no se volvió a consultar el timeout en esta sesión, aunque Vale lo había ajustado a 5 minutos previamente.
+- Rama y SHA final remoto de referencia: `EnOrden-Desarrollo`, `820e1be212df0d28ad0c1257e6172d9659f37ef5` (SHA remoto consultado al iniciar el registro; no se hicieron cambios de código ni se modificó la rama durante las consultas). SHA local del Codespace pendiente de lectura.
+- Siguiente paso concreto: en una próxima sesión, Vale abrirá el mismo Codespace detenido. El asistente enviará solo el primer comando de verificación de rama y esperará la salida. No instalar ni modificar nada hasta verificar rama, estado y SHA.
+- Estado de MIG-0009: ENTRADA y SALIDA registradas; diagnóstico inicial completado con la limitación de facturación indicada.
+
