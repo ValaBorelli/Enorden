@@ -2641,3 +2641,10 @@ Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige
 - Siguiente paso concreto: retomar MIG-0007 cuando esta sesión disponga de acceso verificable al preflight de facturación/cuota y a la creación de Codespaces; antes de eso no crear el entorno ni modificar el código.
 - Estado de MIG-0007: BLOQUEADO; ENTRADA y SALIDA registradas.
 - SHA remoto al abrir MIG-0007: `d538c1e9a1c0def0e0ce342358d7d8f8ad51d353`. SHA del commit que registra la SALIDA: pendiente de verificación posterior a esta escritura.
+
+
+#### ACLARACIÓN — MIG-0007 — SHA del cierre
+
+- Fecha: 2026-11-30.
+- La SALIDA BLOQUEADA de MIG-0007 quedó registrada en el commit remoto `3fa8345ae11619543d89bdedbbe06e20bf5503e7`.
+- La ENTRADA y SALIDA de MIG-0007 permanecen cerradas como BLOQUEADAS; no se creó Codespace ni se modificó código de aplicación.
