@@ -2859,3 +2859,84 @@ Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige
 - `git status` confirmó que la rama local está sincronizada con `origin/EnOrden-Desarrollo`. `node_modules/` permanece local, sin seguimiento y fuera del repositorio.
 - No se creó PR, no se desplegó ni se fusionó. La rama `main` no fue modificada.
 - Estado: Etapa 3 sincronizada; pendiente registrar y sincronizar esta aclaración.
+
+
+---
+
+## PROTOCOLO OPERATIVO — GITHUB CODESPACES
+
+**Aplicación obligatoria:** todos los chats que continúen la migración de EnOrden y necesiten trabajar con GitHub Codespaces deben leer y aplicar este protocolo antes de iniciar cualquier acción en Codespaces. Este protocolo complementa las reglas generales de migración; no cambia el orden de las etapas, sus criterios, los mensajes oficiales de inicio ni las autorizaciones de alcance.
+
+### 1. Uso eficiente de la instancia
+
+- Reutilizar la instancia existente de Codespaces asociada al repositorio ValaBorelli/Enorden y trabajar en la rama EnOrden-Desarrollo.
+- No crear instancias adicionales ni duplicadas. Si la instancia existente no está disponible, detenerse y consultar a Vale antes de crear otra.
+- Mantener el Codespace detenido cuando no se esté trabajando activamente.
+- Abrirlo solo para las tareas que realmente requieran su terminal o entorno de ejecución.
+
+### 2. Control del tiempo de cómputo
+
+- Mientras el Codespace esté activo, usar una dinámica breve, secuencial y de una acción por vez.
+- El asistente debe enviar **un solo comando por mensaje**, explicar únicamente lo imprescindible y esperar a que Vale devuelva la salida completa antes de entregar el siguiente comando.
+- No encadenar varios pasos independientes ni anticipar comandos que dependan de resultados aún no revisados.
+- Evitar explicaciones extensas, conversaciones, diagnósticos redundantes y decisiones que puedan resolverse con el Codespace detenido.
+- No ejecutar instalaciones, builds, servidores, escaneos ni otras tareas que no sean necesarias para el alcance aprobado.
+
+### 3. Conversaciones fuera de la sesión activa
+
+- Si hace falta explicar, analizar, investigar, comparar alternativas, consultar decisiones o conversar sobre el alcance, el asistente debe indicarle expresamente a Vale: **“Vale, detén el Codespace. Necesitamos conversar”.**
+- No mantener la instancia activa durante conversaciones o deliberaciones que no requieran terminal.
+- Reanudar el trabajo en terminal solo después de resolver la conversación y confirmar que Vale volvió a abrir la misma instancia.
+
+### 4. Verificaciones obligatorias al reanudar
+
+Antes de modificar archivos o ejecutar acciones que cambien el repositorio:
+
+1. Confirmar que el terminal corresponde al repositorio /workspaces/Enorden.
+2. Comprobar la rama activa con git branch --show-current; debe ser EnOrden-Desarrollo.
+3. Comprobar el estado con git status --short --branch e identificar cualquier cambio pendiente o archivo sin seguimiento.
+4. Comprobar el SHA local con git rev-parse HEAD y contrastarlo con la referencia remota cuando corresponda.
+5. Si la rama, el estado o los SHA no coinciden con lo esperado, detenerse y analizar la diferencia antes de modificar nada.
+
+No asumir que el Codespace se reanudó en la rama correcta por el nombre de la instancia o por el contexto de una conversación anterior.
+
+### 5. Trabajo y pruebas dentro del alcance
+
+- Ejecutar únicamente las acciones necesarias para la etapa o proceso que Vale haya aprobado expresamente.
+- Leer las reglas, especificaciones, entradas y salidas pertinentes antes de trabajar, y registrar la ENTRADA requerida antes de iniciar el proceso.
+- No instalar dependencias, herramientas ni extensiones fuera del alcance autorizado.
+- No ampliar tareas, alterar código, cambiar configuraciones ni adelantar etapas por iniciativa propia.
+- Ejecutar solo las pruebas pertinentes y técnicamente disponibles. Registrar resultados reales, comandos ejecutados, limitaciones y pruebas no realizadas; nunca afirmar que una prueba pasó si no se ejecutó.
+- Si aparece una necesidad que amplía el alcance, detenerse y solicitar decisión/autorización de Vale antes de continuar.
+
+### 6. Cierre de cada sesión
+
+Antes de cerrar una sesión:
+
+1. Revisar los cambios realizados y confirmar que solo afectan los archivos autorizados.
+2. Ejecutar las verificaciones pertinentes, incluida la revisión de diferencias y del estado Git.
+3. Registrar en MIGRACION_CHECKLIST.md los avances, archivos afectados, pruebas reales, limitaciones, pendientes y referencias de commit/SHA mediante registros append-only.
+4. Crear commits únicamente cuando corresponda y solo en EnOrden-Desarrollo.
+5. Cuando la sincronización esté autorizada, realizar un **push normal** a origin EnOrden-Desarrollo; no usar force push ni mecanismos alternativos para simularlo cuando se haya requerido un push normal.
+6. Verificar el SHA remoto y confirmar que la rama local y remota quedaron sincronizadas.
+7. Detener manualmente el Codespace inmediatamente después de terminar. No dejarlo activo por comodidad ni durante conversaciones posteriores.
+
+No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e independiente de Vale.
+
+### 7. Seguridad, cuotas y costos
+
+- No crear otra instancia, cambiar el tipo/tamaño de máquina, habilitar gastos, aumentar presupuestos ni agregar métodos de pago sin autorización expresa de Vale.
+- No asumir que una instancia detenida equivale a una instancia eliminada ni que el almacenamiento deja de contabilizarse.
+- Recordar que detener el Codespace pausa el consumo de cómputo, pero **no necesariamente el consumo de almacenamiento** mientras la instancia exista.
+- No eliminar el Codespace ni activar eliminación automática sin autorización expresa.
+- Si los indicadores de cuota, facturación o almacenamiento son ambiguos, registrar la limitación y no inferir que el consumo es cero.
+
+### 8. Autonomía y límites de las herramientas
+
+- El asistente no debe pedirle a Vale que realice manualmente tareas que pueda ejecutar directamente con las herramientas disponibles y autorizadas.
+- Antes de pedir una acción manual, comprobar qué herramientas están realmente disponibles para consultar o modificar el repositorio.
+- No asumir que el asistente tiene acceso a la terminal, al sistema de archivos del Codespace o a su ciclo de vida. Si no existe una herramienta para abrir, reanudar o controlar la instancia, explicar esa limitación con claridad.
+- Cuando una tarea documental pueda completarse directamente mediante las herramientas de GitHub, se puede evitar activar Codespaces, siempre que el método de escritura y sincronización sea compatible con la autorización de Vale. No presentar una escritura mediante API como si fuera un git push normal.
+- Respetar siempre el método solicitado por Vale; no sustituir un push normal por manipulación de referencias GitHub API.
+
+**Regla de continuidad para chats siguientes:** antes de iniciar cualquier trabajo que requiera GitHub Codespaces, leer esta sección completa y aplicarla junto con las reglas generales, el orden vigente de migración y la ENTRADA específica del proceso. Si existe una contradicción o falta una autorización, detenerse y consultar a Vale antes de actuar.
