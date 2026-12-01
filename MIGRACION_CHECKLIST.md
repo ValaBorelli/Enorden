@@ -2849,3 +2849,13 @@ Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige
 - Alcance respetado: no se extrajeron módulos ni se modificaron reglas funcionales, interfaz, navegación, datos, persistencia, proveedores, integraciones o recursos existentes. No se instalaron Vitest ni otras herramientas. No se incorporó Capacitor ni servicios nativos.
 - Publicación e integración: no se creó PR, no se desplegó ni se fusionó. `main` no fue modificado.
 - Estado: implementación y verificaciones técnicas completadas; pendiente revisión final del estado Git, registro del commit y verificación de sincronización remota.
+
+#### ACLARACIÓN — MIG-0010 — Sincronización final
+
+- Fecha: 2026-12-01.
+- Se realizó un `git push origin EnOrden-Desarrollo` normal, sin force push.
+- GitHub confirmó la actualización desde `c2597c16d46fbc1168ced5b35d1201313a0caa6c` hasta `87c89ecdff0fbcff8f8ffe1d909ace0187f75246`.
+- Verificación posterior mediante `git ls-remote`: la rama remota `EnOrden-Desarrollo` apunta exactamente a `87c89ecdff0fbcff8f8ffe1d909ace0187f75246`.
+- `git status` confirmó que la rama local está sincronizada con `origin/EnOrden-Desarrollo`. `node_modules/` permanece local, sin seguimiento y fuera del repositorio.
+- No se creó PR, no se desplegó ni se fusionó. La rama `main` no fue modificada.
+- Estado: Etapa 3 sincronizada; pendiente registrar y sincronizar esta aclaración.
