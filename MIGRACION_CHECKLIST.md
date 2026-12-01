@@ -2809,3 +2809,12 @@ Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige
 - Siguiente paso concreto: en una próxima sesión, Vale abrirá el mismo Codespace detenido. El asistente enviará solo el primer comando de verificación de rama y esperará la salida. No instalar ni modificar nada hasta verificar rama, estado y SHA.
 - Estado de MIG-0009: ENTRADA y SALIDA registradas; diagnóstico inicial completado con la limitación de facturación indicada.
 
+
+
+#### ACLARACIÓN — MIG-0009 — Verificación del commit de bitácora
+
+- Fecha y hora: 2026-12-01 00:31:36 (America/Santiago, UTC-03:00).
+- Se verificó después de la escritura que la rama remota `EnOrden-Desarrollo` apunta al commit `c382e1b9041182c3e0d4e7e8aab16f202cc2244b`.
+- SHA del blob actualizado de `MIGRACION_CHECKLIST.md`: `000a7da300f74e0d699ff7b3c818bae56459ce38`.
+- La referencia `820e1be212df0d28ad0c1257e6172d9659f37ef5` mencionada en la SALIDA de MIG-0009 corresponde al SHA remoto consultado al iniciar el proceso, no al SHA final posterior a registrar esta bitácora. Esta aclaración conserva el registro original y deja constancia del SHA final verificado.
+- Verificación: rama `EnOrden-Desarrollo`; commit remoto coincide exactamente con `c382e1b9041182c3e0d4e7e8aab16f202cc2244b`; ENTRADA y SALIDA MIG-0009 presentes en el archivo.
