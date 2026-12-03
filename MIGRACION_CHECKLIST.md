@@ -2968,3 +2968,36 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - La autorización se limita exclusivamente a esa integración técnica. No autoriza otros cambios en Inicio, navegación global, Tareas, Calendario ni otros módulos, ni cambios funcionales, visuales o de experiencia de usuario en Listas.
 - Se ratifica la preservación de claves, formatos, IDs, relaciones, permisos, preferencias y datos existentes. No se incorporarán dependencias o tecnologías nuevas.
 - Estado: alcance aprobado. Implementación pendiente de iniciar dentro de estos límites; no se declara realizado ningún cambio funcional ni técnico por este acuerdo.
+
+#### ACUERDO — MIG-0011 — Compatibilidad de persistencia compartida
+
+- Fecha: 2026-12-01.
+- Vale autoriza expresamente incorporar una interfaz pública de persistencia de Listas, conectada desde la composición de la aplicación, para conservar el efecto actual por el cual `save()` también guarda los productos cuando Tareas realiza cambios.
+- La integración debe preservar íntegramente el orden, momento, frecuencia y resultado del guardado actual, incluida la persistencia de tareas, productos y eventos y la limpieza de tareas completadas.
+- Tareas no debe depender del estado interno de Listas ni modificarse en sus reglas, lógica o funcionamiento.
+- No se autorizan cambios en el formato de almacenamiento, clave `enorden_products`, datos, IDs ni comportamiento de Listas.
+- La autorización se limita a la conexión técnica indispensable y no habilita refactorizaciones adicionales ni modificaciones de otros módulos.
+- Se mantiene vigente el acuerdo anterior sobre el contador de Inicio y todos sus límites.
+- Estado: autorización concedida; implementación pendiente de verificación técnica y ejecución.
+
+#### ACLARACIÓN — MIG-0011 — Estado de autorización
+
+- El diagnóstico y el plan de migración fueron presentados y aprobados por Vale en la conversación de trabajo.
+- La autorización de implementación comprende tanto la consulta pública del contador desde Inicio como la interfaz pública de persistencia conectada desde la composición de la aplicación.
+- La implementación aún no ha comenzado. No se declara ningún cambio de código realizado.
+
+#### SALIDA — MIG-0011 — Migración del módulo Listas
+
+- Fecha: 2026-12-02.
+- Implementación: completada dentro del alcance aprobado.
+- Capas incorporadas: `domain/`, `application/`, `data/`, `ui/`, `contracts/` y `tests/`.
+- Integración: Inicio consulta el contador mediante la API pública de Listas. La persistencia compartida se conecta desde `src/app/main.js`, conservando el efecto de guardado de productos desde `save()`.
+- Compatibilidad: se conserva la clave `enorden_products`, el formato de los productos, sus IDs, las secciones y las operaciones existentes.
+- Tareas: no se modificó su lógica ni se incorporó dependencia sobre el estado interno de Listas.
+- Pruebas automatizadas: 5 aprobadas, 0 fallidas.
+- Build de Vite: completado correctamente.
+- `git diff --check`: completado sin errores.
+- Pruebas visuales realizadas por Vale: Inicio, contador, operaciones de Listas, persistencia tras recargar y coexistencia con Tareas; resultado satisfactorio.
+- Revisión de alcance: cambios de aplicación limitados a `index.html`, `src/app/main.js` y los archivos nuevos de `src/modules/listas/`. Se conserva `node_modules/` como contenido local sin seguimiento y no se incorpora al commit.
+- No se modificó `main`, no se creó PR ni se publicó o desplegó la aplicación.
+- Estado: implementación y pruebas completadas. Pendiente de commit, verificación del SHA remoto y confirmación final de cierre.

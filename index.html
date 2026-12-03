@@ -1166,7 +1166,15 @@ const appearanceThemes={natural:{name:'Natural',bg:'#EDE8DA',header:'#344E40',te
 let appTheme=localStorage.getItem('enorden_theme')||'natural';if(!appearanceThemes[appTheme])appTheme='natural';let selectedAppearanceTheme=appTheme;
 let headerPanelReturn='inicio';
 let tasks=JSON.parse(localStorage.getItem('enorden_tasks')||'[]');
-let products=JSON.parse(localStorage.getItem('enorden_products')||'[]');
+let bootstrapProducts=JSON.parse(localStorage.getItem('enorden_products')||'[]');
+let persistListasProducts=()=>localStorage.setItem('enorden_products',JSON.stringify(bootstrapProducts));
+window.enordenListasPersistence={
+ persist(){persistListasProducts()},
+ connect(persist){
+  if(typeof persist!=='function')throw new TypeError('La persistencia de Listas debe ser una función.');
+  persistListasProducts=persist;
+ }
+};
 let events=JSON.parse(localStorage.getItem('enorden_events')||'[]').map(ev=>ev.taskId!=null?{...ev,type:'event_task'}:ev.type==='special'?{...ev,type:'normal'}:ev);
 let routines=(()=>{try{const value=JSON.parse(localStorage.getItem('enorden_routines')||'[]');return Array.isArray(value)?value:[]}catch{return []}})();
 let routineExpandedId=null,routineSuppressClick=false,routineTaskSuppressClick=false,routineEditorId=null,routineTaskEditorId=null,routineTaskParentId=null,routineCardDrag=null,routineDragId=null,routineExecutionTimers=[];
@@ -1254,7 +1262,7 @@ function pruneExpiredCompletedTasks(){
 function save(){
  pruneExpiredCompletedTasks();
  localStorage.setItem('enorden_tasks',JSON.stringify(tasks));
- localStorage.setItem('enorden_products',JSON.stringify(products));
+ window.enordenListasPersistence.persist();
  localStorage.setItem('enorden_events',JSON.stringify(events));
 
 }
@@ -1388,7 +1396,7 @@ function renderHome(){
  const day=d.toLocaleDateString('es-CL',{weekday:'long'});
  const date=d.toLocaleDateString('es-CL',{day:'numeric',month:'long'});
  const pending=tasks.filter(t=>!t.done).length;
- const shopping=products.filter(p=>!p.bought).length;
+ const shopping=window.enordenListas.getPendingCount();
  const todayKey=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const upcoming=getUpcomingCalendarEvents().length;
  screen.innerHTML=`
@@ -2178,13 +2186,10 @@ function taskHTML(t){
 function toggleTask(id){const t=tasks.find(x=>Number(x.id)===Number(id));if(t){setTaskTreeDone(t,!t.done);expandTaskDisclosure(t.id)}save();render()}
 function deleteTask(id){const task=tasks.find(x=>Number(x.id)===Number(id));if(task)events=events.filter(ev=>String(ev.taskId)!==String(task.id));tasks=tasks.filter(x=>Number(x.id)!==Number(id));save();closeModal();render()}
 function renderLists(){
- const sections=['Despensa','Congelados','Frutas','Verduras','Limpieza','Cocina','Baño','Personales','Extras','Listo'];
- screen.innerHTML=`<div class="page-heading"><h1>Listas</h1><p>Tu lista de compras.</p></div>
- ${sections.map(s=>`<div class="card list-section"><h3>${s}</h3>
- ${products.filter(p=>p.section===s).map(p=>`<div class="task-row"><input type="checkbox" ${p.bought?'checked':''} onchange="toggleProduct(${p.id})"><span class="task-name ${p.bought?'done':''}">${escapeHTML(p.name)}</span><button class="small-btn" onclick="deleteProduct(${p.id})">×</button></div>`).join('')||'<small class="muted">Sin productos</small>'}</div>`).join('')}<div class="bottom-space"></div>`;
+ window.enordenListas.render(screen,escapeHTML);
 }
-function toggleProduct(id){const p=products.find(x=>x.id===id);if(p)p.bought=!p.bought;save();render()}
-function deleteProduct(id){products=products.filter(x=>x.id!==id);save();render()}
+function toggleProduct(id){window.enordenListas.toggleProduct(id);save();render()}
+function deleteProduct(id){window.enordenListas.deleteProduct(id);save();render()}
 function addProduct(){
  const input=document.getElementById('newValue');
  const sectionSelect=document.getElementById('newSection');
@@ -2193,7 +2198,7 @@ function addProduct(){
  if(!name){input.focus();showWindowNotice('Falta el nombre del producto','Escribe el nombre del producto antes de agregarlo.');return;}
  const section=sectionSelect.value;
  if(!section){sectionSelect.focus();showWindowNotice('Falta seleccionar una sección','Elige la sección donde quieres guardar el producto.');return;}
- products.push({id:Date.now(),name,section,bought:false});
+ window.enordenListas.addProduct(name,section);
  save();
  closeModal();
  render();
