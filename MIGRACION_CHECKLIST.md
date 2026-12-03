@@ -3078,3 +3078,28 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Verificación posterior: se volverán a leer ambos archivos y se comprobará el commit final de la rama.
 - No se creó PR, no hubo merge ni deploy y no se modificó `main`.
 - Estado: regla permanente incorporada; se conservan las verificaciones de seguridad del repositorio y se eliminan únicamente las investigaciones redundantes de rutina.
+
+
+
+#### ENTRADA — MIG-0012 — Diagnóstico y migración del módulo Notas
+
+- Fecha y hora: 2026-12-03 (America/Santiago, UTC-03:00).
+- Etapa / módulo: Etapa 4 — Migración 2, subetapa 2 — Notas.
+- Objetivo: diagnosticar la implementación vigente de Notas y preparar el plan incremental de migración a las seis capas aprobadas, preservando su comportamiento, datos, persistencia, interfaz e integraciones autorizadas.
+- Motivo: continuar la secuencia aprobada después del cierre verificado de Listas (MIG-0011).
+- Alcance incluido en esta entrada: verificación documental y del repositorio; inventario focalizado del código actual de Notas; identificación de dependencias, datos, persistencia, reglas, riesgos y pruebas; presentación del diagnóstico y plan a Vale para aprobación específica antes de modificar código.
+- Alcance de implementación previsto, sujeto a aprobación específica: extracción incremental de Notas a `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`; ajustes mínimos de composición estrictamente necesarios y dentro del alcance autorizado.
+- Fuera de alcance: cambios en Chat, Calendario, Tareas/Compartidos, Listas, navegación global, otros módulos, diseño o reglas funcionales; cambios en claves, formatos, IDs, datos, preferencias o permisos; migraciones de datos; nuevas dependencias, herramientas, proveedores o servicios; cambios en `main`; PR, merge, deploy o publicación.
+- Regla funcional crítica: ningún tipo de nota debe crear chats, conversaciones, comentarios ni comunicación asociada. Si una relación antigua requiere modificar Chat u otra área externa a Notas, documentar la dependencia y consultar a Vale antes de actuar.
+- Rama y SHA inicial remoto: `EnOrden-Desarrollo` — `e74e030304cae0c17a11e1c9d7a55a32c7151303`.
+- Requisitos previos: MIG-0011 — Listas — cerrada; comparación desde su commit `c8caf676e9cf822e619529fff8a93822e52db8c1` confirma 7 commits posteriores y 0 commits detrás en la rama actual.
+- Archivos y fuentes a inspeccionar: `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md`, `NOTAS_SPEC.md`, `index.html`, `src/app/main.js` y cualquier recurso o especificación adicional que el diagnóstico demuestre pertinente.
+- Estado inicial del código: el árbol remoto contiene `src/modules/listas/` con seis capas; todavía no contiene `src/modules/notas/`. Notas permanece implementado en el monolito `index.html`; pendiente de inspección detallada.
+- Riesgos iniciales: acoplamiento al estado global y a funciones compartidas del monolito; posible código legado de comunicación asociado a notas; dependencia de eventos/aniversarios u otras áreas; preservación exacta de `localStorage`, identidad local, autoría, corrección única, movimiento y papelera.
+- Persistencia conocida por especificación: `localStorage` local; claves/modelos reales pendientes de inventario completo. No modificar ni transformar datos.
+- Codespaces: no se ha necesitado terminal para esta fase documental; no se ha creado ni reanudado ninguna instancia y su estado activo/detenido no se ha comprobado.
+- Resultado esperado: diagnóstico basado en código y documentación, plan concreto por capas/archivos, riesgos y pruebas; aprobación específica de Vale antes de modificar código.
+- Criterios de salida de diagnóstico: inventario de funciones y estados; mapa de dependencias entrantes/salientes; claves y modelo persistido; evaluación de código legado relacionado con Chat; archivos previstos por capa; estrategia de preservación y pruebas; decisión de alcance pendiente de Vale.
+- Aprobación de Vale: autorización de diagnóstico y registro de esta entrada; implementación de Notas aún requiere aprobación específica del diagnóstico y plan.
+- Método documental: actualización de `MIGRACION_CHECKLIST.md` mediante GitHub Contents API en `EnOrden-Desarrollo`; no equivale a un git push desde Codespaces.
+- Estado: EN CURSO — diagnóstico en preparación; sin cambios de código de aplicación.
