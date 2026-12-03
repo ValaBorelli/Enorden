@@ -3063,3 +3063,18 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Método previsto: actualización documental mediante GitHub Contents API; no equivale a un git push normal desde Codespaces.
 - Aprobación: solicitud expresa de Vale en esta conversación.
 - Estado: EN CURSO.
+
+
+#### SALIDA — DOC-0001 — Continuidad del entorno GitHub Codespaces entre conversaciones
+
+- Fecha: 2026-12-02.
+- Entrada relacionada: DOC-0001.
+- Estado: COMPLETADO.
+- `ENORDEN_RULES.md`: incorporada la regla general de continuidad. Queda establecido que el Codespace existente y su configuración conocida se toman como contexto del proyecto; no se repiten investigaciones de existencia, máquina o plan/cuotas por rutina.
+- `MIGRACION_CHECKLIST.md`: actualizado el protocolo operativo. Se reutiliza la instancia existente; solo se comprueba si está activa o detenida cuando una tarea requiere terminal. Las verificaciones de ruta, rama, estado y SHA antes de modificar el repositorio se mantienen obligatorias.
+- Datos históricos de referencia registrados: máquina de 2 núcleos, 8 GB RAM y 32 GB de almacenamiento; GitHub Free con 120 core-hours mensuales (60 horas de funcionamiento en la máquina de 2 núcleos) y 15 GB de almacenamiento; sin método de pago y presupuesto de Codespaces $0/$0 en la última revisión del 2026-12-02. Revalidación solo ante solicitud de Vale, error pertinente, cambio detectado o necesidad concreta.
+- Archivos modificados: únicamente `ENORDEN_RULES.md` y `MIGRACION_CHECKLIST.md`. No se modificó código, configuración de la instancia ni otros documentos.
+- Método: commits documentales mediante GitHub Contents API en `EnOrden-Desarrollo`; no se utilizó Codespaces ni se ejecutó un git push normal.
+- Verificación posterior: se volverán a leer ambos archivos y se comprobará el commit final de la rama.
+- No se creó PR, no hubo merge ni deploy y no se modificó `main`.
+- Estado: regla permanente incorporada; se conservan las verificaciones de seguridad del repositorio y se eliminan únicamente las investigaciones redundantes de rutina.
