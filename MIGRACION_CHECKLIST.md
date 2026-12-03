@@ -2870,9 +2870,10 @@ Esta aclaración no cambia el orden ni el alcance de las 12 migraciones; corrige
 ### 1. Uso eficiente de la instancia
 
 - Reutilizar la instancia existente de Codespaces asociada al repositorio ValaBorelli/Enorden y trabajar en la rama EnOrden-Desarrollo.
-- No crear instancias adicionales ni duplicadas. Si la instancia existente no está disponible, detenerse y consultar a Vale antes de crear otra.
+- **No volver a investigar de rutina si el Codespace existe:** su creación y uso en etapas anteriores son hechos establecidos del proyecto. No crear instancias adicionales ni duplicadas. Si la instancia conocida no aparece disponible cuando se necesita, detenerse e investigar únicamente ese problema; consultar a Vale antes de crear otra.
+- No repetir el diagnóstico de tipo de máquina, configuración o plan/cuotas de GitHub Free en cada chat. Los datos de referencia vigentes al 2026-12-02 están registrados en ENORDEN_RULES.md y en DOC-0001.
 - Mantener el Codespace detenido cuando no se esté trabajando activamente.
-- Abrirlo solo para las tareas que realmente requieran su terminal o entorno de ejecución.
+- Abrir/reanudar la misma instancia solo para las tareas que realmente requieran su terminal o entorno de ejecución.
 
 ### 2. Control del tiempo de cómputo
 
@@ -2898,7 +2899,7 @@ Antes de modificar archivos o ejecutar acciones que cambien el repositorio:
 4. Comprobar el SHA local con git rev-parse HEAD y contrastarlo con la referencia remota cuando corresponda.
 5. Si la rama, el estado o los SHA no coinciden con lo esperado, detenerse y analizar la diferencia antes de modificar nada.
 
-No asumir que el Codespace se reanudó en la rama correcta por el nombre de la instancia o por el contexto de una conversación anterior.
+No asumir que el Codespace se reanudó en la rama correcta por el nombre de la instancia o por el contexto de una conversación anterior. Esta comprobación de rama/estado/SHA sigue siendo obligatoria antes de modificar el repositorio; no implica volver a investigar la existencia o configuración general de la instancia.
 
 ### 5. Trabajo y pruebas dentro del alcance
 
@@ -2930,6 +2931,7 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Recordar que detener el Codespace pausa el consumo de cómputo, pero **no necesariamente el consumo de almacenamiento** mientras la instancia exista.
 - No eliminar el Codespace ni activar eliminación automática sin autorización expresa.
 - Si los indicadores de cuota, facturación o almacenamiento son ambiguos, registrar la limitación y no inferir que el consumo es cero.
+- **No repetir auditorías de cuota o facturación por rutina.** La referencia ya documentada es: GitHub Free, 120 core-hours mensuales (60 horas de funcionamiento para la máquina conocida de 2 núcleos), 15 GB de almacenamiento, sin método de pago registrado y presupuesto de Codespaces en $0/$0 en la última revisión del 2026-12-02. Revalidar solo si Vale lo solicita, aparece un error de cuota/facturación, cambia la configuración o la tarea exige confirmar un dato que podría haber variado. Esta referencia no sustituye la revisión puntual de consumo cuando exista una razón concreta.
 
 ### 8. Autonomía y límites de las herramientas
 
