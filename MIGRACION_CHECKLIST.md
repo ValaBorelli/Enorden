@@ -3045,3 +3045,19 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Publicación: no se creó PR, no hubo merge ni deploy, y main no fue modificado.
 - Commit de ENTRADA AUD-0001: 9f959b87e5f7c07516a787fde06580e35e20f791. SHA final del registro de salida: se verificará inmediatamente después de guardar.
 - Estado: Etapas 2 y 3 reconciliadas documentalmente; Listas reflejada como completada en la ficha de módulos. Etapa 4 continúa con Notas como siguiente módulo, que requiere su propia ENTRADA y diagnóstico antes de cualquier cambio de código.
+
+
+#### ENTRADA — DOC-0001 — Continuidad del entorno GitHub Codespaces entre conversaciones
+
+- Fecha: 2026-12-02.
+- Objetivo: establecer como regla persistente que los chats futuros reutilicen el Codespace ya creado y no repitan investigaciones sobre su existencia, configuración conocida o plan gratuito de GitHub sin una causa concreta.
+- Alcance: incorporar la regla en `ENORDEN_RULES.md` y ajustar el protocolo operativo de Codespaces en esta bitácora; conservar las verificaciones técnicas necesarias antes de modificar el repositorio.
+- Datos de referencia ya conocidos: Codespace existente para `ValaBorelli/Enorden`; máquina previamente verificada de 2 núcleos, 8 GB de RAM y 32 GB de almacenamiento; GitHub Free registrado con 120 core-hours mensuales y 15 GB de almacenamiento; sin método de pago registrado y con presupuesto de Codespaces en $0/$0 en la revisión previa.
+- Regla solicitada por Vale: no volver a investigar de rutina si el Codespace existe ni repetir la comprobación del plan/cuotas. Revisar esos datos únicamente si Vale lo solicita, aparece un error relacionado, cambia la configuración o una necesidad concreta exige confirmar un dato que podría haber cambiado.
+- Se mantiene la comprobación del estado activo/detenido de la instancia cuando una tarea realmente requiera terminal, y las verificaciones de repositorio, rama, estado y SHA antes de modificar archivos.
+- Fuera de alcance: crear/eliminar/reconfigurar Codespaces; cambiar máquina, presupuestos o facturación; modificar código; cambiar `main`; PR, merge, deploy o publicación.
+- Archivos autorizados: `ENORDEN_RULES.md` y `MIGRACION_CHECKLIST.md`.
+- Rama y SHA inicial: `EnOrden-Desarrollo` — `dceec051fc905ea52d50c6bbd3d3c98630e8ba8d`.
+- Método previsto: actualización documental mediante GitHub Contents API; no equivale a un git push normal desde Codespaces.
+- Aprobación: solicitud expresa de Vale en esta conversación.
+- Estado: EN CURSO.
