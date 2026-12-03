@@ -110,30 +110,30 @@ La secuencia vigente fue aprobada expresamente por Vale el 2026-11-30, después 
 
 ### Etapa 2 — Definición del patrón técnico de migración
 
-- [ ] Revisar la arquitectura técnica aprobada como guía de implementación, distinguiendo requisitos obligatorios, objetivos y decisiones aún abiertas.
-- [ ] Definir cómo se aplicarán las seis capas de cada módulo: `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`.
-- [ ] Definir responsabilidades y límites de `app/`, `shared/`, `infrastructure/providers/`, `platform/` y `styles/`.
-- [ ] Establecer reglas de dependencias, imports, composición, contratos y prevención de ciclos.
-- [ ] Definir el patrón de compatibilidad progresiva con la aplicación actual y su versión web.
-- [ ] Definir principios de preservación, lectura y escritura de datos existentes; no cambiar formatos ni claves sin estrategia aprobada.
-- [ ] Identificar las decisiones técnicas pendientes y presentarlas a Vale cuando impliquen elegir tecnología, proveedor, dependencia o modificar alcance.
-- [ ] Definir criterios mínimos de pruebas y verificación por etapa, sin inventar herramientas ni instalar dependencias.
-- [ ] Registrar cualquier ajuste documental necesario, sin modificar documentos fuera del alcance aprobado.
-- [ ] Presentar el patrón completo a Vale y obtener su aprobación antes de aplicarlo en código.
+- [x] Revisar la arquitectura técnica aprobada como guía de implementación, distinguiendo requisitos obligatorios, objetivos y decisiones aún abiertas.
+- [x] Definir cómo se aplicarán las seis capas de cada módulo: `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`.
+- [x] Definir responsabilidades y límites de `app/`, `shared/`, `infrastructure/providers/`, `platform/` y `styles/`.
+- [x] Establecer reglas de dependencias, imports, composición, contratos y prevención de ciclos.
+- [x] Definir el patrón de compatibilidad progresiva con la aplicación actual y su versión web.
+- [x] Definir principios de preservación, lectura y escritura de datos existentes; no cambiar formatos ni claves sin estrategia aprobada.
+- [x] Identificar las decisiones técnicas pendientes y presentarlas a Vale cuando impliquen elegir tecnología, proveedor, dependencia o modificar alcance.
+- [x] Definir criterios mínimos de pruebas y verificación por etapa, sin inventar herramientas ni instalar dependencias.
+- [x] Revisar y registrar los ajustes documentales necesarios; la definición técnica existente resultó suficiente y no requirió modificar otros documentos.
+- [x] Presentar el patrón completo a Vale y obtener su aprobación antes de aplicarlo en código.
 
 **Criterio de salida:** patrón técnico coherente con las especificaciones vigentes, aprobado por Vale, compatible con la aplicación existente y sin decisiones tecnológicas no autorizadas. Esta etapa no incluye migrar módulos ni crear todavía la estructura de carpetas.
 
 ### Etapa 3 — Preparación de estructura mínima y punto de entrada
 
-- [ ] Registrar ENTRADA específica de preparación.
-- [ ] Diseñar el alcance mínimo de carpetas y archivos de arquitectura necesarios para iniciar la transición.
-- [ ] Definir el punto de entrada y la composición inicial de la aplicación, manteniendo operativa la versión web.
-- [ ] Preparar únicamente la estructura mínima aprobada; no crear implementaciones vacías o servicios genéricos sin propósito.
-- [ ] Evitar mover o reescribir el código funcional de módulos en esta etapa.
-- [ ] Verificar rutas, imports, carga inicial, navegación y funcionamiento web.
-- [ ] Revisar que la estructura no introduzca dependencias, herramientas o proveedores nuevos.
-- [ ] Revisar la vista previa de Netlify cuando corresponda.
-- [ ] Registrar pruebas, resultados, limitaciones y SHA en SALIDA.
+- [x] Registrar ENTRADA específica de preparación.
+- [x] Diseñar el alcance mínimo de carpetas y archivos de arquitectura necesarios para iniciar la transición.
+- [x] Definir el punto de entrada y la composición inicial de la aplicación, manteniendo operativa la versión web.
+- [x] Preparar únicamente la estructura mínima aprobada; no crear implementaciones vacías o servicios genéricos sin propósito.
+- [x] Evitar mover o reescribir el código funcional de módulos en esta etapa.
+- [x] Verificar rutas, imports, carga inicial, navegación y funcionamiento web. La evidencia de MIG-0010 incluye build exitoso, inspección del HTML generado/puente de arranque y revisión visual de funcionamiento general; no equivale a una regresión exhaustiva de todos los recorridos.
+- [x] Revisar que la estructura no introduzca dependencias, herramientas o proveedores nuevos.
+- [-] Revisar la vista previa de Netlify cuando corresponda. No aplicó: no se creó PR ni Deploy Preview y no se autorizó despliegue.
+- [x] Registrar pruebas, resultados, limitaciones y SHA en SALIDA.
 
 **Criterio de salida:** existe una estructura mínima y un punto de entrada funcional, la aplicación web continúa operativa y la preparación fue verificada. No se extrae ningún módulo antes de superar esta etapa.
 
@@ -254,7 +254,7 @@ Copiar esta ficha para cada módulo del inventario. No asumir que un módulo est
 |---|---|---|---|---|
 | Calendario | Por diagnosticar | Por identificar | Pendiente | Pendiente |
 | Tareas | Por diagnosticar | Por identificar | Pendiente | Pendiente |
-| Listas | Por diagnosticar | Por identificar | Pendiente | Pendiente |
+| Listas | Diagnóstico y migración modular completados (MIG-0011) | Inicio: contador público; Tareas: persistencia compartida mediante interfaz pública | 1 | Completado |
 | Rutinas | Por diagnosticar | Por identificar | Pendiente | Pendiente |
 | Finanzas | Creación/implementación pendiente según documentación revisada | Por definir | Pendiente | Pendiente |
 | Notas | Por diagnosticar | Por identificar | Pendiente | Pendiente |
@@ -3027,3 +3027,21 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Aprobación: Vale solicitó expresamente solucionar los pendientes documentales de la bitácora el 2026-12-02.
 - Método de actualización: cambio documental directo en la rama mediante la API de contenidos de GitHub; no equivale a un git push ejecutado desde Codespaces.
 - Estado: EN CURSO.
+
+
+#### SALIDA — AUD-0001 — Auditoría y reconciliación documental de etapas 2 y 3
+
+- Fecha: 2026-12-02.
+- Entrada relacionada: AUD-0001.
+- Estado final: COMPLETADO.
+- Resultado de Etapa 2: MIG-0003 contiene ENTRADA, aprobación expresa del patrón y SALIDA. La arquitectura técnica vigente define las seis capas del módulo, las responsabilidades de app/shared/providers/platform/styles, las reglas de dependencias e imports, contratos, composición y prevención de ciclos, la compatibilidad progresiva con la web, la preservación de datos y las categorías/criterios de pruebas. Las decisiones técnicas aprobadas y las que permanecen abiertas están distinguidas en la documentación. Vale aprobó el patrón el 2026-11-30. Se marcaron como completadas las diez tareas de Etapa 2. No fue necesario modificar los documentos técnicos.
+- Resultado de Etapa 3: los intentos MIG-0004, MIG-0005, MIG-0006 y MIG-0007 permanecen como registros históricos BLOQUEADOS; no se alteraron. La ejecución posterior MIG-0010 sí completó la preparación autorizada: package.json, package-lock.json, vite.config.js, src/app/main.js, READMEs de las cuatro carpetas transversales y adaptación mínima de index.html. La SALIDA MIG-0010 registra Vite 8.4.0 como única dependencia directa, build exitoso, inspección del HTML generado y puente de arranque, y revisión visual general confirmada por Vale. No se reescribió el monolito ni se extrajeron módulos. Se marcaron completadas las tareas respaldadas por esa evidencia.
+- Netlify Preview: marcado No aplica en Etapa 3, porque no se creó PR ni Deploy Preview y no hubo autorización de despliegue. No se afirma que se haya revisado una vista previa.
+- Limitaciones preservadas: MIG-0010 declara expresamente que no se ejecutó una suite automatizada de regresión funcional ni pruebas unitarias, y que la revisión visual fue general, no exhaustiva. La casilla de verificación de funcionamiento web incluye esa precisión. No se amplía el alcance retroactivamente.
+- Ficha de módulos: se actualizó únicamente la fila de Listas para reflejar su diagnóstico/migración completados y las dependencias públicas verificadas en MIG-0011. Los demás módulos conservan su estado pendiente.
+- Historial: se conservaron todas las ENTRADAS, SALIDAS, bloqueos y aclaraciones previas. Las correcciones se realizaron en las casillas vigentes y en la ficha de estado, agregando este registro de salida; no se sobrescribieron registros históricos.
+- Archivos modificados: únicamente MIGRACION_CHECKLIST.md. No se modificaron código, especificaciones técnicas ni otros archivos.
+- Pruebas: revisión documental cruzada de MIG-0003, MIG-0010 y MIG-0011; lectura de ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md y ENORDEN_RULES.md; inspección del árbol de EnOrden-Desarrollo para confirmar la estructura de Etapa 3. No se ejecutaron builds ni pruebas de aplicación durante esta auditoría.
+- Publicación: no se creó PR, no hubo merge ni deploy, y main no fue modificado.
+- Commit de ENTRADA AUD-0001: 9f959b87e5f7c07516a787fde06580e35e20f791. SHA final del registro de salida: se verificará inmediatamente después de guardar.
+- Estado: Etapas 2 y 3 reconciliadas documentalmente; Listas reflejada como completada en la ficha de módulos. Etapa 4 continúa con Notas como siguiente módulo, que requiere su propia ENTRADA y diagnóstico antes de cualquier cambio de código.
