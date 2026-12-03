@@ -3010,3 +3010,20 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Estado de sincronización: rama local y remota sincronizadas, sin commits pendientes.
 - `node_modules/` permanece local y sin seguimiento; no fue incluido en el commit.
 - Estado: MIG-0011 cerrada. No se modifica `main`. La siguiente subetapa, Notas, requiere su propia ENTRADA y autorización correspondiente.
+
+
+#### ENTRADA — AUD-0001 — Auditoría y reconciliación documental de etapas 2 y 3
+
+- Fecha: 2026-12-02.
+- Etapa / área: Auditoría documental de la bitácora de migración.
+- Objetivo: revisar los estados pendientes de las etapas 2 y 3, contrastarlos con las decisiones aprobadas, los archivos existentes y las SALIDAS registradas; corregir únicamente estados y documentación que cuenten con evidencia verificable.
+- Alcance incluido: revisión de los registros históricos pertinentes; contraste de la definición del patrón técnico con las especificaciones y decisiones aprobadas; contraste de la preparación Vite con MIG-0010; actualización de casillas/estados solo cuando exista evidencia; registro de SALIDA y de cualquier pendiente real.
+- Fuera de alcance: cambios de código de la aplicación; nuevas decisiones arquitectónicas; modificar main; iniciar Notas u otra migración de módulo; PR, merge, deploy o publicación.
+- Rama y SHA inicial: EnOrden-Desarrollo, 1f767462cc5d92c2a13c03ad1c22dc4beed0a6a7 (referencia verificada al cierre de MIG-0011).
+- Archivos involucrados: MIGRACION_CHECKLIST.md; documentos rectores y técnicos solo se consultarán.
+- Dependencias: MIG-0010 y MIG-0011 cerradas; reglas de ENTRADA/SALIDA y protocolo operativo de Codespaces.
+- Riesgo: marcar etapas como completadas sin evidencia suficiente o alterar la trazabilidad histórica.
+- Criterio de salida: cada casilla revisada coincide con evidencia; los registros históricos se conservan; toda corrección se agrega como aclaración; los pendientes reales quedan explícitos; SALIDA y SHA quedan documentados.
+- Aprobación: Vale solicitó expresamente solucionar los pendientes documentales de la bitácora el 2026-12-02.
+- Método de actualización: cambio documental directo en la rama mediante la API de contenidos de GitHub; no equivale a un git push ejecutado desde Codespaces.
+- Estado: EN CURSO.
