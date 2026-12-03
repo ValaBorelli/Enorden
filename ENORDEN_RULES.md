@@ -163,6 +163,10 @@
 - Este documento y los manuales de cada módulo son la referencia persistente del proyecto.
 - Al continuar EnOrden en un chat nuevo, revisar primero `ENORDEN_RULES.md` y luego el `NOMBRE_SPEC.md` del módulo que se trabajará.
 - Si el repositorio o los documentos no están disponibles, informar esa limitación y no asumir que las reglas siguen siendo las mismas de memoria.
+- **Continuidad de Codespaces:** el Codespace de `ValaBorelli/Enorden` ya fue creado y utilizado en etapas anteriores. Los chats nuevos no deben volver a investigar de rutina si existe ni repetir el diagnóstico de su configuración o del plan GitHub Free.
+- Datos de referencia previamente comprobados (2026-12-02): máquina de 2 núcleos, 8 GB de RAM y 32 GB de almacenamiento; GitHub Free con 120 core-hours mensuales (equivalentes a 60 horas de funcionamiento para esta máquina de 2 núcleos) y 15 GB de almacenamiento; sin método de pago registrado y con presupuesto de Codespaces en $0/$0 en la última revisión. Estos datos son una referencia histórica, no una garantía de que las cuotas o el estado de facturación nunca cambien.
+- Revisar existencia/configuración/cuotas únicamente si Vale lo solicita, aparece un error pertinente, se detecta un cambio o la tarea exige confirmar un dato concreto que pueda haber variado. No repetir comprobaciones por rutina ni pedirle a Vale que vuelva a proporcionar información ya documentada.
+- Cuando una tarea requiera terminal, basta con confirmar si la instancia existente está activa o detenida y reanudar esa misma instancia si corresponde. Antes de modificar el repositorio siguen siendo obligatorias las verificaciones de ruta, rama, estado y SHA definidas en el protocolo de Codespaces.
 
 ## 8. Principio de actualización acumulativa de decisiones
 
