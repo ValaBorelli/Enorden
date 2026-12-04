@@ -116,3 +116,24 @@ Este documento reúne las reglas específicas aprobadas para el módulo Calendar
 - La operación futura deberá ser idempotente por `eventId`: guardar nuevamente o editar el mismo aniversario no debe crear una segunda nota. La creación de la nota solo se confirmará cuando Notas informe que la operación se completó.
 - Esta definición cubre únicamente la solicitud inicial de creación. La sincronización de cambios posteriores del aniversario, su eliminación, la eliminación de la nota, el tratamiento de errores/reintentos y la plantilla/contenido de la nota quedan pendientes de especificación y aprobación funcional antes de implementar la integración.
 - El contrato público de Calendario podrá declarar esta capacidad como futura/no disponible hasta que la etapa de integración con Notas sea autorizada. No se importará Notas desde el dominio de Calendario ni se creará una dependencia circular.
+
+
+## 13. Límites de preservación y contrato público para la migración 3B
+
+### 13.1. Cuentas regresivas: preservación e integridad
+
+- La migración 3B debe conservar el comportamiento actual de las cuentas regresivas, sin rediseñar su funcionalidad ni introducir cambios de experiencia o reglas que no hayan sido aprobados.
+- La extracción de Calendario debe preservar los registros existentes en `enorden_event_countdowns`, sus identificadores, los datos que actualmente utilizan y la asociación lógica con sus eventos.
+- No se deben perder, duplicar, desvincular ni dejar inconsistentes las cuentas regresivas al cargar, guardar, editar, duplicar o eliminar eventos, ni al recargar la aplicación.
+- Antes de retirar la implementación anterior, se debe verificar la integridad entre las cuentas regresivas y sus eventos asociados, incluyendo los casos de evento editado o eliminado conforme al comportamiento actual.
+- Las pruebas de regresión deben comparar los datos de cuentas regresivas antes y después de la extracción, comprobar sus referencias a eventos y verificar que Inicio siga mostrando el mismo comportamiento actual.
+- Cualquier inconsistencia preexistente detectada se documentará por separado. No se corregirá mediante un rediseño ni mediante cambios de alcance sin autorización expresa.
+
+### 13.2. Alcance mínimo de `calendar-contract.js`
+
+- `contracts/calendar-contract.js` expondrá únicamente las operaciones públicas que necesitan los módulos que ya consumen Calendario al comenzar 3B, según la matriz de dependencias verificada en el diagnóstico.
+- El contrato debe cubrir solo las interacciones existentes necesarias para mantener la compatibilidad de esos consumidores; no será una API genérica ni una vía para anticipar integraciones futuras.
+- No se agregarán métodos, eventos, tipos, payloads ni adaptadores para Notas, Finanzas u otros módulos que actualmente no tengan una integración activa con Calendario.
+- La idea futura de creación automática de notas por aniversarios descrita en la sección 12 permanece fuera del contrato implementado en 3B. No se declarará como operación disponible ni se emitirán eventos simulados.
+- La implementación del contrato no autoriza modificaciones en Tareas, Rutinas, Entretención, Notas, Finanzas ni ningún otro módulo ajeno al alcance aprobado. Si una incompatibilidad exige modificar un consumidor, se detendrá ese cambio y se solicitará autorización específica.
+- El contrato será deliberadamente pequeño, documentado y compatible con los consumidores existentes; no se ampliará por conveniencia arquitectónica ni para preparar funcionalidades futuras.
