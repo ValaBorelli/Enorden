@@ -1,3 +1,4 @@
+import { renderCountdownWidgets } from './ui/countdown-widget.js';
 import { createLocalCalendarRepository } from './data/local-calendar-repository.js';
 import { createCalendarUseCases } from './application/calendar-use-cases.js';
 import { getUpcomingCalendarEvents } from './application/calendar-queries.js';
@@ -39,6 +40,10 @@ export function createCalendarModule(dependencies, repository = createLocalCalen
 
     getCountdowns() {
       return dependencies.getCountdowns();
+    },
+
+    renderCountdownWidgets() {
+      return renderCountdownWidgets(dependencies.getCountdowns());
     },
 
     persistCountdowns(countdowns = dependencies.getCountdowns()) {
