@@ -92,3 +92,27 @@ Este documento reúne las reglas específicas aprobadas para el módulo Calendar
 - Las excepciones de eliminación pertenecen a la serie del evento y no deben afectar otras series.
 - Modificar la fecha de término no cambia los días seleccionados para la repetición.
 - Las ocurrencias anteriores a un corte de repetición deben permanecer visibles y conservarse.
+
+## 11. Eventos que cruzan la medianoche
+
+- La hora de término puede pertenecer al día calendario siguiente al de inicio. Por ejemplo, un evento que comienza a las 23:30 y termina a las 00:30 dura una hora y termina al día siguiente.
+- En eventos sin repetición, cuando la fecha de término seleccionada coincide con la fecha de inicio y la hora de término es estrictamente anterior a la hora de inicio, EnOrden avanzará automáticamente la fecha de término un día. Se utilizará el campo `endDate` existente y se conservará el formato `YYYY-MM-DD`; no se añadirá un campo de persistencia de desplazamiento horario.
+- Si el usuario selecciona expresamente una fecha de término posterior a la fecha de inicio, esa fecha explícita prevalece. No se sumará otro día por comparar las horas.
+- En eventos recurrentes, `endDate` conserva exclusivamente su significado de límite inclusivo de la serie. No se modificará para representar la duración de una ocurrencia. Cada ocurrencia calcula su fecha efectiva de término a partir de su fecha de inicio y las horas: si `endTime` es estrictamente anterior a `time`, termina al día siguiente; de lo contrario, termina en su fecha de inicio, salvo que exista otra regla de duración explícita.
+- La fecha efectiva de término calculada para una ocurrencia recurrente no modifica la fecha límite de la serie ni la fecha de inicio de la siguiente ocurrencia.
+- Si las horas de inicio y término son iguales, no se presumirá una duración de 24 horas ni se avanzará la fecha automáticamente.
+- Los eventos de todo el día no utilizan esta regla.
+- Las vistas, detalles, vista previa, búsqueda por fecha, orden temporal y avisos deben utilizar la fecha efectiva de término, sin alterar la fecha de inicio ni el calendario al que pertenece la ocurrencia.
+- Las operaciones de fecha deben utilizar el calendario local y resolver correctamente cambios de mes, año y año bisiesto.
+
+## 12. Integración futura entre Aniversarios y Notas (no implementada)
+
+- Se conserva como funcionalidad futura deseada que la creación y el guardado exitoso de un evento de tipo aniversario pueda solicitar a Notas la creación automática de una nota relacionada.
+- Esta integración no forma parte de la implementación de la migración actual de Calendario. No se debe crear una nota, simular su creación, mostrar una confirmación de nota ni presentar la integración como existente.
+- El futuro contrato será una comunicación unidireccional desde Calendario hacia la interfaz pública de Notas, después de que el aniversario se haya guardado correctamente. Calendario no escribirá directamente en la persistencia de Notas ni conocerá su estructura interna.
+- Nombre propuesto del evento de integración: `calendar.anniversary.created`.
+- Payload mínimo propuesto: `eventId` (identificador estable del aniversario en Calendario), `title` (nombre del aniversario), `date` (fecha del aniversario en formato local `YYYY-MM-DD`) y `source: "calendar"`. El identificador del evento será la clave de idempotencia para impedir que reintentos creen notas duplicadas.
+- Notas será propietario de la nota generada: decidirá su identificador, contenido/plantilla, persistencia, edición y eliminación mediante su propia API/contrato. Calendario solo solicita la creación y no manipula registros de Notas.
+- La operación futura deberá ser idempotente por `eventId`: guardar nuevamente o editar el mismo aniversario no debe crear una segunda nota. La creación de la nota solo se confirmará cuando Notas informe que la operación se completó.
+- Esta definición cubre únicamente la solicitud inicial de creación. La sincronización de cambios posteriores del aniversario, su eliminación, la eliminación de la nota, el tratamiento de errores/reintentos y la plantilla/contenido de la nota quedan pendientes de especificación y aprobación funcional antes de implementar la integración.
+- El contrato público de Calendario podrá declarar esta capacidad como futura/no disponible hasta que la etapa de integración con Notas sea autorizada. No se importará Notas desde el dominio de Calendario ni se creará una dependencia circular.
