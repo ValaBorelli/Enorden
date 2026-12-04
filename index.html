@@ -1263,7 +1263,7 @@ function save(){
  pruneExpiredCompletedTasks();
  localStorage.setItem('enorden_tasks',JSON.stringify(tasks));
  window.enordenListasPersistence.persist();
- localStorage.setItem('enorden_events',JSON.stringify(events));
+ if(window.enordenCalendar)window.enordenCalendar.persistEvents(events);else localStorage.setItem('enorden_events',JSON.stringify(events));
 
 }
 if(pruneExpiredCompletedTasks())save();
@@ -1382,15 +1382,7 @@ function render(){
  else renderOther(current);
  applyLanguage();
 }
-function getUpcomingCalendarEvents(){
- const today=new Date();today.setHours(0,0,0,0);
- const upcoming=[];
- for(let offset=0;offset<7;offset++){
-  const day=new Date(today);day.setDate(today.getDate()+offset);
-  events.filter(ev=>eventOccursOn(ev,day)).forEach(ev=>upcoming.push({...ev,date:keyDate(day),occurrenceDate:keyDate(day)}));
- }
- return upcoming.sort((a,b)=>a.date.localeCompare(b.date)||(Number(b.allDay)-Number(a.allDay))||(a.time||'').localeCompare(b.time||''));
-}
+function getUpcomingCalendarEvents(){if(window.enordenCalendarContract)return window.enordenCalendarContract.getUpcomingEvents();const today=new Date();today.setHours(0,0,0,0);const upcoming=[];for(let offset=0;offset<7;offset++){const day=new Date(today);day.setDate(today.getDate()+offset);events.filter(ev=>eventOccursOn(ev,day)).forEach(ev=>upcoming.push({...ev,date:keyDate(day),occurrenceDate:keyDate(day)}));}return upcoming.sort((a,b)=>a.date.localeCompare(b.date)||(Number(b.allDay)-Number(a.allDay))||(a.time||'').localeCompare(b.time||''));}
 function renderHome(){
  const d=new Date();
  const day=d.toLocaleDateString('es-CL',{weekday:'long'});
@@ -3268,12 +3260,21 @@ function toggleFilmScheduleAllDay(){const allDay=!!document.getElementById('film
 function requestCloseEntertainmentSchedule(){entertainmentScheduleCancelConfirm=true;renderEntertainment()}
 function continueFilmSchedule(){entertainmentScheduleCancelConfirm=false;renderEntertainment()}
 function closeEntertainmentSchedule(){entertainmentScheduleOpen=false;entertainmentScheduleCancelConfirm=false;entertainmentScheduleItem=null;entertainmentScheduleDraft={date:'',time:'20:00',allDay:false};renderEntertainment()}
-function saveFilmSchedule(){const item=entertainmentScheduleItem||entertainmentCurrent,date=document.getElementById('filmScheduleDate')?.value||entertainmentScheduleDraft.date,allDay=!!document.getElementById('filmScheduleAllDay')?.checked;if(!item||!date){showWindowNotice('Falta elegir una fecha','Selecciona una fecha para programar tu Film.');return}const time=allDay?null:(document.getElementById('eventTime')?.value||entertainmentScheduleDraft.time||'20:00'),id=Date.now()+Math.floor(Math.random()*1000);events.push({id,seriesId:'series-'+id,title:'Ver '+item.title,type:'film',date,time,allDay,scope:'personal',priority:'high',color:'#C3B091',repeat:'none',weekdays:[],alerts:allDay?[]:[{amount:15,unit:'minutes'}],links:[{type:'entertainment',id:item.id,label:item.title}],filmId:item.id,createdAt:new Date().toISOString(),notificationSentFor:''});save();closeEntertainmentSchedule();render();const savedDate=new Date(date+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});showTaskModal('Tu Film se programó con éxito!', '<div class="film-schedule-success"><p><strong>Fecha:</strong> '+escapeHTML(savedDate)+'</p><p><strong>Hora:</strong> '+(allDay?'Todo el día':escapeHTML(time))+'</p>'+(allDay?'':'<p class="film-schedule-success-reminder">Te llegará una notificación 15 minutos antes de la hora seleccionada</p>')+'<p class="film-schedule-success-hint">Puedes modificar tu evento Film en el calendario</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div></div>');document.getElementById('backdrop').classList.add('film-success-overlay');setModalWindowBase('confirmation')}
+function saveFilmSchedule(){
+ const item=entertainmentScheduleItem||entertainmentCurrent,date=document.getElementById('filmScheduleDate')?.value||entertainmentScheduleDraft.date,allDay=!!document.getElementById('filmScheduleAllDay')?.checked;
+ if(!item||!date){showWindowNotice('Falta elegir una fecha','Selecciona una fecha para programar tu Film.');return}
+ const time=allDay?null:(document.getElementById('eventTime')?.value||entertainmentScheduleDraft.time||'20:00');
+ if(window.enordenCalendarContract)window.enordenCalendarContract.createFilmEvent({item,date,time,allDay});
+ else{const id=Date.now()+Math.floor(Math.random()*1000);events.push({id,seriesId:'series-'+id,title:'Ver '+item.title,type:'film',date,time,allDay,scope:'personal',priority:'high',color:'#C3B091',repeat:'none',weekdays:[],alerts:allDay?[]:[{amount:15,unit:'minutes'}],links:[{type:'entertainment',id:item.id,label:item.title}],filmId:item.id,createdAt:new Date().toISOString(),notificationSentFor:''});}
+ save();closeEntertainmentSchedule();render();const savedDate=new Date(date+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ showTaskModal('Tu Film se programó con éxito!', '<div class="film-schedule-success"><p><strong>Fecha:</strong> '+escapeHTML(savedDate)+'</p><p><strong>Hora:</strong> '+(allDay?'Todo el día':escapeHTML(time))+'</p>'+(allDay?'':'<p class="film-schedule-success-reminder">Te llegará una notificación 15 minutos antes de la hora seleccionada</p>')+'<p class="film-schedule-success-hint">Puedes modificar tu evento Film en el calendario</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div></div>');
+ document.getElementById('backdrop').classList.add('film-success-overlay');setModalWindowBase('confirmation');
+}
 function processFilmEventNotifications(){processCalendarEventAlerts()}
 
 
 /* RUTINAS — reglas funcionales en RUTINAS_SPEC.md */
-function saveRoutines(){localStorage.setItem('enorden_routines',JSON.stringify(routines));localStorage.setItem('enorden_events',JSON.stringify(events))}
+function saveRoutines(){localStorage.setItem('enorden_routines',JSON.stringify(routines));if(window.enordenCalendar)window.enordenCalendar.persistEvents(events);else localStorage.setItem('enorden_events',JSON.stringify(events))}
 function routineDateKey(date){return keyDate(date)}
 function routineWeekdayIndex(date){return (date.getDay()+6)%7}
 function routineDateFromKey(key){return new Date(key+'T12:00:00')}
@@ -3302,13 +3303,8 @@ function routinePeriodDates(routine){
  return result;
 }
 function syncRoutineCalendar(routine){
- events=events.filter(ev=>String(ev.routineId)!==String(routine.id));
- if(routine.scheduleEnabled&&routine.startDate&&routine.endDate){
-  routinePeriodDates(routine).forEach(date=>{
-   const id='routine-event-'+routine.id+'-'+date;
-   events.push({id,seriesId:'routine-series-'+routine.id,routineId:routine.id,type:'routine',title:routine.name,date,time:null,allDay:true,scope:'personal',priority:'normal',alerts:[],repeat:'none',weekdays:[],routineGenerated:true});
-  });
- }
+ if(window.enordenCalendarContract)window.enordenCalendarContract.syncRoutineEvents(routine,routinePeriodDates(routine));
+ else{events=events.filter(ev=>String(ev.routineId)!==String(routine.id));if(routine.scheduleEnabled&&routine.startDate&&routine.endDate){routinePeriodDates(routine).forEach(date=>{const id='routine-event-'+routine.id+'-'+date;events.push({id,seriesId:'routine-series-'+routine.id,routineId:routine.id,type:'routine',title:routine.name,date,time:null,allDay:true,scope:'personal',priority:'normal',alerts:[],repeat:'none',weekdays:[],routineGenerated:true})})}}
  saveRoutines();
 }
 function renderRoutines(){
@@ -3677,7 +3673,7 @@ function saveTaskEditor(){
  if(scope==='shared'){const clearAssignments=item=>{if(!item)return;delete item.assignedTo;delete item.assignedToUserId;(item.subtasks||[]).forEach(clearAssignments)};clearAssignments(savedTask)}
  syncTaskCalendarEvent(savedTask);const saveAsTemplate=!!document.getElementById('saveTaskTemplate')?.checked;const savedTemplate=saveAsTemplate?storeTaskTemplate(savedTask):null;save();taskEditorId=null;taskScheduleDate='';closeModal();render();if(savedTemplate){showTaskModal('Tarea y plantilla guardadas','<p>«'+escapeHTML(savedTemplate.title)+'» se guardó como tarea y también en Mis plantillas de tareas.'+(savedTemplate.wasScheduled?' La plantilla se guardó sin fecha de programación; tendrás que programarla nuevamente al reutilizarla.':'')+'</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div>');setModalWindowBase('confirmation')}
 }
-function syncTaskCalendarEvent(task){let ev=events.find(x=>String(x.taskId)===String(task.id));if(!task.scheduledDate||task.scope==='shared'){if(ev)events=events.filter(x=>x!==ev);task.calendarEventId=null;return;}if(ev){ev.title=task.title;ev.date=task.scheduledDate;ev.scope=task.scope;ev.type='event_task';ev.priority='high';ev.taskId=task.id;ev.color='#f28c28';}else{const id=Date.now()+Math.floor(Math.random()*1000);ev={id,seriesId:'series-'+id,title:task.title,type:'event_task',date:task.scheduledDate,time:null,allDay:true,scope:task.scope,priority:'high',color:'#f28c28',repeat:'none',weekdays:[],alerts:[],links:[{type:'task',id:task.id}],taskId:task.id,createdAt:new Date().toISOString()};events.push(ev);task.calendarEventId=id;}}
+function syncTaskCalendarEvent(task){if(window.enordenCalendarContract){window.enordenCalendarContract.syncTaskEvent(task);return;}let ev=events.find(x=>String(x.taskId)===String(task.id));if(!task.scheduledDate||task.scope==='shared'){if(ev)events=events.filter(x=>x!==ev);task.calendarEventId=null;return;}if(ev){ev.title=task.title;ev.date=task.scheduledDate;ev.scope=task.scope;ev.type='event_task';ev.priority='high';ev.taskId=task.id;ev.color='#f28c28';}else{const id=Date.now()+Math.floor(Math.random()*1000);ev={id,seriesId:'series-'+id,title:task.title,type:'event_task',date:task.scheduledDate,time:null,allDay:true,scope:task.scope,priority:'high',color:'#f28c28',repeat:'none',weekdays:[],alerts:[],links:[{type:'task',id:task.id}],taskId:task.id,createdAt:new Date().toISOString()};events.push(ev);task.calendarEventId=id;}}
 function addTask(){saveTaskEditor()}
 function eventRepeatLabel(ev){const names=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];if(ev.repeat==='yearly')return 'Anualmente';if(ev.repeat==='monthly')return 'Cada mes';if(ev.repeat==='daily')return 'Diariamente';if(ev.repeat==='weekly')return 'Semanalmente';if(ev.repeat==='custom')return 'Personalizado: '+(ev.weekdays||[]).map(i=>names[i]).join(', ');return 'No se repite'}
 function eventDetailMarkup(ev){
@@ -3704,6 +3700,7 @@ function confirmDeleteEvent(id,occurrenceDate=null){
  }
  showWindowCaution({title:'¿Quieres eliminar este evento?',message:'Esta acción no se puede deshacer.',subject:ev.title,cancelLabel:'Cancelar',confirmLabel:'Sí, eliminar',danger:true,onConfirm:()=>deleteEvent(id)});
 }
+function removeEventCountdown(id){if(window.enordenCalendar)window.enordenCalendar.deleteCountdown(id);else{eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));}}
 function deleteEvent(id,mode='all',occurrenceDate=null){
  const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
  if(mode==='one'&&ev.repeat&&ev.repeat!=='none'){
@@ -3711,11 +3708,11 @@ function deleteEvent(id,mode='all',occurrenceDate=null){
  }
  if(mode==='future'&&ev.repeat&&ev.repeat!=='none'){
   const date=occurrenceDate||selectedEventOccurrenceDate||ev.date,previous=new Date(date+'T12:00:00');previous.setDate(previous.getDate()-1);const cutoff=keyDate(previous);
-  if(cutoff<ev.date){events=events.filter(x=>String(x.id)!==String(id));eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));}
+  if(cutoff<ev.date){events=events.filter(x=>String(x.id)!==String(id));removeEventCountdown(id);}
   else ev.endDate=cutoff;
   save();closeModal();render();return;
  }
- if(ev.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(ev.taskId));if(linkedTask){linkedTask.scheduledDate=null;linkedTask.calendarEventId=null;}}events=events.filter(x=>String(x.id)!==String(id));eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));save();closeModal();render();
+ if(ev.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(ev.taskId));if(linkedTask){linkedTask.scheduledDate=null;linkedTask.calendarEventId=null;}}events=events.filter(x=>String(x.id)!==String(id));removeEventCountdown(id);save();closeModal();render();
 }
 function duplicateEvent(id){
  const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
@@ -3737,21 +3734,15 @@ function confirmDeleteEventCountdown(id){
  showWindowCaution({title:'¿Quieres eliminar esta cuenta regresiva?',message:'La cuenta regresiva se quitará de Inicio. El evento seguirá en tu calendario.',subject:ev.title,cancelLabel:'Cancelar',confirmLabel:'Sí, eliminar',danger:true,onConfirm:()=>deleteEventCountdown(id)});
 }
 function deleteEventCountdown(id){
- eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));
- localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));
+ if(window.enordenCalendar)window.enordenCalendar.deleteCountdown(id);else{eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));}
  closeModal();render();
 }
 function createEventCountdown(id){
  const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
  if(!ev.date||new Date(ev.date+'T23:59:59')<new Date()){showWindowNotice('No se puede crear la cuenta regresiva','La fecha del evento ya pasó. Edita el evento y elige una fecha futura para crear su cuenta regresiva.');return}
- if(!eventCountdowns.some(x=>String(x.eventId)===String(id)))eventCountdowns.push({eventId:ev.id,title:ev.title,date:ev.date});
- localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));closeModal();render();
+ if(window.enordenCalendar)window.enordenCalendar.createCountdown(ev);else{if(!eventCountdowns.some(x=>String(x.eventId)===String(id)))eventCountdowns.push({eventId:ev.id,title:ev.title,date:ev.date});localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));}closeModal();render();
 }
-function renderCountdownWidgets(){
- if(!eventCountdowns.length)return '';
- const today=new Date();today.setHours(0,0,0,0);
- return '<section class="section" aria-label="Cuentas regresivas">'+eventCountdowns.map(c=>{const target=new Date(c.date+'T00:00:00'),days=Math.max(0,Math.ceil((target-today)/86400000));return '<button type="button" class="countdown-card" onclick="openEventDetails('+c.eventId+')" style="display:block;width:100%;text-align:left;cursor:pointer;color:inherit"><div class="muted" style="font-size:11px">CUENTA REGRESIVA</div><strong>'+escapeHTML(c.title)+'</strong><div class="countdown-number">'+(days===0?'¡Es hoy!':days+' '+(days===1?'día':'días'))+'</div><div class="countdown-caption">'+target.toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'})+'</div></button>'}).join('')+'</section>';
-}
+function renderCountdownWidgets(){if(window.enordenCalendar)return window.enordenCalendar.renderCountdownWidgets();if(!eventCountdowns.length)return '';const today=new Date();today.setHours(0,0,0,0);return '<section class="section" aria-label="Cuentas regresivas">'+eventCountdowns.map(c=>{const target=new Date(c.date+'T00:00:00'),days=Math.max(0,Math.ceil((target-today)/86400000));return '<button type="button" class="countdown-card" onclick="openEventDetails('+c.eventId+')" style="display:block;width:100%;text-align:left;cursor:pointer;color:inherit"><div class="muted" style="font-size:11px">CUENTA REGRESIVA</div><strong>'+escapeHTML(c.title)+'</strong><div class="countdown-number">'+(days===0?'¡Es hoy!':days+' '+(days===1?'día':'días'))+'</div><div class="countdown-caption">'+target.toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'})+'</div></button>'}).join('')+'</section>';}
 function openEditEvent(id){
  const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
  editingEventId=ev.id;
@@ -3872,7 +3863,8 @@ function updateEventPreview(){const p=document.getElementById('eventPreview');if
 function collectEventAlerts(){if(document.getElementById('eventAlertState').value!=='on')return [];const seen=new Set();return [...document.querySelectorAll('#eventAlertRows .event-alert-row')].map(r=>({amount:Number(r.querySelector('input').value)||0,unit:r.querySelector('select').value})).filter(a=>{const key=a.amount+'|'+a.unit;if(a.amount<=0||seen.has(key))return false;seen.add(key);return true})}
 function normalizedEventName(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim()}
 function similarEventName(a,b){const x=normalizedEventName(a),y=normalizedEventName(b);if(!x||!y)return false;if(x===y)return true;const ax=new Set(x.split(' ').filter(w=>w.length>2)),by=new Set(y.split(' ').filter(w=>w.length>2));if(!ax.size||!by.size)return false;const shared=[...ax].filter(w=>by.has(w)).length;return shared/Math.min(ax.size,by.size)>=0.6}
-function eventOccursOn(ev,date){const base=new Date((ev.date||'')+'T12:00:00'),target=new Date(date.getFullYear(),date.getMonth(),date.getDate());if(!ev.date||isNaN(base.getTime())||target<new Date(base.getFullYear(),base.getMonth(),base.getDate()))return false;const baseKey=keyDate(base),targetKey=keyDate(target),endKey=ev.endDate||null;if(endKey&&targetKey>endKey)return false;if((ev.excludedDates||[]).includes(targetKey))return false;const diff=Math.round((target-new Date(base.getFullYear(),base.getMonth(),base.getDate()))/86400000);if(!ev.repeat||ev.repeat==='none'){const last=endKey?new Date(endKey+'T12:00:00'):base;return target<=last}if(ev.repeat==='daily')return true;if(ev.repeat==='weekly')return diff%7===0;if(ev.repeat==='monthly'){const lastDay=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();return target.getDate()===Math.min(base.getDate(),lastDay)}if(ev.repeat==='yearly'){const lastDay=new Date(target.getFullYear(),base.getMonth()+1,0).getDate();return target.getMonth()===base.getMonth()&&target.getDate()===Math.min(base.getDate(),lastDay)}if(ev.repeat==='custom')return Array.isArray(ev.weekdays)&&ev.weekdays.includes((target.getDay()+6)%7);return diff===0}
+function eventOccursOn(ev,date){if(window.enordenCalendar)return window.enordenCalendar.eventOccursOn(ev,date);return eventOccursOnLegacy(ev,date)}
+function eventOccursOnLegacy(ev,date){const base=new Date((ev.date||'')+'T12:00:00'),target=new Date(date.getFullYear(),date.getMonth(),date.getDate());if(!ev.date||isNaN(base.getTime())||target<new Date(base.getFullYear(),base.getMonth(),base.getDate()))return false;const baseKey=keyDate(base),targetKey=keyDate(target),endKey=ev.endDate||null;if(endKey&&targetKey>endKey)return false;if((ev.excludedDates||[]).includes(targetKey))return false;const diff=Math.round((target-new Date(base.getFullYear(),base.getMonth(),base.getDate()))/86400000);if(!ev.repeat||ev.repeat==='none'){const last=endKey?new Date(endKey+'T12:00:00'):base;return target<=last}if(ev.repeat==='daily')return true;if(ev.repeat==='weekly')return diff%7===0;if(ev.repeat==='monthly'){const lastDay=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();return target.getDate()===Math.min(base.getDate(),lastDay)}if(ev.repeat==='yearly'){const lastDay=new Date(target.getFullYear(),base.getMonth()+1,0).getDate();return target.getMonth()===base.getMonth()&&target.getDate()===Math.min(base.getDate(),lastDay)}if(ev.repeat==='custom')return Array.isArray(ev.weekdays)&&ev.weekdays.includes((target.getDay()+6)%7);return diff===0}
 function addEvent(forceDuplicate=false){
  const name=document.getElementById('eventName')?.value.trim(),date=document.getElementById('eventDate')?.value;
  const old=editingEventId!==null?events.find(e=>String(e.id)===String(editingEventId)):null,type=document.getElementById('eventType')?.value;
@@ -3880,7 +3872,7 @@ function addEvent(forceDuplicate=false){
  const repeat=document.getElementById('eventRepeat').value,days=[...document.querySelectorAll('input[name="eventWeekday"]:checked')].map(x=>Number(x.value));if(repeat==='custom'&&!days.length){showWindowNotice('Falta seleccionar días','Selecciona al menos un día de la semana para la repetición personalizada.');return}
  const allDay=document.getElementById('eventAllDay').checked,scope=document.querySelector('input[name="eventScope"]:checked')?.value||'personal',priority=document.getElementById('eventPriority').value,alerts=collectEventAlerts(),links=(old?.links||eventPrefill?.links||[]).map(link=>({...link}));
  const dup=events.find(e=>String(e.id)!==String(editingEventId)&&e.date===date&&similarEventName(e.title,name));if(dup&&!forceDuplicate){showWindowCaution({title:'¿Crear un evento similar?',message:'Ya existe un evento similar en esa fecha.',subject:dup.title,cancelLabel:'Volver',confirmLabel:old?'Guardar de todas formas':'Crear de todas formas',danger:false,onConfirm:()=>addEvent(true)});return}
- const noEnd=!!document.getElementById('eventNoEndDate')?.checked,endDate=noEnd?null:(document.getElementById('eventEndDate')?.value||date);if(endDate&&endDate<date){showWindowNotice('Fecha de término inválida','La fecha de término no puede ser anterior a la fecha de inicio.');return}const startTime=allDay?null:document.getElementById('eventTime').value,endTime=allDay?null:(document.getElementById('eventEndTime').value||defaultEventEndTime(startTime));const alertEnabled=document.getElementById('eventAlertState').value==='on';const changes={title:name,type,date,endDate,time:startTime,endTime,allDay,scope,priority,color:priority==='high'?document.getElementById('eventColor').value:null,repeat,weekdays:repeat==='custom'?days:[],excludedDates:old?.excludedDates||[],alertEnabled,alerts,links};
+ const noEnd=!!document.getElementById('eventNoEndDate')?.checked,endDate=noEnd?null:(document.getElementById('eventEndDate')?.value||date);if(endDate&&endDate<date){showWindowNotice('Fecha de término inválida','La fecha de término no puede ser anterior a la fecha de inicio.');return}const startTime=allDay?null:document.getElementById('eventTime').value,endTime=allDay?null:(document.getElementById('eventEndTime').value||defaultEventEndTime(startTime));const alertEnabled=document.getElementById('eventAlertState').value==='on';let changes={title:name,type,date,endDate,time:startTime,endTime,allDay,scope,priority,color:priority==='high'?document.getElementById('eventColor').value:null,repeat,weekdays:repeat==='custom'?days:[],excludedDates:old?.excludedDates||[],alertEnabled,alerts,links};if(window.enordenCalendar)changes=window.enordenCalendar.normalizeEventEndDate(changes);
  if(old){const previousFilmReminder=old.type==='film'?(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))):null;Object.assign(old,changes);if(old.type==='film'&&previousFilmReminder!==(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))))old.notificationSentFor='';if(old.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(old.taskId));if(linkedTask)linkedTask.scheduledDate=date;}}else{const id=Date.now();events.push({id,seriesId:'series-'+id,...changes,createdAt:new Date().toISOString()})}
  const isNewEvent=!old;
  editingEventId=null;eventPrefill=null;save();closeModal();render();
@@ -3915,7 +3907,7 @@ function processCalendarEventAlerts(){
   }
   ev.alertNotificationsSent=sent.slice(-200);
  });
- if(changed){localStorage.setItem('enorden_notifications',JSON.stringify(notifications));localStorage.setItem('enorden_events',JSON.stringify(events));}
+ if(changed){localStorage.setItem('enorden_notifications',JSON.stringify(notifications));if(window.enordenCalendar)window.enordenCalendar.persistEvents(events);else localStorage.setItem('enorden_events',JSON.stringify(events));}
 }
 processCalendarEventAlerts();setInterval(processCalendarEventAlerts,1000);
 
@@ -4006,6 +3998,12 @@ function updateRoutineStartDate(){const value=document.getElementById('routineSt
 function updateRoutineEndDate(){const value=document.getElementById('routineEndDate')?.value||'',button=document.getElementById('routineEndDateButton');if(button)button.textContent=value?new Date(value+'T12:00:00').toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}):'Seleccionar fecha';updateRoutinePreview()}
 
 window.enordenNotesDependencies = { screen, escapeHTML, showWindowNotice };
+window.enordenCalendarDependencies = {
+ getEvents:()=>events,
+ replaceEvents(next){events=next;},
+ getCountdowns:()=>eventCountdowns,
+ replaceCountdowns(next){eventCountdowns=next;},
+};
 </script>
 <div id="enordenDatePickerRoot"></div>
 <script type="module" src="/src/app/main.js"></script>
