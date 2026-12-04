@@ -1499,7 +1499,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica que Listas y Notas estén cerradas y registra la ENTRADA propia de 3A antes de diagnosticar. Ejecuta el inventario y análisis descritos en este mensaje sin modificar código. El plan específico de implementación todavía no existe: debes construirlo a partir de evidencia y presentarlo a Vale al finalizar 3A. No reabras el plan maestro ni la arquitectura general ya aprobados.
 
 ## Objetivo y alcance de esta migración
 
@@ -1620,7 +1620,7 @@ Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/cor
 
 ## Cómo comenzar
 
-Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio. Antes de tocar código, verifica la SALIDA de 3A y localiza la aprobación expresa de Vale al plan específico; registra la ENTRADA de 3B con esa referencia. Si falta la aprobación, detente. Si está presente, ejecuta directamente el plan aprobado sin volver a presentar un plan general ni pedir una aprobación duplicada.
 
 ## Objetivo y alcance de esta migración
 
