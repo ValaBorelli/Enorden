@@ -1,3 +1,4 @@
+import { defaultEventEndTime, customEventDefaultEndDate } from './ui/event-editor.js';
 import { renderCalendarView } from './ui/render-calendar.js';
 import { renderCountdownWidgets } from './ui/countdown-widget.js';
 import { createLocalCalendarRepository } from './data/local-calendar-repository.js';
@@ -34,6 +35,10 @@ export function createCalendarModule(dependencies, repository = createLocalCalen
     normalizeEventEndDate(event) {
       return normalizeSingleEventEndDate(event);
     },
+
+    defaultEventEndTime,
+
+    customEventDefaultEndDate,
 
     persistEvents(events = dependencies.getEvents()) {
       repository.saveEvents(events);
