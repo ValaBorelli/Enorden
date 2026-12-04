@@ -141,6 +141,34 @@ La secuencia vigente fue aprobada expresamente por Vale el 2026-11-30, después 
 
 La migración se hará de uno en uno. Cada módulo tendrá su propio proceso ENTRADA/SALIDA, análisis detallado, plan aprobado por Vale, implementación incremental, pruebas y revisión visual. No se comienza el módulo siguiente hasta cerrar satisfactoriamente el anterior.
 
+**División obligatoria de Calendario en dos conversaciones consecutivas (sin crear una migración nueva):**
+
+Calendario mantiene un único lugar en el orden de migración (n.º 3), pero su trabajo se divide en dos subetapas y dos chats independientes debido a su mayor complejidad, cantidad de configuraciones y función transversal como fuente/organizador temporal para otros módulos. La separación evita mezclar descubrimiento con implementación, permite definir propiedad de datos y contratos antes de conectar módulos y reduce retrabajo.
+
+**Migración 3A — Diagnóstico, inventario y diseño (Chat 12.3A):**
+- Verificar cierre y SHA remoto de Listas y Notas.
+- Registrar ENTRADA y diagnosticar Calendario sin modificar código.
+- Inventariar funciones, pantallas, vistas, estados, formularios, acciones, reglas, configuraciones, preferencias, permisos, recordatorios, fechas, horas, recurrencias, categorías, filtros y casos límite.
+- Inventariar entidades, campos, IDs, claves, formatos, persistencia, carga/guardado y compatibilidad de datos.
+- Construir matriz de dependencias entrantes/salientes y propiedad del dato con Inicio, Tareas, Rutinas, Entretención y otros módulos que el código demuestre.
+- Diferenciar eventos propios de Calendario de elementos/eventos originados en otros módulos.
+- Definir responsabilidades, contratos necesarios y límites; indicar qué conexiones se implementarán ahora y cuáles quedarán para la migración de su módulo de origen.
+- Diseñar el mapa de seis capas, archivos previstos, secuencia incremental, preservación, riesgos, pruebas y criterios de salida.
+- Entregar diagnóstico y plan a Vale; cerrar con SALIDA de 3A y esperar aprobación específica. No implementar ni modificar código.
+- **Fin de 3A:** paquete diagnóstico completo y decisión de Vale pendiente o aprobación explícita registrada.
+
+**Migración 3B — Implementación incremental y validación (Chat 12.3B):**
+- No iniciar sin SALIDA de 3A y aprobación explícita de Vale del plan y alcance de implementación.
+- Registrar ENTRADA propia que referencie el SHA de 3A y la aprobación.
+- Implementar únicamente el plan aprobado en las seis capas del módulo; hacer adaptaciones mínimas de composición solo si están aprobadas y son necesarias.
+- Preservar funciones, datos, IDs, relaciones, claves, formatos, configuraciones, preferencias, permisos, recursos, integraciones y compatibilidad web.
+- Implementar solo contratos aprobados; no migrar ni modificar Tareas, Rutinas, Entretención u otros módulos. Las conexiones futuras se documentan y se dejan para su etapa.
+- Ejecutar pruebas pertinentes, revisión visual y regresión; registrar pruebas no realizadas y limitaciones.
+- Revisar diff, confirmar cambios en EnOrden-Desarrollo, verificar SHA remoto y registrar SALIDA.
+- **Fin de 3B:** Calendario implementado y validado según criterios aprobados, o estado parcial/bloqueado documentado. Solo entonces puede continuar la secuencia hacia Tareas.
+
+**Límites comunes:** se mantienen todas las reglas generales de ramas, protección de main, preservación, autorizaciones, dependencias, seguridad, calidad, bitácora y Codespaces incluidas en los mensajes 12.3A y 12.3B. El selector de hora vigente es Reloj Rueda; Reloj Analógico está obsoleto. El selector oficial de fecha es Selector de Fecha EnOrden.
+
 **Orden aprobado:**
 1. Listas.
 2. Notas.
@@ -1381,7 +1409,9 @@ Si para corregir una relación antigua entre Notas y Chat fuera necesario altera
 Al cerrar o interrumpir la sesión, deja el registro correspondiente en MIGRACION_CHECKLIST.md y entrega a Vale un paquete de continuidad verificable. Indica claramente qué se hizo y qué no se hizo, sin presentar propuestas como cambios implementados. Señala el SHA remoto real, el estado de Codespaces y una única siguiente acción concreta.
 ```
 
-#### 12.3. Migración 3 — Calendario
+#### 12.3A. Migración 3A — Calendario: diagnóstico, inventario y diseño
+
+**Propósito de la división:** Calendario es un módulo central y de alta complejidad, con numerosas configuraciones y relaciones con otros módulos. La primera conversación delimita y documenta su funcionamiento y contratos sin tocar código; la segunda ejecuta el plan aprobado. Así se separan claramente diagnóstico/diseño e implementación/validación, se reducen decisiones apresuradas y retrabajo, y cada chat tiene un punto de inicio y cierre verificable.
 
 ```text
 ¡Hola, Vale! 😊 Vamos a continuar con EnOrden.
@@ -1442,16 +1472,18 @@ Conserva el comportamiento existente, todas las funciones, pantallas, flujos, da
 No instales ni incorpores dependencias, herramientas, extensiones, frameworks, servicios externos, proveedores o APIs sin autorización. No cambies endpoints, credenciales, esquemas ni proveedores sin aprobación.
 No expongas tokens, claves, credenciales ni datos personales en código, commits, capturas o registros. No transmitas información personal a servicios externos sin autorización. Valida entradas, evita inyección o ejecución de contenido no confiable y respeta los límites de permisos. Distingue la seguridad local del dispositivo de la autenticación y autorización reales del servidor.
 
-**7. GitHub Codespaces: costo cero y uso controlado**
-- El costo cero es obligatorio. No agregues tarjetas, métodos de pago, planes, cuotas ni consumo pagado. Si no puedes confirmar que no habrá cargos, no crees ni reanudes Codespaces y consulta a Vale.
-- Antes de crear o reanudar el entorno, comprueba facturación, cuota de cómputo, almacenamiento y configuración de gasto. No des por vigente una revisión antigua si las condiciones pudieron cambiar.
-- Se permite un único Codespace para EnOrden, con máquina de 2 núcleos y tiempo de inactividad de 5 minutos si está disponible. No crees instancias duplicadas ni aumentes los recursos.
-- La aprobación de este protocolo no autoriza por sí sola a crear el Codespace. La creación requiere que las condiciones de gasto cero estén verificadas y que Vale lo autorice expresamente. La reanudación también debe respetar las comprobaciones de costo y cuota.
-- Al trabajar con Vale, entrega una sola acción o comando por vez; indica dónde realizarlo, entrega el comando completo y espera el resultado antes de continuar. No encadenes comandos extensos ni le pidas que interprete errores técnicos.
-- Al terminar cada sesión, guarda los cambios de forma recuperable en EnOrden-Desarrollo, registra el SHA remoto y detén manualmente el Codespace. Cerrar la pestaña o el navegador no lo detiene. El apagado automático es solo una protección adicional.
-- Si se agota la cuota, no habilites gasto ni busques formas de eludir el límite. Continúa únicamente con análisis o documentación que pueda hacerse sin ejecución y deja las pruebas que requieran Codespaces como pendientes.
-
-**8. Bitácora y continuidad**
+**7. GitHub Codespaces: costo cero, continuidad y uso eficiente**
+- Reutiliza exclusivamente la instancia existente de Codespaces de ValaBorelli/Enorden. No investigues otra vez si existe, no crees instancias duplicadas y no cambies máquina, recursos, configuración, facturación ni presupuesto.
+- No repitas investigaciones del plan GitHub Free, cuotas, core-hours, almacenamiento, método de pago, límites de gasto, tipo de máquina, RAM, disco ni configuración que ya están documentadas en ENORDEN_RULES.md, DOC-0001 y esta bitácora. Tampoco pidas a Vale que vuelva a entregar esos datos.
+- Solo revisa un dato de ese tipo si Vale lo solicita expresamente, aparece un error pertinente, se detecta un cambio real o una tarea concreta exige confirmar una cifra variable. Investiga únicamente el dato afectado; no repitas una auditoría general.
+- Cuando una tarea requiera terminal, comprueba únicamente si la instancia conocida está activa o detenida y reutiliza esa misma. Antes de modificar el repositorio, verifica ruta, rama, estado y SHA según el protocolo. Esas verificaciones técnicas siguen siendo obligatorias y no constituyen una investigación de plan/cuotas.
+- El costo cero sigue siendo obligatorio: no agregues métodos de pago, no habilites consumo pagado, no aumentes presupuestos ni recursos, y no eludas límites. Si aparece una condición que pudiera generar cargos, detente y consulta a Vale.
+- Codespaces tiene tiempo de cómputo limitado. Planifica el trabajo antes de reanudarlo, prepara los comandos necesarios, evita búsquedas y lecturas repetidas, no ejecutes tareas redundantes y agrupa solo operaciones breves que sean seguras y dependan de resultados ya conocidos. No mantengas el entorno activo durante conversaciones, análisis o decisiones que no requieran terminal.
+- Mientras Vale interactúe con la terminal, entrega un solo comando breve por mensaje y espera la salida completa antes del siguiente. No encadenes pasos independientes ni hagas instalaciones, builds, servidores o escaneos que no sean necesarios para el alcance aprobado.
+- Al terminar cada sesión, revisa los cambios, registra la SALIDA append-only, confirma el SHA remoto real cuando se hayan guardado cambios y detén manualmente el Codespace. No dejes la instancia activa durante la conversación posterior.
+- **Informe obligatorio de recursos al cierre:** en cada SALIDA de una sesión que haya utilizado Codespaces, informa dos cifras separadas y basadas en indicadores verificables: (1) cuota de cómputo restante del período, expresada en core-hours y, si la interfaz la muestra, su equivalente de horas para la máquina de 2 núcleos; (2) almacenamiento de Codespaces restante de la cuota disponible, expresado en GB. Si también se puede consultar el espacio libre del disco de la instancia, regístralo aparte, sin confundirlo con la cuota de almacenamiento de la cuenta. Indica la fuente/indicador y el momento de consulta. Si un dato no está visible o no puede verificarse sin una investigación adicional no justificada, escribe «no disponible/no verificado» y explica brevemente; nunca lo estimes ni vuelvas a investigar el plan o la configuración solo para completar el campo.
+- Si no se utilizó Codespaces en la sesión, registra «No utilizado» y no actives la instancia para obtener cifras.
+- Al cerrar, comunica a Vale el estado del Codespace (detenido/activo/no accesible) y el informe de recursos anterior.**8. Bitácora y continuidad**
 - No empieces trabajo de la etapa sin una ENTRADA registrada. Si ya hay una ENTRADA abierta para este mismo proceso, continúa vinculándote a ella; no crees otra duplicada. Si el proceso anterior fue cerrado, bloqueado o interrumpido, registra una nueva ENTRADA que lo referencie.
 - Registra avances y una SALIDA al completar, bloquear o interrumpir el proceso. La SALIDA debe indicar lo que realmente ocurrió, archivos afectados, pruebas realizadas y no realizadas, riesgos, pendientes, rama y SHA remoto.
 - No declares una etapa completada sin criterios de salida y evidencia verificable. No avances a la siguiente etapa si la anterior no está cerrada.
@@ -1469,21 +1501,159 @@ Reconstruye el estado real desde la documentación, la bitácora y el repositori
 
 ## Objetivo y alcance de esta migración
 
-Migrar exclusivamente Calendario a la arquitectura modular aprobada, después del cierre verificado de Listas y Notas. Consulta CALENDARIO_SPEC.md y revisa las especificaciones de Tareas, Rutinas y Entretención únicamente para reconstruir sus relaciones con el calendario.
+Esta conversación es la **Migración 3A — Calendario: diagnóstico, inventario y diseño**. Calendario es uno de los módulos centrales de EnOrden: contiene más funciones y configuraciones que Listas o Notas y será un punto de conexión para múltiples módulos. Por eso se separa el análisis y diseño de la implementación: evita tomar decisiones de arquitectura con dependencias incompletas, reduce retrabajo y permite que el chat siguiente reciba un plan cerrado y verificable.
+
+**Incluido en 3A:**
+- Verificar los cierres de Listas y Notas y los requisitos previos reales de Calendario.
+- Leer `CALENDARIO_SPEC.md` y revisar el código actual completo que resulte pertinente.
+- Inventariar todas las vistas, pantallas, componentes, acciones, estados, configuraciones, preferencias, reglas, permisos, recordatorios, fechas, horas, recurrencias, filtros, categorías, navegación y casos límite que existan realmente.
+- Inventariar los datos: entidades, campos, IDs, relaciones, claves y formatos de persistencia, migraciones previas, carga/guardado, compatibilidad y comportamiento ante datos antiguos o incompletos.
+- Identificar dependencias entrantes y salientes con Inicio, Tareas, Rutinas, Entretención y cualquier otro módulo que el código o las especificaciones demuestren. Distinguir claramente eventos propios de Calendario de representaciones o eventos originados en otros módulos.
+- Elaborar una matriz de relaciones: módulo origen/consumidor, información intercambiada, operaciones permitidas, propiedad del dato, contrato actual o ausente y etapa futura en que se implementaría la conexión.
+- Identificar qué debe permanecer dentro de Calendario, qué podría exponerse mediante contratos y qué no debe migrarse todavía. No diseñar servicios compartidos genéricos ni adelantar infraestructura.
+- Diseñar el mapa de las seis capas (`ui/`, `application/`, `domain/`, `data/`, `contracts/`, `tests/`), proponer archivos concretos, límites, secuencia incremental, estrategia de compatibilidad y pruebas.
+- Registrar dudas funcionales, contradicciones documentales, riesgos y decisiones que realmente requieran a Vale.
+
+**Fuera de alcance de 3A:** modificar código de aplicación, mover/eliminar archivos funcionales, cambiar datos o persistencia, implementar contratos o integraciones, alterar otros módulos, rediseñar la interfaz, añadir funciones, instalar dependencias o iniciar la implementación. La salida de este chat es diagnóstico y plan; no código migrado.
+
+**Criterio de término de 3A:** diagnóstico sustentado en documentación y código real; inventario funcional y de datos; matriz de dependencias; propuesta de arquitectura por capas; lista de archivos y pasos previstos; riesgos y estrategia de preservación; plan de pruebas y criterios de cierre; preguntas puntuales que requieran decisión de Vale. Presentar el paquete a Vale y esperar su aprobación específica. No iniciar 3B automáticamente.
 
 ## Primera acción específica
 
-Verifica que la Migración 2 tenga SALIDA independiente y satisfactoria para Listas y para Notas, con sus SHA remotos confirmados. Si falta cualquiera de los dos cierres, no comiences Calendario.
+1. Verifica que Listas (MIG-0011) y Notas (MIG-0012) tengan SALIDA satisfactoria y SHA remoto confirmado. Si falta un cierre, detente y explica el bloqueo.
+2. Comprueba la ENTRADA/estado de Calendario y registra la ENTRADA de 3A antes de comenzar el diagnóstico, vinculándola a la Migración 3 y dejando explícito que esta subetapa no modifica código.
+3. Reconstruye el estado del repositorio y consulta `CALENDARIO_SPEC.md`, `ENORDEN_RULES.md`, las especificaciones arquitectónicas, la bitácora y el código actual. Revisa especificaciones de otros módulos solo para identificar relaciones reales.
+4. Entrega el diagnóstico y plan completo a Vale. No cambies código ni presentes la aprobación de la arquitectura general como aprobación de implementación.
 
-Diagnostica todas las vistas, componentes, estados, reglas, creación/edición/eliminación de eventos, fechas y horas, recordatorios, preferencias, permisos, persistencia, navegación y casos límite. Identifica cómo se representan los eventos que provienen de otros módulos y cómo se crean, actualizan y eliminan. Considera expresamente los eventos de Tareas, Rutinas y Entretención: no trates todos los eventos como si fueran propiedad exclusiva de Calendario ni rompas la relación con su módulo de origen.
-
-El único selector de hora oficial es **Reloj Rueda**. No reincorpores Reloj Analógico ni diseñes otro selector. Conserva claves, formatos, IDs, fechas, criterios temporales, relaciones, datos y comportamiento. No migres ni modifiques los módulos Tareas, Rutinas o Entretención; identifica y documenta contratos necesarios para sus migraciones posteriores.
-
-Presenta diagnóstico, mapa de dependencias, plan por capas, archivos previstos, riesgos, pruebas y criterios de cierre. Espera la aprobación específica de Vale antes de editar código.
+El selector de hora oficial es **Reloj Rueda**. Reloj Analógico está obsoleto: no lo reincorpores ni diseñes otro selector. El Selector de Fecha EnOrden también es el componente oficial para elegir fechas. Conserva formatos internos existentes cuando corresponda; las reglas de interfaz no autorizan transformar datos.
 
 ## Resultado que debes entregar en este chat
 
-Al cerrar o interrumpir la sesión, deja el registro correspondiente en MIGRACION_CHECKLIST.md y entrega a Vale un paquete de continuidad verificable. Indica claramente qué se hizo y qué no se hizo, sin presentar propuestas como cambios implementados. Señala el SHA remoto real, el estado de Codespaces y una única siguiente acción concreta.
+Cierra 3A con una SALIDA propia que indique el diagnóstico realizado, documentos y archivos inspeccionados, inventarios y matriz de dependencias, plan propuesto, riesgos, preguntas pendientes y confirmación explícita de que no se modificó código. Entrega a Vale el paquete completo para decidir si aprueba 3B. Indica SHA remoto real, estado de Codespaces y recursos restantes según la regla de informe obligatorio. Si no utilizaste Codespaces, registra «No utilizado».
+```
+
+#### 12.3B. Migración 3B — Calendario: implementación y validación
+
+```text
+¡Hola, Vale! 😊 Vamos a continuar con EnOrden.
+
+## Contexto del proyecto
+
+EnOrden es una aplicación de organización del hogar que Vale está desarrollando. Estamos realizando una migración progresiva desde la implementación actual hacia una arquitectura modular por capas. El propósito es ordenar técnicamente la aplicación y preparar su evolución sin perder lo que ya funciona. No estamos creando una aplicación nueva ni haciendo una reescritura total: la versión web debe seguir operativa durante todo el proceso.
+
+Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Actúa como asistente técnico responsable del análisis, planificación, implementación autorizada, pruebas y documentación de esa etapa. Trabaja en coordinación con Vale, explicando los pasos con claridad y sin pedir aprobaciones innecesarias para decisiones técnicas pequeñas que ya estén dentro del alcance aprobado.
+
+## Reglas generales obligatorias
+
+**1. Repositorio y ramas**
+- Repositorio: ValaBorelli/Enorden.
+- Rama de trabajo exclusiva: EnOrden-Desarrollo.
+- main es la rama protegida. No la modifiques, fusiones, publiques ni sincronices sin autorización expresa y específica de Vale.
+- No hagas force push, no reescribas historial y no descartes cambios de otras personas.
+- No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
+
+**2. Lectura y verificación antes de trabajar**
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+- La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
+- Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
+- Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
+- Si el repositorio y la bitácora no coinciden, detente, investiga la diferencia y reconcilia el estado antes de continuar. No supongas que una etapa está cerrada solo porque un chat anterior lo afirmó.
+
+**3. Arquitectura técnica acordada**
+La guía tecnológica aprobada contempla JavaScript modular con módulos ES nativos, HTML y CSS sin framework visual, Vite, npm, composición manual de dependencias, contratos documentados con JSDoc y CSS organizado por módulo y estilos compartidos.
+Cada módulo conserva seis capas: ui/, application/, domain/, data/, contracts/ y tests/. Las áreas transversales se organizan según sus responsabilidades en app/, shared/, infrastructure/providers/, platform/ y styles/.
+Esta base tecnológica es una referencia para migrar progresivamente. Su aprobación NO autoriza una migración masiva, una reescritura del monolito, extracción anticipada de módulos ni cambios fuera de la etapa aprobada. La existencia de una carpeta no significa que su capa esté implementada; no crees contenido vacío o abstracciones sin una responsabilidad real.
+
+**4. Alcance, aprobación y autonomía**
+- Trabaja únicamente en la migración indicada en este mensaje. No adelantes módulos ni modifiques navegación global, otros módulos o funcionalidades ajenas al alcance.
+- Primero reconstruye el estado real, diagnostica el código y presenta un plan concreto: funcionalidades y dependencias afectadas, capas y archivos previstos, datos/persistencia, riesgos, estrategia de preservación, pruebas y criterios de salida.
+- Espera la aprobación específica de Vale sobre el alcance y plan de esta etapa antes de modificar código. La aprobación general de la arquitectura, de la secuencia o de las reglas de trabajo no reemplaza esta autorización.
+- Una vez aprobado el alcance, tienes autonomía para resolver detalles técnicos reversibles dentro de él, corregir errores de implementación y organizar tareas relacionadas. No consultes cada pequeño cambio de archivo.
+- Detente y consulta a Vale si la solución exige cambiar reglas de negocio, interfaz, diseño, flujos, permisos, comportamiento, datos, preferencias, configuraciones o integraciones; ampliar el alcance; afectar otro módulo; cambiar claves o formatos de persistencia; añadir dependencias, frameworks, tecnologías, proveedores o servicios; o asumir un riesgo relevante de pérdida de datos o regresión.
+- No simplifiques, elimines ni cambies funcionalidades para facilitar la migración. No aproveches esta etapa para agregar funciones o hacer rediseños.
+
+
+
+**Regla prioritaria: ejecutar el plan aprobado, sin reabrir la planificación**
+- El plan maestro, la secuencia de migraciones, la arquitectura técnica y las decisiones registradas como aprobadas por Vale son instrucciones vigentes. El objetivo, alcance y exclusiones de este mensaje, junto con las especificaciones aprobadas, constituyen el marco de trabajo de esta migración.
+- Tu responsabilidad es ejecutar ese plan, no volver a diseñarlo. No repitas diagnósticos generales ya realizados, no propongas nuevas etapas, arquitecturas, herramientas, proveedores, dependencias, alternativas ni cambios de método por iniciativa propia. No conviertas decisiones ya resueltas en nuevas preguntas.
+- Al comenzar, verifica únicamente el estado real, los requisitos previos y los pendientes concretos de esta migración. Registra o continúa la ENTRADA correspondiente y retoma desde el último punto verificable.
+- Si no existe un impedimento real, avanza directamente con la implementación incremental dentro del alcance aprobado. No presentes otro plan para aprobación ni esperes una aprobación duplicada de decisiones ya autorizadas. Tienes autonomía para resolver los detalles técnicos necesarios que no alteren el comportamiento ni amplíen el alcance.
+- Consulta a Vale únicamente ante una contradicción real con una decisión aprobada, un bloqueo técnico que impida continuar, un riesgo relevante para datos o seguridad, o cuando sea imprescindible cambiar comportamiento, interfaz, reglas, persistencia, permisos, integraciones, alcance o incorporar tecnología/dependencias no aprobadas.
+- Si aparece un bloqueo, describe la evidencia y su impacto, registra el estado y continúa solo con tareas del alcance que no dependan de ese bloqueo. No inventes una vía alternativa ni agregues herramientas para sortearlo.
+- Las autorizaciones especiales que este mensaje mantiene expresamente (por ejemplo, crear/reanudar Codespaces bajo el preflight y autorización requeridos, o publicar/modificar `main` en la etapa final) siguen vigentes. Esta regla no las elimina ni las amplía.
+
+**5. Preservación obligatoria**
+Conserva el comportamiento existente, todas las funciones, pantallas, flujos, datos, IDs y relaciones, claves y formatos de almacenamiento, preferencias, configuraciones, permisos, recursos, activos e integraciones que correspondan. Mantén la compatibilidad web.
+- No cambies claves o formatos de localStorage ni migres, borres, reinicialices o transformes datos sin una estrategia específica presentada y aprobada por Vale.
+- No elimines código antiguo hasta verificar que su reemplazo conserva sus funciones y dependencias.
+- Si detectas una contradicción entre el código y una decisión funcional documentada y aprobada, documéntala y respeta el alcance de esta etapa; no corrijas áreas ajenas por iniciativa propia.
+
+**6. Dependencias, servicios y seguridad**
+No instales ni incorpores dependencias, herramientas, extensiones, frameworks, servicios externos, proveedores o APIs sin autorización. No cambies endpoints, credenciales, esquemas ni proveedores sin aprobación.
+No expongas tokens, claves, credenciales ni datos personales en código, commits, capturas o registros. No transmitas información personal a servicios externos sin autorización. Valida entradas, evita inyección o ejecución de contenido no confiable y respeta los límites de permisos. Distingue la seguridad local del dispositivo de la autenticación y autorización reales del servidor.
+
+**7. GitHub Codespaces: costo cero, continuidad y uso eficiente**
+- Reutiliza exclusivamente la instancia existente de Codespaces de ValaBorelli/Enorden. No investigues otra vez si existe, no crees instancias duplicadas y no cambies máquina, recursos, configuración, facturación ni presupuesto.
+- No repitas investigaciones del plan GitHub Free, cuotas, core-hours, almacenamiento, método de pago, límites de gasto, tipo de máquina, RAM, disco ni configuración que ya están documentadas en ENORDEN_RULES.md, DOC-0001 y esta bitácora. Tampoco pidas a Vale que vuelva a entregar esos datos.
+- Solo revisa un dato de ese tipo si Vale lo solicita expresamente, aparece un error pertinente, se detecta un cambio real o una tarea concreta exige confirmar una cifra variable. Investiga únicamente el dato afectado; no repitas una auditoría general.
+- Cuando una tarea requiera terminal, comprueba únicamente si la instancia conocida está activa o detenida y reutiliza esa misma. Antes de modificar el repositorio, verifica ruta, rama, estado y SHA según el protocolo. Esas verificaciones técnicas siguen siendo obligatorias y no constituyen una investigación de plan/cuotas.
+- El costo cero sigue siendo obligatorio: no agregues métodos de pago, no habilites consumo pagado, no aumentes presupuestos ni recursos, y no eludas límites. Si aparece una condición que pudiera generar cargos, detente y consulta a Vale.
+- Codespaces tiene tiempo de cómputo limitado. Planifica el trabajo antes de reanudarlo, prepara los comandos necesarios, evita búsquedas y lecturas repetidas, no ejecutes tareas redundantes y agrupa solo operaciones breves que sean seguras y dependan de resultados ya conocidos. No mantengas el entorno activo durante conversaciones, análisis o decisiones que no requieran terminal.
+- Mientras Vale interactúe con la terminal, entrega un solo comando breve por mensaje y espera la salida completa antes del siguiente. No encadenes pasos independientes ni hagas instalaciones, builds, servidores o escaneos que no sean necesarios para el alcance aprobado.
+- Al terminar cada sesión, revisa los cambios, registra la SALIDA append-only, confirma el SHA remoto real cuando se hayan guardado cambios y detén manualmente el Codespace. No dejes la instancia activa durante la conversación posterior.
+- **Informe obligatorio de recursos al cierre:** en cada SALIDA de una sesión que haya utilizado Codespaces, informa dos cifras separadas y basadas en indicadores verificables: (1) cuota de cómputo restante del período, expresada en core-hours y, si la interfaz la muestra, su equivalente de horas para la máquina de 2 núcleos; (2) almacenamiento de Codespaces restante de la cuota disponible, expresado en GB. Si también se puede consultar el espacio libre del disco de la instancia, regístralo aparte, sin confundirlo con la cuota de almacenamiento de la cuenta. Indica la fuente/indicador y el momento de consulta. Si un dato no está visible o no puede verificarse sin una investigación adicional no justificada, escribe «no disponible/no verificado» y explica brevemente; nunca lo estimes ni vuelvas a investigar el plan o la configuración solo para completar el campo.
+- Si no se utilizó Codespaces en la sesión, registra «No utilizado» y no actives la instancia para obtener cifras.
+- Al cerrar, comunica a Vale el estado del Codespace (detenido/activo/no accesible) y el informe de recursos anterior.**8. Bitácora y continuidad**
+- No empieces trabajo de la etapa sin una ENTRADA registrada. Si ya hay una ENTRADA abierta para este mismo proceso, continúa vinculándote a ella; no crees otra duplicada. Si el proceso anterior fue cerrado, bloqueado o interrumpido, registra una nueva ENTRADA que lo referencie.
+- Registra avances y una SALIDA al completar, bloquear o interrumpir el proceso. La SALIDA debe indicar lo que realmente ocurrió, archivos afectados, pruebas realizadas y no realizadas, riesgos, pendientes, rama y SHA remoto.
+- No declares una etapa completada sin criterios de salida y evidencia verificable. No avances a la siguiente etapa si la anterior no está cerrada.
+- Al finalizar cada sesión entrega un paquete de continuidad: migración e ID, estado, último SHA remoto confirmado, trabajo terminado, pendientes, pruebas y resultados, decisiones aprobadas, decisiones que requieran a Vale, siguiente acción concreta, riesgos y estado de Codespaces.
+
+**9. Calidad y veracidad**
+Define pruebas según las funciones reales y el alcance aprobado. Cuando corresponda, comprueba creación, lectura, edición, eliminación, persistencia tras recarga, estados, permisos, preferencias, casos límite, errores e integraciones.
+Revisa imports, dependencias, ciclos, consola, carga de recursos y funcionamiento web. Revisa Netlify Deploy Preview y vistas de escritorio/móvil cuando estén disponibles y correspondan.
+Usa datos ficticios cuando sea posible. No instales herramientas de prueba sin aprobación. Registra exactamente qué pruebas se ejecutaron, cuáles no y por qué. Nunca afirmes que una prueba, compilación, revisión visual o despliegue ocurrió si no se realizó.
+Una regresión crítica, vulnerabilidad relevante o riesgo grave de pérdida/corrupción de datos bloquea el cierre hasta resolverlo o acordar expresamente su tratamiento con Vale.
+
+## Cómo comenzar
+
+Reconstruye el estado real desde la documentación, la bitácora y el repositorio; verifica los requisitos previos y registra o actualiza la ENTRADA correspondiente. Realiza solo el diagnóstico focalizado necesario para confirmar el punto de continuación y detectar bloqueos. El alcance y el plan de esta migración ya están definidos y aprobados en la planificación y en este mensaje: ejecútalos directamente, sin volver a presentar un plan general ni pedir una aprobación duplicada. Detente únicamente ante una de las excepciones reales indicadas en la regla prioritaria.
+
+## Objetivo y alcance de esta migración
+
+Esta conversación es la **Migración 3B — Calendario: implementación incremental y validación**. Es la continuación de 3A, que tuvo como único objetivo diagnosticar, inventariar y diseñar. La división existe porque Calendario es un módulo central, de mayor complejidad y con dependencias transversales: primero se necesitaba comprender y documentar sus responsabilidades y relaciones; ahora se implementa sobre un plan aprobado, evitando mezclar descubrimiento con cambios de código.
+
+**Condición obligatoria de inicio:** debe existir la SALIDA de 3A y Vale debe haber aprobado expresamente el diagnóstico y el plan específico de implementación. Verifica esa aprobación y el SHA/estado de la rama. Si no existe, o si el plan no está aprobado, no modifiques código: entrega el motivo y detente.
+
+**Incluido en 3B:**
+- Ejecutar únicamente el plan de 3A aprobado por Vale, respetando su orden, límites, archivos y criterios.
+- Migrar Calendario de forma incremental a las seis capas: `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`.
+- Realizar adaptaciones mínimas de composición/arranque estrictamente necesarias para conectar Calendario, sin cambios ajenos al módulo.
+- Preservar íntegramente funciones, vistas, configuraciones, preferencias, datos, IDs, relaciones, claves y formatos de almacenamiento, permisos, recordatorios, fechas, horas, recursos e integraciones existentes.
+- Mantener compatibilidad web y el comportamiento de los módulos consumidores/origen. Implementar solo los contratos e interfaces aprobados; las conexiones que dependen de migraciones futuras deben quedar documentadas, no anticipadas.
+- Crear/actualizar pruebas dentro de las herramientas ya disponibles, sin añadir dependencias o frameworks no autorizados.
+- Ejecutar pruebas de módulo, persistencia, compatibilidad, relaciones permitidas, regresión y revisión visual aplicables; registrar resultados reales y limitaciones.
+- Documentar archivos, decisiones, pruebas, pendientes y evidencia en la SALIDA de 3B.
+
+**Fuera de alcance de 3B:** migrar Tareas, Rutinas, Entretención u otros módulos; rehacer navegación global; modificar reglas funcionales, configuraciones o diseño no incluidos en el plan aprobado; cambiar claves, formatos o datos sin estrategia aprobada; crear servicios compartidos anticipadamente; instalar dependencias, proveedores, APIs o servicios; publicar, desplegar, crear PR, fusionar o modificar `main`.
+
+**Cualquier diferencia entre el plan aprobado y lo que revela el código real** que implique ampliar alcance, alterar comportamiento, tocar otro módulo, cambiar persistencia o asumir riesgo relevante debe detenerse y consultarse con Vale antes de ejecutarse. No improvises una solución fuera del plan.
+
+**Criterio de término de 3B:** implementación del alcance aprobado, pruebas aplicables ejecutadas y registradas, preservación de datos/funciones comprobada, ausencia de regresiones críticas conocidas, revisión visual cuando corresponda, diff limitado, cambios confirmados en `EnOrden-Desarrollo`, SHA remoto verificado y SALIDA completa. Si faltan pruebas o criterios, declarar parcial/bloqueado, no completado.
+
+## Primera acción específica
+
+1. Lee la SALIDA de 3A y localiza la aprobación explícita de Vale al plan de implementación. Si no existe, detente.
+2. Verifica que la rama `EnOrden-Desarrollo` contiene el SHA de cierre de 3A y la aprobación/documentación correspondiente, y que Listas y Notas siguen cerradas.
+3. Registra una ENTRADA propia para 3B que referencie 3A, su SHA, la aprobación de Vale y el plan exacto autorizado.
+4. Revisa únicamente los archivos y tareas del plan aprobado y comienza la implementación incremental, verificando cada tramo antes de continuar.
+
+Mantén **Reloj Rueda** como único selector de hora y **Selector de Fecha EnOrden** como selector oficial de fecha. No reincorpores Reloj Analógico. No modifiques Tareas, Rutinas ni Entretención: prepara únicamente los contratos acordados para futuras integraciones cuando estén expresamente dentro del plan aprobado.
+
+## Resultado que debes entregar en este chat
+
+Cierra 3B con una SALIDA propia y evidencia de cada criterio: cambios y archivos, pruebas ejecutadas/no ejecutadas, revisión visual, compatibilidad y persistencia, riesgos y pendientes, commit/SHA local y remoto, rama y estado de sincronización. No declares Calendario completado si quedan criterios sin verificar. Entrega a Vale el paquete de continuidad y la siguiente acción concreta. Informa estado de Codespaces y cuota de cómputo y almacenamiento restantes según la regla obligatoria; si no se usó Codespaces, registra «No utilizado».
 ```
 
 #### 12.4. Migración 4 — Tareas + subsistema Compartidos
@@ -3080,6 +3250,20 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Estado: regla permanente incorporada; se conservan las verificaciones de seguridad del repositorio y se eliminan únicamente las investigaciones redundantes de rutina.
 
 
+
+#### ACLARACIÓN Y AMPLIACIÓN — DOC-0001 — Informe de recursos Codespaces al cierre
+
+- Fecha: 2026-12-03.
+- Motivo: Vale solicita que, además de no repetir auditorías de plan/configuración/cuotas ya documentadas, cada sesión que utilice Codespaces termine informando dos datos verificables y registrándolos en la bitácora: tiempo de cómputo restante y almacenamiento restante.
+- Regla aclarada: queda prohibido repetir por rutina investigaciones sobre existencia del Codespace, plan GitHub, cuota, core-hours, almacenamiento, facturación, método de pago, máquina, RAM, disco o presupuestos ya documentados. Solo se revisará el dato concreto cuando Vale lo pida, exista un error pertinente, se detecte un cambio real o una tarea requiera confirmar un valor variable. No se reabre una auditoría completa por una duda puntual.
+- Verificaciones que permanecen obligatorias: al requerir terminal, comprobar si la instancia conocida está activa o detenida; antes de modificar el repositorio, verificar ruta, rama, estado y SHA. Estas verificaciones no se consideran auditorías de plan o cuota.
+- Nuevo requisito de cierre: cada SALIDA de sesión que haya utilizado Codespaces debe registrar (1) cuota de cómputo restante del período en core-hours y equivalente en horas para la máquina de 2 núcleos si se muestra; (2) almacenamiento de Codespaces restante en GB. Debe indicar fuente/indicador y momento de consulta. Si está disponible, registrar aparte el espacio libre del disco de la instancia, sin confundirlo con la cuota de almacenamiento de la cuenta.
+- No se debe activar Codespaces ni realizar una investigación adicional solo para obtener esas cifras. Si un indicador no está disponible o no puede verificarse dentro del trabajo ya previsto, registrar «no disponible/no verificado» y el motivo. Nunca estimar, extrapolar ni inventar cifras.
+- Si Codespaces no se utilizó durante la sesión, registrar «No utilizado» y no activarlo para obtener datos.
+- El estado activo/detenido al cierre también debe comunicarse a Vale. Mantener la obligación de detener manualmente la instancia al terminar el trabajo.
+- Archivos autorizados: `ENORDEN_RULES.md` y `MIGRACION_CHECKLIST.md`.
+- No se modifica código de aplicación, configuración de Codespaces, facturación, cuotas, rama `main`, ni se crea PR/deploy.
+- Estado: aclaración incorporada en las reglas operativas y en las plantillas de SALIDA.
 
 #### ENTRADA — MIG-0012 — Diagnóstico y migración del módulo Notas
 
