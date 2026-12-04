@@ -1,6 +1,14 @@
 export function createCalendarUseCases(repository, now = () => new Date()) {
   if (!repository) throw new TypeError('Se requiere el repositorio de Calendario.');
 
+  const deleteCountdown = (eventId, currentCountdowns = repository.loadCountdowns()) => {
+    const next = currentCountdowns.filter(
+      (item) => String(item.eventId) !== String(eventId),
+    );
+    repository.saveCountdowns(next);
+    return next;
+  };
+
   return {
     loadEvents() {
       return repository.loadEvents();
@@ -34,16 +42,8 @@ export function createCalendarUseCases(repository, now = () => new Date()) {
       return next;
     },
 
-    deleteCountdown(eventId, currentCountdowns = repository.loadCountdowns()) {
-      const next = currentCountdowns.filter(
-        (item) => String(item.eventId) !== String(eventId),
-      );
-      repository.saveCountdowns(next);
-      return next;
-    },
+    deleteCountdown,
 
-    deleteCountdownsForEvent(eventId, currentCountdowns = repository.loadCountdowns()) {
-      return this.deleteCountdown(eventId, currentCountdowns);
-    },
+    deleteCountdownsForEvent: deleteCountdown,
   };
 }
