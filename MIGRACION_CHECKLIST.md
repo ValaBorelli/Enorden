@@ -3354,3 +3354,24 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - `main` no fue modificada; no se creó PR, merge ni deploy.
 - Verificación final: ambos archivos fueron releídos en `EnOrden-Desarrollo`; se confirmó la presencia de 12.3A/12.3B, la separación de diagnóstico e implementación, la aprobación obligatoria entre chats, la corrección DOC-0001, el informe de recursos y la plantilla SALIDA. Los blobs finales fueron verificados. Commit final de checklist: `85761790aa4f11aa39311c674e1cee8e642a30bf`; commit de reglas: `c7089ea29ee6c570ee5e8eceec2884af00d10b42`.
 - Estado: COMPLETADO; `main` intacta.
+
+
+#### ENTRADA — MIG-0013 — Migración 3A: Calendario — diagnóstico, inventario y diseño
+
+- Fecha y hora: 2026-12-04 (America/Santiago, UTC-03:00).
+- Etapa / módulo: Etapa 4, módulo n.º 3 — Calendario; subetapa 3A.
+- Objetivo: reconstruir el estado real de Calendario desde documentación y código; inventariar funciones, datos, persistencia, dependencias y riesgos; diseñar el plan incremental por las seis capas para su eventual implementación en 3B.
+- Motivo: Calendario es un módulo central y transversal. El diagnóstico y diseño se separan de la implementación para establecer propiedad de datos, límites y contratos antes de modificar código.
+- Alcance incluido: verificar los cierres de MIG-0011 (Listas) y MIG-0012 (Notas); leer las reglas, especificaciones arquitectónicas y CALENDARIO_SPEC.md; inspeccionar el código actual pertinente y las especificaciones de módulos relacionados; inventariar vistas, acciones, estados, configuraciones, preferencias, reglas, permisos, recordatorios, fechas, horas, recurrencias, filtros, categorías, datos, IDs, relaciones, claves, formatos, carga/guardado y compatibilidad; construir matriz de dependencias entrantes/salientes y propiedad del dato; proponer límites, contratos, archivos, secuencia, preservación, riesgos, pruebas y criterios de salida para 3B.
+- Fuera de alcance absoluto: modificar código de aplicación; crear, mover o eliminar archivos funcionales; alterar datos o persistencia; implementar contratos o integraciones; cambiar navegación, interfaz, diseño o reglas; modificar otros módulos; añadir funciones, dependencias, herramientas, servicios o proveedores; activar Codespaces sin necesidad de terminal; modificar main; crear PR, desplegar o publicar.
+- Reglas funcionales fijadas: Selector de hora oficial = Reloj Rueda; Reloj Analógico está obsoleto y no debe reincorporarse. Selector de Fecha EnOrden es el componente oficial. Los formatos internos existentes se conservan.
+- Requisitos previos verificados: MIG-0011 — Listas — SALIDA satisfactoria y verificación final con SHA remoto `c8caf676e9cf822e619529fff8a93822e52db8c1`; MIG-0012 — Notas — SALIDA satisfactoria y verificación final con SHA remoto `36df96b3eeb51f812a912ce19d6ed5e424bf23d1`. Ambos cierres están incluidos en el historial de la rama actual.
+- Rama y SHA remoto inicial: `EnOrden-Desarrollo` — `e3bd6060de633c0b2a5710445409f51683b9c8a7`.
+- Archivos/carpetas previstos para inspección: `CALENDARIO_SPEC.md`, `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, `MIGRACION_CHECKLIST.md`, `index.html`, `src/app/main.js`, árbol de `src/modules/` y especificaciones/código de módulos que demuestren relaciones reales.
+- Riesgos iniciales: acoplamiento histórico de eventos y fechas a estado global/guardado compartido; efectos colaterales en Inicio y otros módulos; pérdida o alteración de recurrencias, zonas horarias, horas, recordatorios, IDs o datos antiguos/incompletos; duplicación de eventos de otros módulos; contratos no definidos o propiedad ambigua del dato.
+- Codespaces: no utilizado para registrar esta entrada. No se reanudó ni se activó. Se utilizará solo si la inspección concreta exige terminal y siguiendo el protocolo vigente.
+- Resultado esperado: diagnóstico sustentado en documentación y código real; inventario funcional y de datos; matriz de dependencias y propiedad; propuesta de arquitectura por seis capas, archivos y secuencia; estrategia de compatibilidad/preservación; riesgos, pruebas, criterios de cierre y preguntas puntuales para Vale.
+- Criterio de salida: paquete 3A completo, SALIDA append-only y SHA remoto verificado; ninguna modificación de código; presentar el plan a Vale y esperar aprobación específica antes de iniciar 3B.
+- Aprobación: Vale autoriza expresamente el diagnóstico y diseño 3A mediante el mensaje de inicio de esta conversación. Esta autorización no incluye implementación.
+- Estado: EN CURSO — entrada registrada; diagnóstico pendiente.
+
