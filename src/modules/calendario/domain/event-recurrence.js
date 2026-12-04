@@ -30,12 +30,17 @@ export function eventOccursOn(event, date) {
   ].join('-');
 
   if (compareCalendarDates(targetKey, event.date) < 0) return false;
-  if (!hasDateReachedSeriesLimit(event, targetKey)) return false;
+  const repeat = event.repeat || 'none';
+  if (repeat === 'none') {
+    const effectiveEnd = getOccurrenceEndDate(event, event.date) || event.date;
+    if (compareCalendarDates(targetKey, effectiveEnd) > 0) return false;
+  } else if (!hasDateReachedSeriesLimit(event, targetKey)) {
+    return false;
+  }
   if (Array.isArray(event.excludedDates) && event.excludedDates.includes(targetKey)) {
     return false;
   }
 
-  const repeat = event.repeat || 'none';
   if (repeat === 'none') return true;
 
   const diff = differenceInCalendarDays(event.date, targetKey);
