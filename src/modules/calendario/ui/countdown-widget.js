@@ -17,7 +17,7 @@ export function renderCountdownWidgets(countdowns) {
         + (days === 0 ? '¡Es hoy!' : days + ' ' + (days === 1 ? 'día' : 'días'))
         + '</div>'
         + '<div class="countdown-caption">'
-        + target.toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })
+        + target.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })
         + '</div></button>';
     }).join('')
     + '</section>';
