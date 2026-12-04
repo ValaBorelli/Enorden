@@ -3350,6 +3350,7 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - `MIGRACION_CHECKLIST.md`: Etapa 4 ampliada con el plan detallado 3A/3B; mensajes oficiales 12.3A y 12.3B incorporados; razón de la división y límites de inicio/término documentados; regla 11.2 antigua corregida para que DOC-0001 prevalezca; protocolo Codespaces y plantilla SALIDA actualizados; aclaración DOC-0001 agregada sin borrar su registro histórico.
 - No se modificó código de aplicación, no se utilizó Codespaces, no se ejecutaron builds ni pruebas de aplicación. El informe de recursos de Codespaces es «No utilizado»; la instancia no se activó para esta tarea.
 - Commit de actualización de `ENORDEN_RULES.md`: `c7089ea29ee6c570ee5e8eceec2884af00d10b42`.
-- Commit de actualización de `MIGRACION_CHECKLIST.md`: se confirmará mediante la lectura posterior del ref.
+- Commit final de actualización de `MIGRACION_CHECKLIST.md`: `85761790aa4f11aa39311c674e1cee8e642a30bf` (incluye la corrección final de los límites de inicio y aprobación entre 3A y 3B).
 - `main` no fue modificada; no se creó PR, merge ni deploy.
-- Estado: documentación actualizada; pendiente verificación final de ambos archivos y SHA remoto.
+- Verificación final: ambos archivos fueron releídos en `EnOrden-Desarrollo`; se confirmó la presencia de 12.3A/12.3B, la separación de diagnóstico e implementación, la aprobación obligatoria entre chats, la corrección DOC-0001, el informe de recursos y la plantilla SALIDA. Los blobs finales fueron verificados. Commit final de checklist: `85761790aa4f11aa39311c674e1cee8e642a30bf`; commit de reglas: `c7089ea29ee6c570ee5e8eceec2884af00d10b42`.
+- Estado: COMPLETADO; `main` intacta.
