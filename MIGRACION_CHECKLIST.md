@@ -3411,3 +3411,28 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Siguiente acción: Vale revisa el paquete 3A, responde las decisiones funcionales pendientes y, si está de acuerdo, otorga aprobación específica del alcance de 3B. No iniciar implementación antes de esa autorización.
 - Estado final: MIG-0013 — 3A completada como diagnóstico y diseño. MIG-0013 no autoriza 3B.
 
+
+#### ENTRADA — MIG-0013 — Addendum A: decisiones funcionales y precisión del diseño de Calendario
+
+- Fecha: 2026-12-04.
+- Referencia: MIG-0013 — Migración 3A, SALIDA de diagnóstico y diseño ya cerrada.
+- Motivo: Vale respondió expresamente las tres decisiones pendientes y solicitó incorporarlas al diseño y documentación de 3A, sin autorizar cambios de código ni el inicio de 3B.
+- Rama: `EnOrden-Desarrollo`; SHA remoto al iniciar el addendum: `e767b8a155fae7ca288ea8badd812023913a708c`.
+- Alcance autorizado: actualizar documentación funcional de Calendario y la bitácora para reflejar las decisiones; definir el modelo temporal de eventos nocturnos y el contrato futuro Calendario→Notas. No modificar código, datos, persistencia en ejecución, ni archivos de Notas u otros módulos.
+- Decisiones confirmadas por Vale: (1) eventos Personal y Familiar permanecen visibles juntos, sin filtros ni permisos nuevos durante esta migración; (2) si un evento comienza antes de medianoche y termina después, su término corresponde al día calendario siguiente; (3) se conserva como idea futura la creación automática de una nota al crear un aniversario, sin implementación ni simulación en esta migración.
+- Estado inicial: la SALIDA anterior de MIG-0013 contenía estas tres preguntas como pendientes. Este addendum las resuelve y sustituye ese estado pendiente para el diseño definitivo de 3A.
+
+#### SALIDA — MIG-0013 — Addendum A: decisiones incorporadas al diseño
+
+- Estado: COMPLETADO — actualización documental; 3A queda con diseño definitivo pendiente de revisión final de Vale. No autoriza 3B.
+- Decisión Personal/Familiar: se conserva la visualización conjunta actual; no se agregan filtros, permisos ni cambios de interfaz. Se elimina esta pregunta de la lista de decisiones pendientes.
+- Regla de medianoche: en eventos sin repetición, si `endDate` coincide con `date` y `endTime` es estrictamente menor que `time`, se avanza `endDate` un día usando la clave y formato existentes. Si el usuario selecciona explícitamente una fecha final posterior, prevalece esa fecha y no se suma otro día. En eventos recurrentes, `endDate` sigue siendo el límite inclusivo de la serie; el día final de cada ocurrencia se deriva de su propia fecha de inicio y horas, sin modificar el límite de la serie. Horas iguales no significan automáticamente 24 horas. Eventos de todo el día quedan excluidos. No se añade una clave `endDayOffset` ni se cambia el esquema de almacenamiento. El cálculo debe resolver cambios de mes/año y utilizar fechas locales.
+- Contrato futuro Calendario→Notas: al guardar correctamente un aniversario, Calendario podrá emitir mediante su contrato público el evento `calendar.anniversary.created`, con payload mínimo propuesto `eventId`, `title`, `date` (`YYYY-MM-DD`) y `source: "calendar"`. `eventId` funcionará como clave de idempotencia. Notas será dueño de crear y persistir su nota por medio de su propia API/contrato; Calendario no escribirá en su almacenamiento ni importará su implementación. La creación solo se considerará exitosa tras confirmación de Notas. Actualizaciones, eliminación, reintentos/errores y plantilla de la nota quedan por especificar y aprobar en una futura etapa. El contrato se declara futuro/no disponible hasta entonces. No se modifica `NOTAS_SPEC.md` ni código de Notas.
+- Documentación modificada: `CALENDARIO_SPEC.md` (secciones nuevas 11, «Eventos que cruzan la medianoche», y 12, «Integración futura entre Aniversarios y Notas (no implementada)») y `MIGRACION_CHECKLIST.md` (este addendum append-only). No se modificó ningún archivo de aplicación, datos, configuración ni especificación de otro módulo.
+- Verificaciones: se comprobó la rama remota antes de actualizar, la existencia de la SALIDA MIG-0013 y el contenido actual de `CALENDARIO_SPEC.md`. Se actualizaron los documentos mediante GitHub Contents API. No se ejecutaron pruebas, build, servidor ni revisión visual, porque no hubo cambios de código y continúan fuera de 3A.
+- Riesgo/compatibilidad: el modelo propuesto evita una nueva clave persistida. La implementación deberá tratar con cuidado la diferencia entre fecha final de un evento no recurrente y límite de una serie recurrente; no debe alterar registros históricos ni transformar fechas existentes de forma masiva. La semántica de igualdad de horas queda sin inferencia de 24 horas.
+- Codespaces: No utilizado. No se activó la instancia. Estado activo/detenido no consultado. Cuota y almacenamiento: No disponible/no verificado; no se investigaron ni estimaron, ya que Codespaces no se utilizó.
+- GitHub: sin PR, merge, deploy ni publicación. `main` no fue modificada.
+- Siguiente acción: entregar a Vale el diseño definitivo actualizado para revisión. Esperar su aprobación expresa y específica antes de iniciar 3B.
+- Estado final: MIG-0013 — 3A diagnóstico y diseño actualizados con las decisiones de Vale. Implementación 3B NO autorizada.
+
