@@ -1,0 +1,1 @@
+export const NOTAS_MODULE_CONTRACT = ['render','openNoteEditor','openNoteCorrection','closeNoteEditor','saveNoteEditor','startNoteDrag','moveNoteDrag','endNoteDrag','openNotesTrash','closeNotesTrash','restoreNote','requestEmptyNotesTrash','cancelEmptyNotesTrash','confirmEmptyNotesTrash','persist'];

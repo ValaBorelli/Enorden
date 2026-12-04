@@ -3103,3 +3103,30 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Aprobación de Vale: autorización de diagnóstico y registro de esta entrada; implementación de Notas aún requiere aprobación específica del diagnóstico y plan.
 - Método documental: actualización de `MIGRACION_CHECKLIST.md` mediante GitHub Contents API en `EnOrden-Desarrollo`; no equivale a un git push desde Codespaces.
 - Estado: EN CURSO — diagnóstico en preparación; sin cambios de código de aplicación.
+
+
+#### SALIDA — MIG-0012 — Diagnóstico y migración del módulo Notas
+
+- Fecha de cierre técnico: 2026-12-03.
+- Entrada relacionada: MIG-0012.
+- Estado: IMPLEMENTACIÓN COMPLETADA; pendiente commit, push y verificación final.
+- Aclaración de trazabilidad: la ENTRADA MIG-0012 se incorporó inicialmente durante la fase de diagnóstico. La implementación y las pruebas descritas en esta SALIDA ocurrieron después, con las autorizaciones específicas de Vale. Se conserva íntegra la entrada histórica; este registro documenta la ampliación efectiva del trabajo.
+- Resultado: Notas fue extraído del monolito hacia `src/modules/notas/`, organizado en `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`. Se mantuvo la integración mínima necesaria con el arranque de la aplicación y la navegación existente.
+- Archivos nuevos: `.gitignore`; `src/modules/notas/domain/notes.js`; `src/modules/notas/data/local-notes-repository.js`; `src/modules/notas/application/notes-use-cases.js`; `src/modules/notas/contracts/notas-contract.js`; `src/modules/notas/tests/notes.test.js`; `src/modules/notas/ui/notes.css`; `src/modules/notas/ui/render-notes.js`; `src/modules/notas/index.js`.
+- Archivos modificados: `index.html` y `src/app/main.js`; además, este registro en `MIGRACION_CHECKLIST.md`.
+- Persistencia: el repositorio local de Notas utiliza la clave `enorden_notes_v1` y conserva la identidad local mediante `enorden_notes_owner_id`. No se realizó una transformación intencional de datos ni se borraron datos históricos.
+- Independencia Notas/Chat: se retiró la generación, limpieza y búsqueda automática de conversaciones `nota:...` en el código heredado de Chat. Esta intervención fue autorizada expresamente por Vale y se limitó a esa desvinculación técnica. El chat Familia y su ciclo de retención de siete días permanecen operativos.
+- Datos históricos de Chat: no se borraron conversaciones ni registros antiguos asociados a notas. La desvinculación impide que el código activo los genere o los utilice para construir conversaciones.
+- Pruebas automatizadas: `node --test src/modules/notas/tests/notes.test.js` — 8 pruebas aprobadas, 0 fallidas.
+- Sintaxis: verificaciones `node --check` de `src/app/main.js`, `src/modules/notas/index.js` y `src/modules/notas/ui/render-notes.js` completadas correctamente.
+- Build: `npm run build` completado correctamente con Vite 8.4.0; 16 módulos transformados.
+- Pruebas funcionales manuales: Vale confirmó que Notas permite crear, corregir, eliminar y restaurar notas; que la palabra corregida aparece junto a la anterior tachada; y que vaciar la papelera muestra el estado vacío sin controles duplicados. También confirmó que Chat muestra y utiliza Familia correctamente, sin chats de notas.
+- Revisión de independencia: búsqueda en `src/modules/notas/` sin referencias a Chat, conversaciones, mensajes ni términos equivalentes.
+- Revisión de cambios: `git diff --check` completado sin errores. Se revisaron los cambios de `index.html`, `src/app/main.js` y el inventario de archivos nuevos.
+- Exclusiones: no se modificaron otros módulos; no se añadieron dependencias; no se creó PR; no hubo merge ni deploy; `main` no fue modificada.
+- `.gitignore`: se agregaron `node_modules/` y `dist/` para excluir dependencias instaladas y artefactos de build.
+- Reconciliación del entorno: se detectaron 7 commits remotos posteriores al HEAD local. Los cambios de Notas se guardaron temporalmente con `git stash`, la rama se actualizó mediante `git merge --ff-only origin/EnOrden-Desarrollo` y los cambios se recuperaron con `git stash apply` sin conflictos. El stash se conserva hasta verificar el cierre.
+- SHA base actualizado antes de preparar el cierre: `8e1e93beab241edcd292f7566aac51e92927514b`.
+- Autorización: Vale autorizó expresamente crear el commit y realizar un push normal a `origin/EnOrden-Desarrollo`. No se autoriza ninguna operación sobre `main`.
+- Commit de implementación y documentación: pendiente de creación y verificación.
+- Estado final de sincronización: pendiente de verificar SHA local y remoto después del push.
