@@ -3468,3 +3468,23 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - GitHub: sin PR, merge, despliegue ni publicación. `main` no fue modificada, sincronizada ni consultada para esta tarea.
 - Siguiente acción: presentar a Vale el alcance 3B actualizado y esperar su autorización expresa antes de iniciar cualquier implementación.
 - Estado final: Addendum B completado. Calendario 3B permanece pendiente de autorización formal.
+
+
+#### ENTRADA — MIG-0014 — Migración 3B: implementación de Calendario
+
+- Fecha: 2026-12-04.
+- Autorización: Vale autorizó expresamente el inicio de 3B y la implementación/validación por etapas, limitada a `EnOrden-Desarrollo`.
+- Requisitos previos: MIG-0011 Listas y MIG-0012 Notas cerradas; MIG-0013 Calendario 3A y Addenda A/B completados. Diseño definitivo y precisiones adicionales revisados y aprobados por Vale.
+- Rama exclusiva: `EnOrden-Desarrollo`.
+- SHA remoto verificado al inicio: `f333215a8a45a5060125ef4c30b5450c4a946298`.
+- Alcance: extraer Calendario del script clásico hacia `src/modules/calendario/` con seis capas uniformes y composición mínima indispensable. Mantener la aplicación web operativa y compatibilidad de los consumidores actuales.
+- Límites funcionales: preservar vistas, búsqueda, creación/edición/eliminación, eventos recurrentes, alertas, notificaciones, tipos integrados, fechas/horas y comportamiento actual. Aplicar la regla aprobada de eventos que cruzan medianoche, distinguiendo eventos simples de límites de series recurrentes.
+- Cuentas regresivas: preservar sin rediseño la clave `enorden_event_countdowns`, estructura, identificadores, datos y asociación con eventos. Comprobar integridad y comportamiento de Inicio durante y después de la extracción; documentar cualquier inconsistencia preexistente sin corregirla fuera de alcance.
+- Contrato público: implementar exclusivamente las operaciones que necesitan consumidores actuales activos. No incluir integración futura Calendario→Notas ni operaciones para consumidores sin flujo vigente. No modificar módulos ajenos; detenerse y consultar si una incompatibilidad exige hacerlo.
+- Selectores: conservar el Selector de Fecha EnOrden y Reloj Rueda compartidos. No migrar ni reincorporar Reloj Analógico.
+- Arquitectura: seis capas `ui/`, `application/`, `domain/`, `data/`, `contracts/`, `tests/`; JS nativo, HTML/CSS, sin framework visual ni dependencias nuevas. No reescritura masiva; retirar código anterior solo tras verificar paridad.
+- Archivos de integración permitidos si son indispensables: `src/app/main.js` y adaptaciones mínimas de compatibilidad en `index.html`. Ningún otro módulo ni su especificación podrá modificarse sin autorización adicional.
+- Secuencia: (1) inventario puntual y compatibilidad; (2) dominio/fechas/recurrencia; (3) repositorios preservando almacenamiento; (4) casos de uso, alertas y countdowns; (5) UI/estilos; (6) contrato mínimo y composición; (7) pruebas, regresión, build y revisión del diff. Cada etapa se verificará antes de continuar.
+- Pruebas y cierre: pruebas nativas disponibles; compatibilidad de registros históricos; integridad countdown↔evento; consumidores Tareas/Rutinas/Entretención/Inicio; vistas y búsqueda; alertas/deduplicación; medianoche, recurrencias y excepciones; build, imports/ciclos, persistencia tras recarga y revisión visual si el entorno lo permite. No afirmar validaciones no ejecutadas.
+- Restricciones expresas: no modificar, consultar para sincronizar, sincronizar, fusionar ni publicar en `main`; sin PR, merge, publicación ni despliegue. No force-push ni reescritura de historia. No activar Codespaces salvo necesidad técnica real; no repetir auditorías de cuotas ya documentadas.
+- Estado: EN CURSO — entrada registrada; implementación por etapas pendiente de ejecución y validación.
