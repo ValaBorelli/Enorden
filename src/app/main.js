@@ -1,5 +1,6 @@
 import { createListasModule } from '../modules/listas/index.js';
 import { createNotasModule } from '../modules/notas/index.js';
+import { createCalendarModule } from '../modules/calendario/index.js';
 
 const listas = createListasModule();
 
@@ -17,6 +18,16 @@ window.enordenNotas = createNotasModule(
   notesDependencies.escapeHTML,
   notesDependencies.showWindowNotice
 );
+
+const calendarDependencies = window.enordenCalendarDependencies;
+
+if (!calendarDependencies) {
+  throw new Error('No se pudo iniciar EnOrden: faltan las dependencias de Calendario.');
+}
+
+const calendar = createCalendarModule(calendarDependencies);
+window.enordenCalendar = calendar;
+window.enordenCalendarContract = calendar.contract;
 
 if (typeof window.render !== 'function') {
   throw new Error('No se pudo iniciar EnOrden: render no está disponible.');
