@@ -96,3 +96,16 @@ test('calcula el término nocturno por ocurrencia sin alterar el límite de seri
   assert.equal(series.endDate, '2026-12-31');
   assert.equal(getOccurrenceEndDate({ ...series, allDay: true }, '2026-12-31'), '2026-12-31');
 });
+
+test('reconoce el día siguiente de un evento simple nocturno ya guardado', () => {
+  const legacyOvernight = {
+    date: '2026-12-31',
+    endDate: '2026-12-31',
+    time: '23:30',
+    endTime: '00:30',
+    repeat: 'none',
+  };
+
+  assert.equal(eventOccursOn(legacyOvernight, new Date(2027, 0, 1)), true);
+  assert.equal(getOccurrenceEndDate(legacyOvernight), '2027-01-01');
+});
