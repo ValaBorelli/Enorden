@@ -94,23 +94,16 @@ export function normalizeSingleEventEndDate(event) {
  */
 export function getOccurrenceEndDate(event, occurrenceDate = event?.date) {
   if (!event || !occurrenceDate) return null;
-  if (event.allDay) {
-    return event.repeat && event.repeat !== 'none'
-      ? occurrenceDate
-      : (event.endDate || occurrenceDate);
+
+  const recurring = !!event.repeat && event.repeat !== 'none';
+  if (event.allDay) return recurring ? occurrenceDate : (event.endDate || occurrenceDate);
+
+  if (event.time && event.endTime && event.endTime < event.time) {
+    if (recurring) return addCalendarDays(occurrenceDate, 1);
+    if ((event.endDate || event.date) === event.date) {
+      return addCalendarDays(event.date, 1);
+    }
   }
 
-  if (
-    event.repeat &&
-    event.repeat !== 'none' &&
-    event.time &&
-    event.endTime &&
-    event.endTime < event.time
-  ) {
-    return addCalendarDays(occurrenceDate, 1);
-  }
-
-  return event.repeat && event.repeat !== 'none'
-    ? occurrenceDate
-    : (event.endDate || occurrenceDate);
+  return recurring ? occurrenceDate : (event.endDate || occurrenceDate);
 }
