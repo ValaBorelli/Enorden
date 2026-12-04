@@ -354,6 +354,8 @@ Copiar y completar al terminar, bloquear o interrumpir cada proceso:
 - Rama y SHA final:
 - Siguiente paso concreto:
 - Instrucciones para retomar:
+- Codespaces utilizado: SÍ / NO; estado al cierre: DETENIDO / ACTIVO / NO ACCESIBLE / NO APLICA.
+- Recursos restantes al cierre (si Codespaces fue utilizado): cuota de cómputo del período en core-hours y equivalente en horas para máquina de 2 núcleos si se muestra; almacenamiento de cuota en GB; disco libre de la instancia por separado si está disponible; fuente/indicador y hora de consulta. Si no es verificable, indicar «no disponible/no verificado» y motivo, sin estimar.
 ```
 
 ### 6.3. Plantilla para ampliar el alcance
@@ -1162,29 +1164,29 @@ Antes de iniciar el siguiente módulo, verificar:
 
 ---
 
-## 11. Punto 6 — Mensajes oficiales de inicio para cada chat — versión autocontenida APROBADA por Vale — 2026-11-30
+## 11. Punto 6 — Mensajes oficiales de inicio para cada chat — versión autocontenida APROBADA por Vale — 2026-11-30, con ampliación de Calendario del 2026-12-03
 
-**Aprobación de Vale:** “Ahora si, aprobado.” Vale aprueba la versión corregida y autocontenida de los 12 mensajes de inicio que aparecen en la sección 11.3. Cada mensaje puede copiarse íntegro y utilizarse por separado en un chat nuevo. Esta aprobación corresponde a la estructura y contenido de los mensajes; no autoriza crear/reanudar Codespaces, iniciar una migración, modificar código ni realizar acciones sobre main. Cada etapa conserva su aprobación específica de alcance.
+**Aprobación de Vale:** “Ahora si, aprobado.” Vale aprobó la versión autocontenida original; el 2026-12-03 solicitó dividir Calendario en dos chats y actualizar las reglas de Codespaces. La sección 11.3 contiene ahora 13 mensajes, incluidos 12.3A y 12.3B. Cada mensaje puede copiarse íntegro y utilizarse por separado en un chat nuevo. Esta aprobación corresponde a la estructura y contenido de los mensajes; no autoriza crear/reanudar Codespaces, iniciar una migración, modificar código ni realizar acciones sobre main. Cada etapa conserva su aprobación específica de alcance.
 
 ### 11.1. Secuencia y regla de uso
 
-- Se utilizarán 12 mensajes diferentes, uno por chat/migración, no un único mensaje genérico.
+- Se utilizarán 13 mensajes diferentes, uno por conversación de trabajo; Calendario se divide en los mensajes 12.3A y 12.3B, que son consecutivos y pertenecen a una sola Migración 3.
 - Cada mensaje incluye saludo, contexto del proyecto, todas las reglas generales necesarias, objetivo, alcance, exclusiones, primera acción y criterios de continuidad. Se puede copiar íntegro sin extraer reglas de otro apartado.
 - Los mensajes no reemplazan la aprobación de alcance de cada etapa ni autorizan por sí solos cambios de código.
 - Los chats no pueden adelantar migraciones, asumir que un trabajo previo está terminado sin verificarlo ni modificar módulos fuera de su alcance.
 - Los mensajes siguientes son las versiones oficiales de inicio. Copiar únicamente el mensaje correspondiente a la etapa que se va a iniciar.
 
-### 11.2. Revisión previa de facturación y entorno de GitHub
+### 11.2. Revisión previa de facturación y entorno de GitHub — regla histórica sustituida por DOC-0001
 
-Vale decidió que la revisión inicial de GitHub —facturación, cuota gratuita, almacenamiento, métodos de pago, límites de gasto y configuración para garantizar gasto cero— se realizará con el asistente en este chat de planificación, antes de abrir el primer chat de migración. El objetivo es llegar al primer chat con esta verificación resuelta y no mezclarla con la ejecución técnica.
+La revisión inicial de facturación, cuota gratuita, almacenamiento, métodos de pago, límites de gasto y configuración para garantizar gasto cero se realizó y quedó documentada antes de las migraciones. La regla operativa posterior DOC-0001, ampliada el 2026-12-03, **prevalece sobre cualquier redacción anterior que pida repetir esa investigación al iniciar cada chat**.
 
-El primer chat de migración deberá volver a comprobar la evidencia y el estado actual antes de crear o abrir Codespaces. Si la revisión no se realizó, está desactualizada o no permite garantizar gasto cero, no creará ni reabrirá Codespaces. En todos los casos, crear el Codespace requiere autorización expresa de Vale. No se añadirá método de pago ni se habilitará consumo pagado.
+Los chats siguientes no deben volver a comprobar plan, cuota, core-hours, almacenamiento, facturación, método de pago, máquina o presupuesto por rutina. Solo investigarán el dato concreto si Vale lo solicita, aparece un error pertinente, se detecta un cambio real o una tarea exige confirmar un valor variable. Al necesitar terminal, basta comprobar si la instancia conocida está activa o detenida; antes de modificar archivos se mantienen las verificaciones de ruta, rama, estado y SHA. No se crea una instancia nueva, no se agrega método de pago ni se habilita consumo pagado.
 
 ### 11.3. Mensajes oficiales de inicio — versiones completas y autocontenidas
 
 **Rectificación solicitada por Vale el 2026-11-30:** la versión anterior no tenía la estructura de un mensaje de inicio: comenzaba con instrucciones técnicas, no daba contexto del proyecto ni incluía un saludo, y remitía a reglas comunes que había que buscar en otra parte. Por eso, aquella versión queda sustituida. Su contenido anterior permanece en el historial de Git para trazabilidad; **no debe copiarse**.
 
-Los siguientes 12 mensajes son independientes y están preparados para copiarse completos en un chat nuevo. Cada uno incluye saludo, contexto de EnOrden, reglas generales, límites de autorización, protocolo de trabajo y objetivo específico. No es necesario combinarlo con otro texto de esta bitácora. Copia desde el saludo inicial hasta el final del bloque correspondiente. Las especificaciones y la bitácora siguen siendo documentos obligatorios de consulta, porque contienen el estado y los detalles reales que pueden cambiar durante la migración.
+Los siguientes 13 mensajes son independientes y están preparados para copiarse completos en un chat nuevo. Cada uno incluye saludo, contexto de EnOrden, reglas generales, límites de autorización, protocolo de trabajo y objetivo específico. No es necesario combinarlo con otro texto de esta bitácora. Copia desde el saludo inicial hasta el final del bloque correspondiente. Las especificaciones y la bitácora siguen siendo documentos obligatorios de consulta, porque contienen el estado y los detalles reales que pueden cambiar durante la migración.
 
 #### 12.1. Migración 1 — Preparación de Vite y estructura mínima
 
@@ -3325,3 +3327,29 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Estado de Git: rama limpia y sincronizada con su remoto.
 - `main`: no modificada.
 - Cierre técnico de MIG-0012 verificado.
+
+
+#### ENTRADA — DOC-0002 — División de Calendario y ampliación operativa de DOC-0001
+
+- Fecha: 2026-12-03.
+- Objetivo: actualizar la planificación oficial para dividir el trabajo de Calendario en dos conversaciones consecutivas con límites y entregables explícitos; reforzar DOC-0001 para evitar investigaciones repetidas y exigir el informe de recursos Codespaces al cierre.
+- Alcance: actualizar exclusivamente `MIGRACION_CHECKLIST.md` y `ENORDEN_RULES.md`; incorporar dos mensajes oficiales autocontenidos (12.3A y 12.3B), explicar la división, detallar tareas y criterios de término, corregir la regla histórica 11.2, actualizar la plantilla SALIDA y aclarar la continuidad de Codespaces.
+- Motivo: Calendario es un módulo central, con más funcionalidades/configuraciones y dependencias transversales que Listas o Notas. Separar diagnóstico/diseño de implementación/validación reduce riesgos y retrabajo y permite una aprobación informada antes de tocar código.
+- Fuera de alcance: cualquier modificación de código de aplicación, ejecución o reanudación de Codespaces, cambio de facturación/cuotas/configuración, modificación de `main`, PR, merge, deploy o publicación.
+- Rama y SHA inicial: `EnOrden-Desarrollo`; checklist blob inicial `209128ad45b58ca5f14883068dafe3c64769002a`; reglas blob inicial `4d282d8c5068ec13741b394c35c71e5e83cbb3ec`.
+- Aprobación: solicitud expresa de Vale en esta conversación.
+- Método: actualizaciones documentales secuenciales mediante GitHub Contents API en `EnOrden-Desarrollo`; no equivale a un git push normal.
+- Estado: EN CURSO.
+
+#### SALIDA — DOC-0002 — División de Calendario y ampliación operativa de DOC-0001
+
+- Fecha: 2026-12-03.
+- Entrada relacionada: DOC-0002.
+- Estado: COMPLETADO.
+- `ENORDEN_RULES.md`: sección 7 actualizada para prohibir investigaciones repetidas de plan/cuotas/configuración y exigir reporte verificable de core-hours y almacenamiento restante al cierre de sesiones que usen Codespaces.
+- `MIGRACION_CHECKLIST.md`: Etapa 4 ampliada con el plan detallado 3A/3B; mensajes oficiales 12.3A y 12.3B incorporados; razón de la división y límites de inicio/término documentados; regla 11.2 antigua corregida para que DOC-0001 prevalezca; protocolo Codespaces y plantilla SALIDA actualizados; aclaración DOC-0001 agregada sin borrar su registro histórico.
+- No se modificó código de aplicación, no se utilizó Codespaces, no se ejecutaron builds ni pruebas de aplicación. El informe de recursos de Codespaces es «No utilizado»; la instancia no se activó para esta tarea.
+- Commit de actualización de `ENORDEN_RULES.md`: `c7089ea29ee6c570ee5e8eceec2884af00d10b42`.
+- Commit de actualización de `MIGRACION_CHECKLIST.md`: se confirmará mediante la lectura posterior del ref.
+- `main` no fue modificada; no se creó PR, merge ni deploy.
+- Estado: documentación actualizada; pendiente verificación final de ambos archivos y SHA remoto.
