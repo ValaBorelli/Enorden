@@ -3451,3 +3451,20 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Límite explícito: la integración futura Calendario→Notas para aniversarios descrita en la sección 12 de `CALENDARIO_SPEC.md` no se implementa ni se declara disponible en 3B.
 - Restricciones vigentes: trabajar exclusivamente en `EnOrden-Desarrollo`; no modificar, sincronizar, fusionar ni publicar en `main`; sin PR, merge ni despliegue; no comenzar código hasta autorización expresa posterior de Vale.
 - Estado: EN CURSO — entrada registrada; actualización documental y verificación pendientes.
+
+
+#### SALIDA — MIG-0013 — Addendum B: precisiones de alcance para Calendario 3B
+
+- Fecha: 2026-12-04.
+- Estado: COMPLETADO — precisiones incorporadas y verificadas documentalmente. La implementación 3B continúa NO autorizada.
+- Rama: `EnOrden-Desarrollo`.
+- SHA remoto antes de registrar esta SALIDA: `c9908644e4ae9bf2c6957331434cf62dc7c21726`.
+- Decisión incorporada — cuentas regresivas: se preservará el comportamiento actual, sin rediseño. La implementación deberá conservar claves, registros, identificadores, datos y asociaciones con eventos. Se comprobará integridad antes/después de la extracción y durante carga, guardado, edición, duplicación, eliminación y recarga; también se verificará la continuidad del widget de Inicio. Cualquier inconsistencia preexistente se documentará sin corregirla fuera del alcance aprobado.
+- Decisión incorporada — contrato público: `calendar-contract.js` será mínimo y cubrirá exclusivamente operaciones necesarias para los consumidores activos ya identificados. No adelantará integraciones futuras ni expondrá capacidades para módulos sin flujo activo. No autoriza modificaciones en módulos ajenos.
+- Integración futura Calendario→Notas: permanece únicamente como idea documentada en la sección 12 de `CALENDARIO_SPEC.md`; no forma parte del contrato implementado en 3B.
+- Documentación modificada: `CALENDARIO_SPEC.md`, nueva sección 13 (preservación de cuentas regresivas y límites del contrato público); `MIGRACION_CHECKLIST.md`, este registro ENTRADA/SALIDA append-only. No se modificaron archivos de aplicación ni especificaciones de otros módulos.
+- Verificación: se releyó la rama y ambos documentos después de las actualizaciones; se confirmó la presencia de las dos precisiones y de la ENTRADA. No se ejecutaron pruebas, build ni revisión visual, porque no hubo cambios de código.
+- Codespaces: No utilizado.
+- GitHub: sin PR, merge, despliegue ni publicación. `main` no fue modificada, sincronizada ni consultada para esta tarea.
+- Siguiente acción: presentar a Vale el alcance 3B actualizado y esperar su autorización expresa antes de iniciar cualquier implementación.
+- Estado final: Addendum B completado. Calendario 3B permanece pendiente de autorización formal.
