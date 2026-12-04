@@ -3436,3 +3436,18 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Siguiente acción: entregar a Vale el diseño definitivo actualizado para revisión. Esperar su aprobación expresa y específica antes de iniciar 3B.
 - Estado final: MIG-0013 — 3A diagnóstico y diseño actualizados con las decisiones de Vale. Implementación 3B NO autorizada.
 
+
+
+#### ENTRADA — MIG-0013 — Addendum B: precisiones de alcance para Calendario 3B
+
+- Fecha: 2026-12-04.
+- Referencia: MIG-0013 — 3A y Addendum A completados; diseño definitivo revisado por Vale.
+- Motivo: Vale solicita incorporar dos precisiones adicionales antes de otorgar autorización formal para iniciar la implementación 3B.
+- Rama exclusiva: `EnOrden-Desarrollo`.
+- SHA remoto al iniciar Addendum B: `7cab96ba30cea543836628e208d5771f085299b0`.
+- Alcance autorizado: documentar preservación de cuentas regresivas y limitar el contrato público a consumidores existentes. No modificar código, datos de aplicación, comportamiento funcional, ni módulos ajenos.
+- Precisión 1 — Cuentas regresivas: conservar el comportamiento actual; preservar registros, identificadores, datos y asociación con eventos; verificar integridad antes/después de extraer Calendario y en operaciones de carga, guardado, edición, duplicación, eliminación y recarga. No rediseñar. Registrar cualquier inconsistencia preexistente por separado y no corregirla sin autorización.
+- Precisión 2 — Contrato público: `calendar-contract.js` implementará únicamente operaciones que realmente necesitan los módulos que ya consumen Calendario. No adelantará integraciones futuras, no expondrá operaciones para Notas/Finanzas u otros consumidores sin flujo activo y no justificará modificaciones en módulos ajenos.
+- Límite explícito: la integración futura Calendario→Notas para aniversarios descrita en la sección 12 de `CALENDARIO_SPEC.md` no se implementa ni se declara disponible en 3B.
+- Restricciones vigentes: trabajar exclusivamente en `EnOrden-Desarrollo`; no modificar, sincronizar, fusionar ni publicar en `main`; sin PR, merge ni despliegue; no comenzar código hasta autorización expresa posterior de Vale.
+- Estado: EN CURSO — entrada registrada; actualización documental y verificación pendientes.
