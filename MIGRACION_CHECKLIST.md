@@ -3488,3 +3488,53 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Pruebas y cierre: pruebas nativas disponibles; compatibilidad de registros históricos; integridad countdown↔evento; consumidores Tareas/Rutinas/Entretención/Inicio; vistas y búsqueda; alertas/deduplicación; medianoche, recurrencias y excepciones; build, imports/ciclos, persistencia tras recarga y revisión visual si el entorno lo permite. No afirmar validaciones no ejecutadas.
 - Restricciones expresas: no modificar, consultar para sincronizar, sincronizar, fusionar ni publicar en `main`; sin PR, merge, publicación ni despliegue. No force-push ni reescritura de historia. No activar Codespaces salvo necesidad técnica real; no repetir auditorías de cuotas ya documentadas.
 - Estado: EN CURSO — entrada registrada; implementación por etapas pendiente de ejecución y validación.
+
+#### ENTRADA — DOC-0003 — Regularización operativa y continuidad de MIG-0014
+
+- Fecha: 2026-12-06.
+- Objetivo: establecer el protocolo obligatorio de modificación mediante Codespaces, documentar el incidente de escritura accidental en `main`, precisar el estado real de MIG-0014 y preparar un documento autocontenido para su continuación.
+- Alcance documental: `ENORDEN_RULES.md`, `MIGRACION_CHECKLIST.md` y un nuevo documento de continuidad para MIG-0014.
+- Rama autorizada: exclusivamente `EnOrden-Desarrollo`.
+- SHA inicial verificado: `89aabd04e9afa59797de834a5e8f3eb1d9f668d0`.
+- Estado inicial: Codespace existente sincronizado con el remoto, rama correcta y árbol de trabajo limpio.
+- Método obligatorio: modificaciones y commits exclusivamente desde el Codespace existente, mediante terminal y Git.
+- Límites: no modificar código de aplicación; no operar sobre `main`; no crear PR, merge, publicación ni deploy; no sustituir Codespaces por otro método.
+- Entregables: reglas permanentes actualizadas; incidente documentado sin reescribir historial; estado y pendientes de MIG-0014 registrados con precisión; documento de continuidad para el siguiente chat.
+- Validación: comprobar los documentos, el diff, los commits y la sincronización final de la rama autorizada. No declarar pruebas de aplicación que no se ejecuten.
+- Estado: EN CURSO.
+
+#### INCIDENCIA — DOC-0003 — Escritura accidental en `main`
+
+- Durante la ejecución de MIG-0014 se creó accidentalmente `src/modules/calendario/application/calendar-alerts.js` en `main` mediante una operación de GitHub Contents API que omitió la rama explícita.
+- Commit accidental: `07e041c58ce2d402da1aa868db74c37ab179d8a0`.
+- Vale autorizó exclusivamente una corrección mediante un commit normal que eliminara ese archivo exacto, sin reescribir historial.
+- Commit correctivo: `d07272b3a8a739dd71f53d1a0ac4042695bcb884`.
+- La corrección eliminó únicamente `src/modules/calendario/application/calendar-alerts.js`. La comparación con su padre confirmó que el árbol de `main` volvió al estado previo al incidente.
+- Ambos commits permanecen en el historial. No se realizó reset, force-push ni reescritura de historia.
+- Regla preventiva: toda escritura y todo commit del repositorio se hará exclusivamente desde el Codespace existente, en `EnOrden-Desarrollo`. No volver a utilizar GitHub Contents API ni métodos alternativos para escribir.
+
+#### ACLARACIÓN DE ESTADO — DOC-0003 — MIG-0014
+
+- Baseline previo a MIG-0014: `f333215a8a45a5060125ef4c30b5450c4a946298`.
+- ENTRADA MIG-0014: `57cd2dd2dca54d0b512e55177e948cb09b1350f2`.
+- HEAD de `EnOrden-Desarrollo` al iniciar DOC-0003: `89aabd04e9afa59797de834a5e8f3eb1d9f668d0`.
+- Entre la ENTRADA y ese HEAD existen 29 commits. Se preservarán íntegramente; no se revertirán ni reconstruirán.
+- La comparación de cambios registra 18 archivos relacionados con el módulo Calendario, además de documentación y archivos de integración.
+- Hallazgo pendiente: `src/modules/calendario/tests/calendar-alerts.test.js` importa `../application/calendar-alerts.js`, pero ese archivo no existe en `EnOrden-Desarrollo`. `src/modules/calendario/index.js` tampoco incorpora `processCalendarEventAlerts`.
+- No se ejecutaron durante MIG-0014 las pruebas, build, verificaciones de sintaxis, revisión visual, pruebas manuales ni comprobación de persistencia tras recarga. La existencia de archivos de pruebas no equivale a pruebas ejecutadas.
+- MIG-0014 permanece EN CURSO. No se declara validada ni cerrada. El siguiente chat deberá auditar el trabajo existente antes de corregir o continuar; no debe reconstruir la migración desde cero.
+
+#### SALIDA — DOC-0003 — Regularización operativa y continuidad de MIG-0014
+
+- Fecha: 2026-12-09.
+- Estado: COMPLETADO — regularización documental terminada.
+- `ENORDEN_RULES.md`: protocolo permanente de modificación exclusiva mediante Codespaces y Git incorporado.
+- `MIGRACION_CHECKLIST.md`: incidente de `main`, commits correctivo y accidental, estado real de MIG-0014 y pendientes registrados mediante anexos, sin alterar entradas ni historial anterior.
+- `MIGRACION_3B_CALENDARIO_CONTINUIDAD.md`: creado documento autocontenido de continuidad, con decisiones 3A, arquitectura, archivos, 29 commits, hallazgos, validaciones pendientes y secuencia para el siguiente chat.
+- Validaciones documentales: estructura del documento comprobada (11 secciones y 29 commits); reglas releídas; `git diff --check` sin errores.
+- No se modificó código de aplicación ni se ejecutaron pruebas o builds de aplicación. MIG-0014 continúa EN CURSO, sin validación ni cierre.
+- Incidente de `main`: documentado. No se realizaron operaciones adicionales sobre esa rama.
+- Codespaces: utilizado el Codespace existente, máquina histórica de referencia 2 núcleos, 8 GB RAM y 32 GB de disco. Cuota de cómputo restante y almacenamiento restante de la cuenta: no disponibles/no verificados en esta sesión; no se realizó una auditoría adicional. Espacio libre del disco de la instancia: no verificado.
+- Estado de la instancia al registrar esta SALIDA: activa; Vale deberá detenerla manualmente al terminar.
+- Sin PR, merge, publicación ni deploy.
+- El commit documental, el push y la verificación final de sincronización se registrarán en una actualización de cierre posterior.

@@ -23,6 +23,19 @@
 - Mantener los cambios acotados a lo solicitado. No modificar módulos, navegación, cabecera, estilos o infraestructura compartida que no formen parte del alcance autorizado.
 - Los Deploy Previews se utilizarán para revisar visualmente los cambios cuando estén disponibles. Nunca afirmar que un despliegue se actualizó o que una prueba pasó sin haberlo verificado.
 
+
+### Protocolo obligatorio de modificación del repositorio
+
+- Todo cambio de código o documentación, así como todo commit, debe realizarse exclusivamente desde el Codespace existente, mediante su terminal y el flujo Git aprobado.
+- Quedan prohibidas las escrituras mediante API de GitHub, editores web, herramientas externas u otros entornos alternativos.
+- La única rama autorizada para trabajar es `EnOrden-Desarrollo`. `main` permanece protegida y requiere autorización específica y expresa de Vale para cualquier operación.
+- Antes de cada modificación, verificar que se está en el Codespace existente, en la rama autorizada, comprobar el SHA local y remoto y revisar `git status`.
+- Si el entorno no está sincronizado, hay divergencias, cambios inesperados o no puede verificarse el estado, detenerse e informar. No ejecutar sincronizaciones, cambios de rama ni operaciones correctivas sin autorización.
+- Si no se dispone de acceso operativo al Codespace, detener el trabajo. No sustituirlo por otro método.
+- No repetir comprobaciones de cuotas, plan o creación del Codespace cuando esos datos ya estén documentados y no exista un motivo concreto para revisarlos.
+- Una autorización de trabajo nunca amplía por sí sola el alcance, autoriza cambios en otros módulos ni permite operar sobre `main`.
+- Nunca declarar pruebas, compilaciones, revisiones o verificaciones que no se hayan ejecutado realmente.
+
 ## 2. Arquitectura modular
 
 - Cada módulo debe ser lo más independiente y autocontenido posible.
