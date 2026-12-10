@@ -3538,3 +3538,11 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Estado de la instancia al registrar esta SALIDA: activa; Vale deberá detenerla manualmente al terminar.
 - Sin PR, merge, publicación ni deploy.
 - El commit documental, el push y la verificación final de sincronización se registrarán en una actualización de cierre posterior.
+
+#### ACTUALIZACIÓN DE CIERRE — DOC-0003
+
+- Commit documental principal: `2ba123f480b7bed59169d4ac497f3c2553ff6a5c`.
+- Push a `origin/EnOrden-Desarrollo`: exitoso.
+- Verificación posterior: SHA local y remoto idénticos; árbol de trabajo limpio; diferencia `0 / 0`.
+- Alcance confirmado: únicamente `ENORDEN_RULES.md`, `MIGRACION_CHECKLIST.md` y `MIGRACION_3B_CALENDARIO_CONTINUIDAD.md`.
+- MIG-0014 permanece EN CURSO. Esta regularización no valida ni cierra su implementación.
