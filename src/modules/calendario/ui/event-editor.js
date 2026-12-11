@@ -1,4 +1,4 @@
-import { addCalendarDays, parseCalendarDate } from '../domain/calendar-date.js';
+import { addCalendarDays, parseCalendarDate } from '../application/calendar-queries.js';
 
 export function defaultEventEndTime(time) {
   const parts = String(time || '09:00').split(':').map(Number);

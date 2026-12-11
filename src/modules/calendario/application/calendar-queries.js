@@ -1,5 +1,5 @@
 import { eventOccursOn } from '../domain/event-recurrence.js';
-import { formatCalendarDate } from '../domain/calendar-date.js';
+import { addCalendarDays, parseCalendarDate, formatCalendarDate } from '../domain/calendar-date.js';
 
 export function getUpcomingCalendarEvents(events, fromDate = new Date(), days = 7) {
   const start = new Date(
@@ -26,3 +26,5 @@ export function getUpcomingCalendarEvents(events, fromDate = new Date(), days = 
     || (left.time || '').localeCompare(right.time || '')
   ));
 }
+
+export { addCalendarDays, parseCalendarDate, formatCalendarDate, eventOccursOn };

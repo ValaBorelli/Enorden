@@ -42,6 +42,19 @@ export function createCalendarUseCases(repository, now = () => new Date()) {
       return next;
     },
 
+    syncCountdown(event, currentCountdowns = repository.loadCountdowns()) {
+      if (!event?.id) return currentCountdowns;
+      let changed = false;
+      const next = currentCountdowns.map((item) => {
+        if (String(item.eventId) !== String(event.id)) return item;
+        if (item.title === event.title && item.date === event.date) return item;
+        changed = true;
+        return { ...item, title: event.title, date: event.date };
+      });
+      if (changed) repository.saveCountdowns(next);
+      return next;
+    },
+
     deleteCountdown,
 
     deleteCountdownsForEvent: deleteCountdown,

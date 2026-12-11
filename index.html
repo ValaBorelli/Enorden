@@ -3247,7 +3247,7 @@ function saveFilmSchedule(){
  showTaskModal('Tu Film se programó con éxito!', '<div class="film-schedule-success"><p><strong>Fecha:</strong> '+escapeHTML(savedDate)+'</p><p><strong>Hora:</strong> '+(allDay?'Todo el día':escapeHTML(time))+'</p>'+(allDay?'':'<p class="film-schedule-success-reminder">Te llegará una notificación 15 minutos antes de la hora seleccionada</p>')+'<p class="film-schedule-success-hint">Puedes modificar tu evento Film en el calendario</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div></div>');
  document.getElementById('backdrop').classList.add('film-success-overlay');setModalWindowBase('confirmation');
 }
-function processFilmEventNotifications(){processCalendarEventAlerts()}
+function processFilmEventNotifications(){window.enordenCalendar?.processEventAlerts()}
 
 
 /* RUTINAS — reglas funcionales en RUTINAS_SPEC.md */
@@ -3850,43 +3850,12 @@ function addEvent(forceDuplicate=false){
  const allDay=document.getElementById('eventAllDay').checked,scope=document.querySelector('input[name="eventScope"]:checked')?.value||'personal',priority=document.getElementById('eventPriority').value,alerts=collectEventAlerts(),links=(old?.links||eventPrefill?.links||[]).map(link=>({...link}));
  const dup=events.find(e=>String(e.id)!==String(editingEventId)&&e.date===date&&similarEventName(e.title,name));if(dup&&!forceDuplicate){showWindowCaution({title:'¿Crear un evento similar?',message:'Ya existe un evento similar en esa fecha.',subject:dup.title,cancelLabel:'Volver',confirmLabel:old?'Guardar de todas formas':'Crear de todas formas',danger:false,onConfirm:()=>addEvent(true)});return}
  const noEnd=!!document.getElementById('eventNoEndDate')?.checked,endDate=noEnd?null:(document.getElementById('eventEndDate')?.value||date);if(endDate&&endDate<date){showWindowNotice('Fecha de término inválida','La fecha de término no puede ser anterior a la fecha de inicio.');return}const startTime=allDay?null:document.getElementById('eventTime').value,endTime=allDay?null:(document.getElementById('eventEndTime').value||defaultEventEndTime(startTime));const alertEnabled=document.getElementById('eventAlertState').value==='on';let changes={title:name,type,date,endDate,time:startTime,endTime,allDay,scope,priority,color:priority==='high'?document.getElementById('eventColor').value:null,repeat,weekdays:repeat==='custom'?days:[],excludedDates:old?.excludedDates||[],alertEnabled,alerts,links};if(window.enordenCalendar)changes=window.enordenCalendar.normalizeEventEndDate(changes);
- if(old){const previousFilmReminder=old.type==='film'?(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))):null;Object.assign(old,changes);if(old.type==='film'&&previousFilmReminder!==(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))))old.notificationSentFor='';if(old.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(old.taskId));if(linkedTask)linkedTask.scheduledDate=date;}}else{const id=Date.now();events.push({id,seriesId:'series-'+id,...changes,createdAt:new Date().toISOString()})}
+ if(old){const previousFilmReminder=old.type==='film'?(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))):null;Object.assign(old,changes);window.enordenCalendar?.syncCountdown(old);if(old.type==='film'&&previousFilmReminder!==(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))))old.notificationSentFor='';if(old.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(old.taskId));if(linkedTask)linkedTask.scheduledDate=date;}}else{const id=Date.now();events.push({id,seriesId:'series-'+id,...changes,createdAt:new Date().toISOString()})}
  const isNewEvent=!old;
  editingEventId=null;eventPrefill=null;save();closeModal();render();
  if(isNewEvent){showTaskModal('Evento creado con éxito','<p>«'+escapeHTML(name)+'» se agregó correctamente al calendario.</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div>');setModalWindowBase('confirmation')}
  else{showTaskModal('Evento actualizado con éxito','<p>«'+escapeHTML(name)+'» se actualizó correctamente en el calendario.</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div>');setModalWindowBase('confirmation')}
 }
-function processCalendarEventAlerts(){
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),sentWindow=60000;
- let changed=false;
- events.forEach(ev=>{
-  if(!ev||ev.type==='routine'||ev.type==='event_task')return;
-  const enabled=ev.alertEnabled??!!ev.alerts?.length;
-  if(!enabled||!ev.date)return;
-  const reminders=Array.isArray(ev.alerts)&&ev.alerts.length?ev.alerts:[{amount:0,unit:'minutes'}];
-  const sent=Array.isArray(ev.alertNotificationsSent)?ev.alertNotificationsSent:[];
-  for(let offset=0;offset<=30;offset++){
-   const occurrence=new Date(today);occurrence.setDate(today.getDate()+offset);
-   const occurrenceKey=keyDate(occurrence);
-   if(ev.repeat==='none'&&occurrenceKey!==ev.date)continue;
-   if(!eventOccursOn(ev,occurrence))continue;
-   const eventStart=new Date(occurrenceKey+'T'+(ev.allDay?'00:00':(ev.time||'09:00'))+':00');
-   reminders.forEach(reminder=>{
-    const amount=Math.max(0,Number(reminder.amount)||0),unit=reminder.unit||'minutes';
-    const delta=unit==='days'?amount*86400000:unit==='hours'?amount*3600000:amount*60000;
-    const trigger=new Date(eventStart.getTime()-delta),triggerKey=trigger.toISOString(),sentKey=occurrenceKey+'|'+triggerKey;
-    if(sent.includes(sentKey)||now<trigger||now>=new Date(trigger.getTime()+sentWindow))return;
-    const exactTime=ev.allDay?'00:00':(ev.time||'09:00');
-    const whenText=amount===0?'Comienza ahora':('En '+amount+' '+(unit==='minutes'?'minuto(s)':unit==='hours'?'hora(s)':'día(s)'));
-    notifications.push({id:'calendar-event-'+ev.id+'-'+encodeURIComponent(sentKey),emoji:'📅',title:whenText+': '+ev.title,description:amount===0?'Tu evento comienza ahora'+(ev.allDay?'.':' a las '+exactTime+'.'):'Tu evento está programado para las '+exactTime+'.',module:'Calendario',when:'Ahora',createdAt:now.toISOString()});
-    notifications=notifications.slice(-50);sent.push(sentKey);changed=true;
-   });
-  }
-  ev.alertNotificationsSent=sent.slice(-200);
- });
- if(changed){localStorage.setItem('enorden_notifications',JSON.stringify(notifications));if(window.enordenCalendar)window.enordenCalendar.persistEvents(events);else localStorage.setItem('enorden_events',JSON.stringify(events));}
-}
-processCalendarEventAlerts();setInterval(processCalendarEventAlerts,1000);
 
 function processRoutineCalendarNotifications(){
  const now=new Date(),today=keyDate(now);let changed=false;
@@ -3922,7 +3891,7 @@ function processRoutineAutoStarts(){
  });
 }
 processRoutineCalendarNotifications();processRoutineAutoStarts();setInterval(()=>{processRoutineCalendarNotifications();processRoutineAutoStarts()},30000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&current==='finanzas')startFinanceLockTimer();else if(!document.hidden){if(pruneExpiredCompletedTasks())save();processCalendarEventAlerts()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&current==='finanzas')startFinanceLockTimer();else if(!document.hidden){if(pruneExpiredCompletedTasks())save();window.enordenCalendar?.processEventAlerts()}});
 window.addEventListener('pagehide',()=>{if(current==='finanzas')startFinanceLockTimer()});
 /* Selector de Fecha EnOrden */
 let enordenDatePickerState=null;
@@ -3980,6 +3949,9 @@ window.enordenCalendarDependencies = {
  replaceEvents(next){events=next;},
  getCountdowns:()=>eventCountdowns,
  replaceCountdowns(next){eventCountdowns=next;},
+ getNotifications:()=>notifications,
+ replaceNotifications(next){notifications=next;},
+ persistNotifications(next){localStorage.setItem('enorden_notifications',JSON.stringify(next));},
 };
 </script>
 <div id="enordenDatePickerRoot"></div>

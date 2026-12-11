@@ -3546,3 +3546,84 @@ No crear PR, desplegar, fusionar ni modificar main sin autorización expresa e i
 - Verificación posterior: SHA local y remoto idénticos; árbol de trabajo limpio; diferencia `0 / 0`.
 - Alcance confirmado: únicamente `ENORDEN_RULES.md`, `MIGRACION_CHECKLIST.md` y `MIGRACION_3B_CALENDARIO_CONTINUIDAD.md`.
 - MIG-0014 permanece EN CURSO. Esta regularización no valida ni cierra su implementación.
+
+#### ACTUALIZACIÓN — MIG-0014 — Implementación y validación parcial de Calendario 3B
+
+- Fecha: 2026-12-11.
+- Rama: `EnOrden-Desarrollo`.
+- SHA de referencia al iniciar esta actualización: `a32ba8030b71e60f35e98732b987d62820c62af5`.
+- Estado: implementación y validación técnica parcial. MIG-0014 continúa EN CURSO; no se declara cerrada.
+- Aclaración histórica: este estado corresponde al registro inicial. Las validaciones manuales y técnicas pendientes se completaron posteriormente, según consta en la sección «CIERRE DE VALIDACIONES — MIG-0014 · Calendario 3B» al final de esta bitácora. La etapa quedó lista para cierre tras esas comprobaciones.
+- Alcance ejecutado: integración del procesamiento de alertas en Calendario; conexión con las dependencias de notificaciones existentes; eliminación del procesador heredado duplicado; ajuste de las importaciones de UI para respetar la separación por capas; sincronización de las cuentas regresivas asociadas al editar eventos.
+- Archivos modificados:
+  - `index.html`: conexión de dependencias de notificaciones, integración de sincronización de countdowns y sustitución de llamadas al procesador heredado por el procesador del módulo.
+  - `src/app/main.js`: activación del procesamiento de alertas al iniciar Calendario y ejecución periódica.
+  - `src/modules/calendario/application/calendar-alerts.js`: nuevo procesador de alertas, con recurrencias, ventana de anticipación, deduplicación, exclusión de eventos de Rutinas/Tareas y persistencia.
+  - `src/modules/calendario/application/calendar-queries.js`: exposición de consultas y utilidades de dominio para la UI.
+  - `src/modules/calendario/application/calendar-use-cases.js`: caso de uso para sincronizar título y fecha de countdowns vinculados a eventos existentes, preservando campos adicionales y evitando crear registros.
+  - `src/modules/calendario/index.js`: composición del procesador de alertas y exposición de la sincronización de countdowns.
+  - `src/modules/calendario/tests/calendar-repository.test.js`: pruebas de sincronización de countdowns.
+  - `src/modules/calendario/ui/event-editor.js`: importaciones desde la capa de aplicación.
+  - `src/modules/calendario/ui/render-calendar.js`: importaciones desde la capa de aplicación.
+- Validaciones ejecutadas:
+  - `node --check` sobre los archivos JavaScript modificados: correcto.
+  - `git diff --check`: correcto.
+  - `node --test src/modules/calendario/tests/*.test.js`: 20 pruebas aprobadas, 0 fallidas.
+  - `node --test src/modules/*/tests/*.test.js`: 33 pruebas aprobadas, 0 fallidas. Incluye pruebas de Calendario, Listas y Notas.
+  - `npm run build`: compilación de producción completada correctamente con Vite.
+  - Revisión del estado Git posterior al build: no aparecieron modificaciones inesperadas en `dist/`.
+- Cobertura automatizada relevante: creación y deduplicación de alertas; exclusión de eventos de Rutinas/Tareas; dominio, fechas y recurrencias; repositorio; sincronización de countdowns y preservación de campos adicionales; contratos y vistas de UI; pruebas existentes de Listas y Notas.
+- Validación manual informada por Vale: Calendario funciona correctamente en la revisión realizada. Una alerta generada aparece dentro del desplegable de la campana de notificaciones. No se observa punto rojo/indicador visual sobre la campana, sonido ni notificación emergente del navegador o del sistema.
+- Incidencia pendiente de clasificación: investigar la responsabilidad arquitectónica del indicador visual, sonido y notificaciones emergentes. Si pertenecen al sistema transversal de Notificaciones, no se corregirán durante MIG-0014; se documentarán para su etapa de migración correspondiente. No se presupone que estas funciones estén actualmente implementadas o garantizadas.
+- Pendientes de validación manual: revisión de Listas y Notas; persistencia tras recarga; completar las comprobaciones visuales y funcionales de los consumidores actuales de Calendario que no hayan sido verificadas expresamente. La aprobación de pruebas automatizadas no sustituye estas comprobaciones.
+- Pendiente técnico inmediato: inspeccionar el contrato y la implementación transversal de Notificaciones para clasificar la incidencia observada, sin modificar ese subsistema.
+- Restricciones: no se modificó ningún otro módulo. No se realizaron operaciones sobre `main`; no hubo commit, push, PR, merge, publicación ni despliegue.
+- Estado final de esta actualización: implementación de Calendario y pruebas técnicas ejecutadas; validación manual parcial; investigación de la incidencia de notificaciones y verificaciones manuales restantes pendientes. MIG-0014 permanece EN CURSO.
+
+### ACTUALIZACIÓN — MIG-0014: diagnóstico del sistema de notificaciones
+
+**Fecha:** 2026-12-11
+
+La revisión del código legacy confirma que la campana y el panel de notificaciones pertenecen al sistema compartido centralizado en `index.html`, no al módulo Calendario.
+
+Hallazgos:
+- La campana únicamente abre y cierra el panel de notificaciones.
+- No existe lógica de indicador visual (punto rojo o contador) asociada a la campana.
+- `notificationsOpened` es un estado global; no existe seguimiento individual de lectura por notificación.
+- No se encontró implementación de sonido para notificaciones.
+- La API `Notification` del navegador se utiliza en el flujo de Rutinas, que solicita permiso en su propio contexto. No existe un flujo equivalente para las alertas del Calendario.
+
+**Conclusión y alcance:**
+- La generación de alertas del Calendario y su incorporación al listado compartido funcionan según la integración actual.
+- El indicador visual, los estados de lectura, el sonido y las notificaciones nativas deben abordarse en la futura migración del sistema transversal de Notificaciones.
+- No se realizarán cambios en ese sistema durante MIG-0014.
+
+MIG-0014 continúa EN CURSO hasta completar las verificaciones manuales pendientes.
+
+### CIERRE DE VALIDACIONES — MIG-0014 · Calendario 3B
+
+**Fecha:** 2026-12-11
+
+**Verificaciones manuales completadas:**
+- Calendario: creación, edición y persistencia de eventos después de recargar.
+- Listas: creación de productos y persistencia después de recargar.
+- Notas: creación y persistencia después de recargar.
+- Cuentas regresivas: sincronización del título y fecha del evento asociado.
+- Eventos recurrentes: visualización en sus fechas correspondientes.
+- Eventos que cruzan medianoche: representación correcta entre ambos días.
+- Eventos de día completo: visualización correcta.
+- Edición de eventos: actualización correcta sin duplicación.
+
+**Validación técnica final:**
+- `node --test src/modules/*/tests/*.test.js`: 33 pruebas aprobadas, 0 fallidas.
+- `npm run build`: compilación de producción exitosa.
+- `git diff --check`: sin errores.
+
+**Resultado:**
+Las verificaciones manuales y técnicas previstas para MIG-0014 fueron satisfactorias. No se identificaron regresiones que requieran correcciones adicionales dentro del alcance de esta etapa.
+
+La integración con el sistema compartido de Notificaciones queda limitada a la generación y presentación de alertas en el panel existente. Las mejoras transversales de notificaciones permanecen fuera de este alcance y documentadas para una etapa posterior.
+
+**Estado:** MIG-0014 — VALIDACIONES COMPLETADAS, LISTA PARA CIERRE.
+
+Los cambios permanecen locales y sin commit. No se realizaron operaciones sobre `main`, push, PR, merge, publicación ni despliegue.

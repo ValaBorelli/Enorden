@@ -4,6 +4,7 @@ import { renderCountdownWidgets } from './ui/countdown-widget.js';
 import { createLocalCalendarRepository } from './data/local-calendar-repository.js';
 import { createCalendarUseCases } from './application/calendar-use-cases.js';
 import { getUpcomingCalendarEvents } from './application/calendar-queries.js';
+import { processCalendarEventAlerts } from './application/calendar-alerts.js';
 import {
   eventOccursOn,
   getOccurrenceEndDate,
@@ -44,6 +45,17 @@ export function createCalendarModule(dependencies, repository = createLocalCalen
       repository.saveEvents(events);
     },
 
+    processEventAlerts(now = new Date()) {
+      return processCalendarEventAlerts({
+        events: dependencies.getEvents(),
+        notifications: dependencies.getNotifications?.() ?? [],
+        setNotifications: dependencies.replaceNotifications ?? (() => {}),
+        persistNotifications: dependencies.persistNotifications ?? (() => {}),
+        persistEvents: (events) => calendar.persistEvents(events),
+        now,
+      });
+    },
+
     getCountdowns() {
       return dependencies.getCountdowns();
     },
@@ -62,6 +74,12 @@ export function createCalendarModule(dependencies, repository = createLocalCalen
 
     createCountdown(event) {
       const next = useCases.createCountdown(event, dependencies.getCountdowns());
+      dependencies.replaceCountdowns(next);
+      return next;
+    },
+
+    syncCountdown(event) {
+      const next = useCases.syncCountdown(event, dependencies.getCountdowns());
       dependencies.replaceCountdowns(next);
       return next;
     },

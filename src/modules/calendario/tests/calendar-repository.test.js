@@ -102,3 +102,41 @@ test('eliminar el evento asociado elimina su cuenta regresiva mediante la operac
     { eventId: 23, title: 'Otro', date: '2026-12-06' },
   ]);
 });
+
+test('sincronizar evento actualizado modifica solo su cuenta regresiva y conserva datos adicionales', () => {
+  const original = [
+    { eventId: 22, title: 'Viaje', date: '2026-12-05', custom: 'legacy' },
+    { eventId: 23, title: 'Otro', date: '2026-12-06' },
+  ];
+  const storage = createStorage({
+    [CALENDAR_COUNTDOWNS_KEY]: JSON.stringify(original),
+  });
+  const repository = createLocalCalendarRepository(storage);
+  const useCases = createCalendarUseCases(repository);
+
+  const updated = useCases.syncCountdown(
+    { id: 22, title: 'Viaje actualizado', date: '2026-12-20' },
+    original,
+  );
+
+  assert.deepEqual(updated, [
+    { eventId: 22, title: 'Viaje actualizado', date: '2026-12-20', custom: 'legacy' },
+    { eventId: 23, title: 'Otro', date: '2026-12-06' },
+  ]);
+  assert.deepEqual(repository.loadCountdowns(), updated);
+});
+
+test('sincronizar evento sin cuenta regresiva asociada no crea ni guarda una', () => {
+  const storage = createStorage();
+  const repository = createLocalCalendarRepository(storage);
+  const useCases = createCalendarUseCases(repository);
+  const current = [{ eventId: 23, title: 'Otro', date: '2026-12-06' }];
+
+  const unchanged = useCases.syncCountdown(
+    { id: 22, title: 'Nuevo título', date: '2026-12-20' },
+    current,
+  );
+
+  assert.deepEqual(unchanged, current);
+  assert.equal(storage.read(CALENDAR_COUNTDOWNS_KEY), undefined);
+});

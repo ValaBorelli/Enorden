@@ -1,5 +1,5 @@
-import { formatCalendarDate } from '../domain/calendar-date.js';
-import { eventOccursOn } from '../domain/event-recurrence.js';
+import { formatCalendarDate } from '../application/calendar-queries.js';
+import { eventOccursOn } from '../application/calendar-queries.js';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
