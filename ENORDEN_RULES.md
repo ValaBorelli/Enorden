@@ -73,8 +73,8 @@
 
 **Documentos técnicos de referencia**
 
-- Antes de iniciar una tarea que afecte la arquitectura, la organización del código, las capas, los contratos, los adaptadores o la estructura de módulos, revisar también `ARQUITECTURA_TECNICA_SPEC.md`.
-- Este documento general establece las reglas obligatorias del proyecto. `ARQUITECTURA_TECNICA_SPEC.md` define la estructura técnica objetivo y cómo se aplican esas reglas. Los manuales `*_SPEC.md` definen el comportamiento y las reglas particulares de cada módulo.
+- Antes de iniciar una tarea que afecte la arquitectura, la organización del código, las capas, los contratos, los adaptadores o la estructura de módulos, revisar también `ARQUITECTURA_SPEC.md`.
+- Este documento general establece las reglas obligatorias del proyecto. `ARQUITECTURA_SPEC.md` define la estructura técnica objetivo y cómo se aplican esas reglas. Los manuales `*_SPEC.md` definen el comportamiento y las reglas particulares de cada módulo.
 - Si estos documentos presentan contradicciones, aplicar el procedimiento de la sección 6: informar el conflicto y detener únicamente la parte afectada hasta recibir una definición de Vale.
 
 **Estructura uniforme obligatoria de los módulos**
@@ -99,7 +99,7 @@
 
 - Antes de conectar un módulo con almacenamiento, sincronización, una plataforma o un proveedor externo, identificar el contrato que representa la capacidad requerida.
 - Los módulos no deberán importar directamente SDK, clientes, formatos ni APIs específicas de proveedores o plataformas.
-- Los adaptadores de proveedores externos se mantendrán separados de los adaptadores de plataforma. Su organización objetivo se describe en `ARQUITECTURA_TECNICA_SPEC.md`.
+- Los adaptadores de proveedores externos se mantendrán separados de los adaptadores de plataforma. Su organización objetivo se describe en `ARQUITECTURA_SPEC.md`.
 - Un contrato deberá definir claramente la operación, los datos de entrada y salida y los errores que puede comunicar. No deberá incluir la implementación técnica.
 - La sustitución de una tecnología o proveedor deberá realizarse en el adaptador correspondiente, realizando las migraciones y verificaciones necesarias, sin trasladar sus detalles al dominio o a la interfaz del módulo.
 
