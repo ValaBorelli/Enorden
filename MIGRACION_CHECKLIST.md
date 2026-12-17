@@ -1,7 +1,6 @@
 # EnOrden — Checklist y bitácora oficial de migración
 
 **Documento de control:** registro obligatorio del proceso de migración hacia la arquitectura modular por capas.  
-**Documento rector:** `ENORDEN_RULES.md`.  
 **Documentos rectores:** `ENORDEN_RULES.md`, `ARQUITECTURA_SPEC.md`, `PLAN_DE_MIGRACION.md` e `INVENTARIO_PARA_MIGRACION.md`.  
 **Especificaciones funcionales:** `*_SPEC.md`.  
 Las referencias al documento técnico de arquitectura anterior que permanecen dentro de registros cronológicos describen el material vigente en la fecha de cada registro; no son instrucciones actuales ni documentos que deban seguir consultándose.
@@ -3629,3 +3628,41 @@ La integración con el sistema compartido de Notificaciones queda limitada a la 
 **Estado:** MIG-0014 — VALIDACIONES COMPLETADAS, LISTA PARA CIERRE.
 
 Los cambios permanecen locales y sin commit. No se realizaron operaciones sobre `main`, push, PR, merge, publicación ni despliegue.
+
+
+---
+
+## DOC-0004 — Consolidación de arquitectura y regularización documental
+
+#### ENTRADA — DOC-0004 — Consolidación de arquitectura y regularización documental
+
+- Fecha: 2026-12-17.
+- Tipo de trabajo: consolidación y actualización documental; no corresponde a una migración de código.
+- Rama autorizada: `EnOrden-Desarrollo`.
+- SHA remoto de entrada: `d3d2d511bbdfb54d2a6829de7f4e688f16d6a633`.
+- Objetivo: reunir las especificaciones general y técnica de arquitectura en un único documento canónico; conservar los requisitos aprobados; eliminar redundancias; actualizar las referencias e instrucciones actuales para que los chats nuevos utilicen la documentación vigente.
+- Alcance: `ARQUITECTURA_SPEC.md`, `PLAN_DE_MIGRACION.md`, `INVENTARIO_PARA_MIGRACION.md`, `ENORDEN_RULES.md`, `MIGRACION_CHECKLIST.md`, `MIGRACION_3B_CALENDARIO_CONTINUIDAD.md`; retirar el documento técnico de arquitectura sustituido.
+- Exclusiones: no modificar código de aplicación, datos, configuración de ejecución ni módulos; no cambiar el estado de MIG-0014; no modificar, sincronizar ni publicar `main`; no crear PR, merge ni despliegue.
+- Método excepcional autorizado: Vale indicó expresamente que esta tarea documental se realizara directamente en GitHub, sin utilizar Codespaces. Es una excepción limitada a este trabajo y no sustituye ni modifica el protocolo general de trabajo futuro mediante el Codespace existente y Git.
+- Preservación: mantener intactos los registros cronológicos históricos de la Bitácora; actualizar solo su encabezado, instrucciones actuales y plantillas oficiales para nuevos chats.
+- Estado al registrar la entrada: EN CURSO.
+
+#### SALIDA — DOC-0004 — Consolidación de arquitectura y regularización documental
+
+- Fecha: 2026-12-17.
+- Estado final: COMPLETADO.
+- `ARQUITECTURA_SPEC.md` quedó como documento único de arquitectura general y técnica. Se integraron estructura de carpetas, responsabilidades de capas, contratos y dependencias, servicios compartidos, adaptadores, datos, almacenamiento, sincronización, funcionamiento offline-first, capacidades nativas, seguridad, pruebas, transición, proveedores, créditos, requisitos de distribución y decisiones pendientes.
+- Durante el contraste con los originales se incorporaron expresamente la preservación y migración de Caveat junto con su licencia OFL, la verificación de rutas públicas de recursos y las reglas aprobadas de pruebas de actualizaciones con usuarios de prueba, aviso general mínimo de 24 horas y publicación posterior a la aprobación.
+- El documento técnico anterior fue eliminado de esta rama después de actualizar las referencias vigentes. La especificación canónica conserva su nombre `ARQUITECTURA_SPEC.md`.
+- `PLAN_DE_MIGRACION.md`: se añadió el orden de lectura documental y se redujo la duplicación de reglas arquitectónicas.
+- `INVENTARIO_PARA_MIGRACION.md`: se dejó una sola referencia al documento de arquitectura.
+- `ENORDEN_RULES.md`: sus referencias vigentes ahora apuntan al documento consolidado.
+- `MIGRACION_3B_CALENDARIO_CONTINUIDAD.md`: se actualizó la lectura obligatoria para la continuidad de Calendario.
+- `MIGRACION_CHECKLIST.md`: se actualizó el encabezado y las instrucciones actuales de continuidad; se corrigieron los 13 mensajes oficiales de inicio para chats nuevos. Las referencias históricas anteriores se conservaron sin reescritura.
+- Verificación global: se revisó recursivamente el árbol Markdown de la rama. Tras la eliminación quedaron 21 documentos Markdown y un solo documento de arquitectura. Las menciones al nombre anterior que permanecen en la Bitácora forman parte de registros fechados de trabajos previos; no aparecen en las instrucciones actuales ni en los 13 mensajes oficiales de inicio.
+- Verificaciones documentales adicionales: se recuperaron y contrastaron los contenidos originales mediante sus blobs; se comprobaron los documentos actualizados, sus referencias, el árbol de la rama y el estado de eliminación del archivo sustituido.
+- No se modificó código de aplicación. No se ejecutaron pruebas de código, builds ni pruebas visuales; no correspondían a este trabajo documental.
+- No se utilizó Codespaces. No se realizaron operaciones sobre `main`, no se creó PR ni se realizó merge, publicación o despliegue.
+- SHA remoto verificado inmediatamente antes de registrar esta SALIDA: `11e95de89a277797342973df63c2cac624af4083`.
+- MIG-0014 conserva el estado y los registros que ya tenía; esta regularización documental no la declara cerrada ni modifica su implementación.
+- Estado final de DOC-0004: documentación consolidada, referencias vigentes regularizadas y archivo sustituido retirado. El SHA del commit que incorpora esta SALIDA se verificará después de la escritura.
