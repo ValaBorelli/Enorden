@@ -267,7 +267,11 @@ No contendrán reglas funcionales de módulos ni serán importados directamente 
 - `src/styles/` contendrá estilos globales y recursos visuales realmente compartidos. Los estilos particulares permanecerán cerca de la interfaz del módulo cuando la herramienta lo permita.
 - Los recursos estáticos se organizarán en la ubicación definitiva que corresponda a la herramienta de construcción. No se asumirán rutas públicas a partir de la ruta física del archivo.
 - Los recursos deberán conservar sus licencias, atribuciones y procedencia. No se eliminará ni reemplazará un recurso sin revisar sus referencias y verificar el reemplazo.
-- El Inventario identifica los recursos actuales que deben conservarse, incluida la tipografía Caveat y su licencia OFL.
+- En la revisión documentada del directorio actual `assets/` se identificaron `assets/fonts/Caveat-Variable.ttf`, fuente «EnOrden Pizarra», y `assets/fonts/OFL.txt`, su licencia SIL Open Font License 1.1. Ambos archivos deben conservarse y migrarse juntos. Esa revisión no autoriza a asumir que no puedan existir recursos nuevos en el futuro.
+- Antes de mover recursos se deberán localizar todas sus referencias en el código y la documentación. Después se actualizarán las rutas que correspondan y se comprobará que sigan cargando en la aplicación web y en los futuros empaquetados.
+- La ruta física dentro del repositorio y la URL pública no son necesariamente iguales. No se deberá construir una URL como `/public/assets/...` por asumir que esa será la ruta servida; se verificará el comportamiento de Vite y del entorno de ejecución.
+- No se eliminarán ni reemplazarán recursos por considerarlos innecesarios sin comprobar sus referencias, licencias, atribuciones y procedencia.
+- El logo de TMDB que se identificó en la revisión original se cargaba desde una URL externa; no formaba parte de la carpeta local `assets/`. Las atribuciones y condiciones de ese recurso se rigen por `ENTRETENCION_SPEC.md`.
 - `tests/integration/` contendrá pruebas entre módulos, servicios y adaptadores; `tests/end-to-end/` contendrá pruebas de recorridos completos. Las pruebas internas de módulo permanecerán en su carpeta `tests/`.
 
 ## 5. Contratos, dependencias y comunicación
@@ -556,7 +560,12 @@ Los períodos, reintentos y presentación de caché de Entretención están defi
 
 ### 9.5. Actualizaciones y preparación comercial
 
-- La arquitectura podrá permitir actualizaciones graduales para grupos de usuarios, con pruebas previas y publicación controlada. Las reglas generales y el estado de implementación de usuarios/grupos se mantienen en `ENORDEN_RULES.md` y en la Bitácora.
+- Las actualizaciones importantes se probarán primero con un grupo específico de usuarios de prueba.
+- Los usuarios de prueba recibirán notificaciones manuales indicando qué deben revisar.
+- Después de validar la actualización, los usuarios generales recibirán un aviso con al menos 24 horas de anticipación.
+- La publicación general ocurrirá después de la aprobación.
+- El sistema deberá permitir activar una versión para determinados usuarios sin que los demás la reciban accidentalmente.
+- La administración de usuarios y grupos para la publicación gradual todavía debe desarrollarse. La arquitectura contempla esa capacidad, pero no significa que el sistema ya esté implementado ni autoriza por sí sola su construcción o publicación.
 - EnOrden no será comercial por ahora, aunque la arquitectura deberá evitar decisiones que impidan una futura versión comercial.
 - La preparación técnica no equivale a autorización legal para monetizar.
 - Antes de monetizar deberán revisarse términos, licencias, permisos, atribuciones, costos y contratos de cada proveedor, además de derechos de imágenes, marcas y enlaces.
@@ -652,6 +661,7 @@ Permanecen pendientes de investigación o definición, según corresponda:
 16. Si la descarga inicial del mapa del hogar será obligatoria, automática con posibilidad de continuar si falla, o solicitada al usuario.
 17. Frecuencia y política de sincronización: al recuperar conexión, periódica, continua u otra estrategia técnicamente adecuada.
 18. Política de resolución de conflictos: resolución automática cuando sea segura y consulta cuando corresponda, última modificación u otra regla que Vale defina.
+19. Sistema de administración de usuarios y grupos para probar actualizaciones, limitar su activación a grupos específicos y gestionar la publicación general. Las reglas de prueba y el aviso previo de 24 horas ya están definidos; falta desarrollar el sistema que los haga operativos.
 
 Estas decisiones no deberán resolverse mediante suposiciones durante una migración. Cuando alguna sea necesaria para una etapa concreta, se documentará el problema y se solicitará definición antes de implementar.
 
