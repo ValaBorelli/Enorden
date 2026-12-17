@@ -3666,3 +3666,12 @@ Los cambios permanecen locales y sin commit. No se realizaron operaciones sobre 
 - SHA remoto verificado inmediatamente antes de registrar esta SALIDA: `11e95de89a277797342973df63c2cac624af4083`.
 - MIG-0014 conserva el estado y los registros que ya tenía; esta regularización documental no la declara cerrada ni modifica su implementación.
 - Estado final de DOC-0004: documentación consolidada, referencias vigentes regularizadas y archivo sustituido retirado. El SHA del commit que incorpora esta SALIDA se verificará después de la escritura.
+
+
+#### ACLARACIÓN — DOC-0004 — Verificación del commit de cierre
+
+- Fecha: 2026-12-17.
+- Se verificó en GitHub que, inmediatamente después de registrar la SALIDA de DOC-0004, la rama `EnOrden-Desarrollo` apuntó al commit `b05482f7194d773c0e161ec8bdc8fd5f7d9a68e4`.
+- Ese commit es el que incorporó la SALIDA de DOC-0004.
+- La inspección recursiva del árbol de ese commit confirmó que `ARQUITECTURA_SPEC.md` existe, `ARQUITECTURA_TECNICA_SPEC.md` ya no existe y permanecen 21 documentos Markdown.
+- Esta aclaración no modifica el alcance ni el estado de MIG-0014.
