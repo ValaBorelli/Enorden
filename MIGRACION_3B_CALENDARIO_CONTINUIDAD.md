@@ -195,7 +195,7 @@ La existencia de archivos de test no significa que se hayan ejecutado. El siguie
 
 ## 9. Secuencia para el siguiente chat
 
-1. Leer `ENORDEN_RULES.md`, `ARQUITECTURA_SPEC.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `CALENDARIO_SPEC.md` y las secciones pertinentes de `MIGRACION_CHECKLIST.md`.
+1. Leer `ENORDEN_RULES.md`, `ARQUITECTURA_SPEC.md`, `PLAN_DE_MIGRACION.md`, `INVENTARIO_PARA_MIGRACION.md`, `CALENDARIO_SPEC.md` y las secciones pertinentes de `MIGRACION_CHECKLIST.md`.
 2. Leer este documento completo.
 3. Verificar Codespace, rama, SHA local/remoto y árbol limpio. No repetir investigación de cuotas.
 4. Inspeccionar el estado real de los archivos del módulo, `index.html`, `src/app/main.js` y dependencias.
