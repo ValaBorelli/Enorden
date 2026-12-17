@@ -1,5 +1,18 @@
 Plan de migración — EnOrden
 
+## Documentos rectores y orden de lectura
+
+Antes de iniciar una etapa o continuar el trabajo en un chat nuevo, consultar en este orden:
+
+1. `ENORDEN_RULES.md`: reglas generales, límites y autorizaciones del proyecto.
+2. `ARQUITECTURA_SPEC.md`: arquitectura objetivo, capas, contratos, dependencias, plataformas y requisitos transversales.
+3. `PLAN_DE_MIGRACION.md`: método, secuencia, alcance y reglas de ejecución de la migración.
+4. `INVENTARIO_PARA_MIGRACION.md`: elementos existentes que deben conservarse y verificarse.
+5. `MIGRACION_CHECKLIST.md`: estado real, entradas, salidas, decisiones, pruebas y pendientes.
+6. El SPEC funcional del módulo o área involucrada y cualquier documento de continuidad indicado por la Bitácora.
+
+Cada documento tiene una responsabilidad propia. El Plan define cómo se ejecuta la migración; la Arquitectura define el destino técnico. No se deben copiar aquí sus reglas detalladas ni mantener versiones paralelas de ellas.
+
 1. ¿Qué es EnOrden?
 
 EnOrden es una aplicación de organización personal y del hogar.
@@ -28,39 +41,22 @@ La arquitectura debe quedar preparada para una futura integración con Capacitor
 
 3. Arquitectura y organización técnica
 
-La aplicación se está reorganizando utilizando:
+La migración utiliza la base tecnológica aprobada:
 
 - HTML y CSS.
 - JavaScript modular.
 - Vite y npm.
-- Arquitectura organizada por capas.
+- Sin framework de interfaz.
 
-No se utilizará un framework de interfaz para esta etapa.
+Los módulos oficiales aplicarán las seis capas definidas en `ARQUITECTURA_SPEC.md`: `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`.
 
-Los módulos funcionales deben mantener una separación clara de responsabilidades. Según corresponda, su organización contempla:
-
-- "domain": reglas y conceptos del dominio.
-- "application": casos de uso y coordinación.
-- "data": persistencia y acceso a datos.
-- "ui": interfaz y presentación.
-- "contracts": contratos e interfaces entre componentes.
-- "tests": pruebas.
-
-Esta estructura debe aplicarse de acuerdo con la naturaleza de cada elemento. No es necesario imponer todas estas capas a recursos gráficos, tipografías o componentes sencillos.
-
-Los componentes compartidos deben tener una ubicación independiente de los módulos que los utilizan. La infraestructura y los proveedores deben separar la lógica de la aplicación de los servicios concretos que utilice.
+La estructura objetivo completa, las responsabilidades de cada capa, los límites entre módulos, los contratos, la composición, los servicios compartidos, los adaptadores y los requisitos multiplataforma/offline-first se definen en `ARQUITECTURA_SPEC.md`. Este Plan no duplica esas reglas.
 
 3.1. Independencia de la aplicación original
 
-La implementación original está concentrada principalmente en un "index.html" con HTML, CSS y JavaScript.
+La implementación actual permanece como punto de partida y debe seguir funcionando durante la transición. Su reorganización será progresiva; no se hará una reescritura total ni se mantendrá el HTML original como una aplicación paralela al finalizar.
 
-La nueva arquitectura no debe depender permanentemente de ese archivo ni de sus variables globales, funciones o conexiones internas.
-
-Durante la transición se pueden mantener conexiones temporales cuando sean necesarias para conservar el funcionamiento, pero cada elemento debe terminar utilizando su propia implementación modular y sus dependencias correctamente definidas.
-
-El "index.html" puede permanecer como punto de entrada de la aplicación, pero no como contenedor de la implementación completa.
-
-No se debe eliminar código original hasta verificar que su reemplazo funciona correctamente.
+La estrategia arquitectónica para extraer responsabilidades y conservar la compatibilidad está definida en la sección 12 de `ARQUITECTURA_SPEC.md`. No se eliminará código original hasta comprobar que el reemplazo conserva sus funciones, datos, conexiones y comportamientos.
 
 4. Organización funcional y componentes compartidos
 
