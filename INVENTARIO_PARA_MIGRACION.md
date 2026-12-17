@@ -356,7 +356,6 @@ La migración también debe conservar y respetar la documentación actual:
 
 - [ ] `"ENORDEN_RULES.md"`
 - [ ] `"ARQUITECTURA_SPEC.md"`
-- [ ] `"ARQUITECTURA_TECNICA_SPEC.md"`
 - [ ] `"CALENDARIO_SPEC.md"`
 - [ ] `"TAREAS_SPEC.md"`
 - [ ] `"COMPARTIDO_SPEC.md"`
