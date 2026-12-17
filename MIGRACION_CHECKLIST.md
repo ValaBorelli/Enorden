@@ -2,7 +2,9 @@
 
 **Documento de control:** registro obligatorio del proceso de migración hacia la arquitectura modular por capas.  
 **Documento rector:** `ENORDEN_RULES.md`.  
-**Referencias técnicas:** `ARQUITECTURA_SPEC.md`, `ARQUITECTURA_TECNICA_SPEC.md` y especificaciones funcionales `*_SPEC.md`.  
+**Documentos rectores:** `ENORDEN_RULES.md`, `ARQUITECTURA_SPEC.md`, `PLAN_DE_MIGRACION.md` e `INVENTARIO_PARA_MIGRACION.md`.  
+**Especificaciones funcionales:** `*_SPEC.md`.  
+Las referencias al documento técnico de arquitectura anterior que permanecen dentro de registros cronológicos describen el material vigente en la fecha de cada registro; no son instrucciones actuales ni documentos que deban seguir consultándose.
 **Rama de trabajo:** `EnOrden-Desarrollo`.  
 **Rama protegida:** `main`.
 
@@ -1004,7 +1006,7 @@ Si el tiempo de computación o almacenamiento llega al límite, si el entorno se
 
 Antes de continuar cualquier trabajo, el chat debe:
 
-- Leer `ENORDEN_RULES.md`, `ARQUITECTURA_TECNICA_SPEC.md`, `ARQUITECTURA_SPEC.md`, esta bitácora y la especificación funcional del módulo o área involucrada.
+- Leer `ENORDEN_RULES.md`, `ARQUITECTURA_SPEC.md`, `PLAN_DE_MIGRACION.md`, `INVENTARIO_PARA_MIGRACION.md`, esta bitácora y la especificación funcional del módulo o área involucrada.
 - Identificar la última ENTRADA y SALIDA pertinentes, las decisiones aprobadas y los pendientes.
 - Verificar en GitHub el estado real de `EnOrden-Desarrollo`, su SHA actual y los archivos relevantes.
 - Confirmar que el repositorio coincide con la bitácora antes de realizar cambios.
@@ -1209,7 +1211,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -1325,7 +1327,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -1434,7 +1436,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -1555,7 +1557,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -1679,7 +1681,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -1786,7 +1788,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -1891,7 +1893,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -1994,7 +1996,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -2099,7 +2101,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -2206,7 +2208,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -2319,7 +2321,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -2424,7 +2426,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
@@ -2529,7 +2531,7 @@ Este chat tiene a su cargo exclusivamente la migración indicada más abajo. Act
 - No crees PR, despliegues ni publiques durante esta migración salvo en la etapa final y únicamente con autorización expresa para la acción concreta.
 
 **2. Lectura y verificación antes de trabajar**
-Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_TECNICA_SPEC.md, ARQUITECTURA_SPEC.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
+Antes de realizar cualquier tarea, lee ENORDEN_RULES.md, ARQUITECTURA_SPEC.md, PLAN_DE_MIGRACION.md, INVENTARIO_PARA_MIGRACION.md, MIGRACION_CHECKLIST.md y las especificaciones funcionales pertinentes a esta etapa. Consulta también los documentos adicionales que la bitácora o el código indiquen como necesarios.
 - La bitácora MIGRACION_CHECKLIST.md es la fuente oficial de continuidad. Tiene prioridad sobre recuerdos, resúmenes de chats o instrucciones antiguas que contradigan el estado real.
 - Identifica la última ENTRADA y SALIDA pertinentes, los acuerdos vigentes, los pendientes y cualquier bloqueo.
 - Verifica en GitHub la rama real, el SHA remoto y los archivos relevantes. Si utilizas Codespaces, comprueba también la rama, el SHA y el estado de Git desde la terminal antes de modificar algo.
