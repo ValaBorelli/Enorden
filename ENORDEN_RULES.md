@@ -23,6 +23,19 @@
 - Mantener los cambios acotados a lo solicitado. No modificar módulos, navegación, cabecera, estilos o infraestructura compartida que no formen parte del alcance autorizado.
 - Los Deploy Previews se utilizarán para revisar visualmente los cambios cuando estén disponibles. Nunca afirmar que un despliegue se actualizó o que una prueba pasó sin haberlo verificado.
 
+
+### Protocolo obligatorio de modificación del repositorio
+
+- Todo cambio de código o documentación, así como todo commit, debe realizarse exclusivamente desde el Codespace existente, mediante su terminal y el flujo Git aprobado.
+- Quedan prohibidas las escrituras mediante API de GitHub, editores web, herramientas externas u otros entornos alternativos.
+- La única rama autorizada para trabajar es `EnOrden-Desarrollo`. `main` permanece protegida y requiere autorización específica y expresa de Vale para cualquier operación.
+- Antes de cada modificación, verificar que se está en el Codespace existente, en la rama autorizada, comprobar el SHA local y remoto y revisar `git status`.
+- Si el entorno no está sincronizado, hay divergencias, cambios inesperados o no puede verificarse el estado, detenerse e informar. No ejecutar sincronizaciones, cambios de rama ni operaciones correctivas sin autorización.
+- Si no se dispone de acceso operativo al Codespace, detener el trabajo. No sustituirlo por otro método.
+- No repetir comprobaciones de cuotas, plan o creación del Codespace cuando esos datos ya estén documentados y no exista un motivo concreto para revisarlos.
+- Una autorización de trabajo nunca amplía por sí sola el alcance, autoriza cambios en otros módulos ni permite operar sobre `main`.
+- Nunca declarar pruebas, compilaciones, revisiones o verificaciones que no se hayan ejecutado realmente.
+
 ## 2. Arquitectura modular
 
 - Cada módulo debe ser lo más independiente y autocontenido posible.
@@ -60,8 +73,8 @@
 
 **Documentos técnicos de referencia**
 
-- Antes de iniciar una tarea que afecte la arquitectura, la organización del código, las capas, los contratos, los adaptadores o la estructura de módulos, revisar también `ARQUITECTURA_TECNICA_SPEC.md`.
-- Este documento general establece las reglas obligatorias del proyecto. `ARQUITECTURA_TECNICA_SPEC.md` define la estructura técnica objetivo y cómo se aplican esas reglas. Los manuales `*_SPEC.md` definen el comportamiento y las reglas particulares de cada módulo.
+- Antes de iniciar una tarea que afecte la arquitectura, la organización del código, las capas, los contratos, los adaptadores o la estructura de módulos, revisar también `ARQUITECTURA_SPEC.md`.
+- Este documento general establece las reglas obligatorias del proyecto. `ARQUITECTURA_SPEC.md` define la estructura técnica objetivo y cómo se aplican esas reglas. Los manuales `*_SPEC.md` definen el comportamiento y las reglas particulares de cada módulo.
 - Si estos documentos presentan contradicciones, aplicar el procedimiento de la sección 6: informar el conflicto y detener únicamente la parte afectada hasta recibir una definición de Vale.
 
 **Estructura uniforme obligatoria de los módulos**
@@ -86,7 +99,7 @@
 
 - Antes de conectar un módulo con almacenamiento, sincronización, una plataforma o un proveedor externo, identificar el contrato que representa la capacidad requerida.
 - Los módulos no deberán importar directamente SDK, clientes, formatos ni APIs específicas de proveedores o plataformas.
-- Los adaptadores de proveedores externos se mantendrán separados de los adaptadores de plataforma. Su organización objetivo se describe en `ARQUITECTURA_TECNICA_SPEC.md`.
+- Los adaptadores de proveedores externos se mantendrán separados de los adaptadores de plataforma. Su organización objetivo se describe en `ARQUITECTURA_SPEC.md`.
 - Un contrato deberá definir claramente la operación, los datos de entrada y salida y los errores que puede comunicar. No deberá incluir la implementación técnica.
 - La sustitución de una tecnología o proveedor deberá realizarse en el adaptador correspondiente, realizando las migraciones y verificaciones necesarias, sin trasladar sus detalles al dominio o a la interfaz del módulo.
 
@@ -163,6 +176,14 @@
 - Este documento y los manuales de cada módulo son la referencia persistente del proyecto.
 - Al continuar EnOrden en un chat nuevo, revisar primero `ENORDEN_RULES.md` y luego el `NOMBRE_SPEC.md` del módulo que se trabajará.
 - Si el repositorio o los documentos no están disponibles, informar esa limitación y no asumir que las reglas siguen siendo las mismas de memoria.
+- **Continuidad de Codespaces — DOC-0001:** el Codespace de `ValaBorelli/Enorden` ya fue creado y utilizado en etapas anteriores. Los chats nuevos deben reutilizar la instancia existente y no volver a investigar de rutina si existe.
+- **Prohibición de auditorías repetidas:** no repetir investigaciones del plan GitHub Free, cuota, core-hours, almacenamiento, facturación, método de pago, límites de gasto, tipo/tamaño de máquina, RAM, disco, configuración o presupuestos que ya estén documentados en esta regla y en `MIGRACION_CHECKLIST.md`. No pedir a Vale que vuelva a proporcionar esos datos. Esta prohibición incluye tanto repetir la investigación completa como comprobar rutinariamente los mismos datos al inicio de cada chat.
+- Datos históricos de referencia comprobados el 2026-12-02: máquina de 2 núcleos, 8 GB de RAM y 32 GB de almacenamiento; GitHub Free con 120 core-hours mensuales (equivalentes a 60 horas de funcionamiento para esta máquina de 2 núcleos) y 15 GB de almacenamiento de cuota; sin método de pago registrado y presupuesto de Codespaces en $0/$0 en la última revisión. Son datos históricos, no una garantía de que las cuotas o el estado de facturación nunca cambien.
+- Solo investigar un dato de plan/configuración/cuota si Vale lo solicita expresamente, aparece un error pertinente, se detecta un cambio real o una tarea concreta exige confirmar un valor variable. Investigar únicamente el dato afectado, sin reabrir una auditoría general.
+- Cuando una tarea requiera terminal, comprobar únicamente si la instancia conocida está activa o detenida y reutilizar esa misma instancia. No crear otra ni cambiar sus recursos. Antes de modificar el repositorio siguen siendo obligatorias las verificaciones de ruta, rama `EnOrden-Desarrollo`, estado y SHA definidas en el protocolo; estas verificaciones técnicas no son una auditoría de plan/cuota.
+- **Informe obligatorio al cierre de cada sesión que utilice Codespaces:** registrar en la SALIDA (1) cuota de cómputo restante del período en core-hours y su equivalente en horas para la máquina de 2 núcleos si se muestra; (2) almacenamiento de Codespaces restante en GB. Indicar fuente/indicador y momento de consulta. Si se dispone del espacio libre del disco de la instancia, registrarlo como dato separado, nunca confundirlo con la cuota de almacenamiento de la cuenta.
+- No activar Codespaces ni hacer investigaciones adicionales solo para completar el informe. Si un indicador no está visible o no puede verificarse dentro del trabajo previsto, registrar «no disponible/no verificado» y explicar brevemente; no estimar ni inventar cifras. Si Codespaces no se utilizó, registrar «No utilizado» y no activarlo para obtener los datos.
+- Al cierre, informar también si la instancia quedó detenida, activa o no accesible. Mantenerla detenida cuando no se esté trabajando.
 
 ## 8. Principio de actualización acumulativa de decisiones
 
@@ -321,7 +342,7 @@
 - Toda ventana nueva deberá clasificarse antes de implementarse y partir de la estructura base correspondiente, manteniendo sus características particulares.
 ## 15. Selectores de hora personalizados
 
-### 15.1. Reloj Rueda (selector activo)
+### 15.1. Reloj Rueda (único selector oficial)
 
 - **Reloj Rueda** es el selector de hora oficial y activo de EnOrden.
 - Todo botón, campo o control que permita seleccionar o modificar una hora deberá utilizar el componente compartido **Reloj Rueda**. No se utilizarán selectores nativos del navegador o del sistema operativo (como `input type="time"`, `showPicker()` u otros equivalentes) para la interacción de selección de hora.
@@ -331,16 +352,7 @@
 - El componente recibirá el valor inicial del campo que lo invoca y deberá funcionar tanto al crear como al editar información.
 - Cualquier nueva funcionalidad que incorpore selección de hora deberá reutilizar este componente. No crear selectores de hora independientes ni excepciones por módulo sin autorización expresa de Vale.
 - Esta regla se aplica a todos los módulos y a cualquier flujo futuro que permita elegir una hora. Los campos de hora almacenados internamente pueden conservar el formato de datos que requiera su función; la regla define la interfaz de selección.
-### 15.2. Reloj Analógico (componente conservado y oculto)
-
-- El componente anteriormente denominado selector de hora analógico pasa a llamarse **Reloj Analógico**.
-- El Reloj Analógico queda oculto y fuera de uso: no será invocado por botones de hora actuales ni por nuevas funcionalidades mientras permanezca pendiente de revisión.
-- Se conservará su implementación y sus reglas visuales como referencia para retomarlo posteriormente. Su ocultamiento no implica eliminarlo ni rediseñarlo.
-- **Pendiente:** revisar y resolver la dificultad de selección individual de minutos en el Reloj Analógico. Solo después de esa revisión Vale decidirá si vuelve a habilitarse o si requiere otros ajustes.
-- Las reglas de apariencia que se conservan para el Reloj Analógico son: círculo exterior vacío con acabado negro metálico; círculo interior con color base `var(--surface2)`, contrastes, degradados y sombras; borde exterior negro `#000`; paleta fija independiente del tema y del dispositivo.
-
-
-### 15.3. Selector de Fecha EnOrden (componente oficial)
+### 15.2. Selector de Fecha EnOrden (componente oficial)
 - Todo campo, botón o control que permita seleccionar una fecha utilizará el componente propio **Selector de Fecha EnOrden**. No se utilizarán controles nativos del navegador o del sistema operativo, como `input type="date"`, `showPicker()` ni calendarios externos.
 - El selector se mostrará en una ventana modal centrada sobre la pantalla. El fondo oscurecido no será interactivo: tocar fuera de la ventana no la cerrará ni ejecutará acciones.
 - La ventana incluirá el título «Selecciona una fecha», una vista previa en formato `DD Mmm AAAA` (por ejemplo, «25 Nov 2026») y un botón con lápiz para activar la escritura manual.
@@ -490,6 +502,7 @@ EnOrden contiene dos funciones diferentes que utilizan la palabra «chat». Debe
 
 ### 18.2. Chat de Proyectos (función integrada en Tareas)
 
+- **Compartidos es una página interna del módulo Tareas**, no un módulo independiente. Desde esa página se crean y administran proyectos colaborativos.
 - El nombre **«chat de Proyectos»** identifica exclusivamente la conversación integrada en la página o plantilla de cada proyecto, ubicada en **Tareas → Compartidos → Proyectos**.
 - No es un módulo independiente ni forma parte del módulo Chat de la navegación principal.
 - Cuando Vale se refiera al «chat de Proyectos», «chat dentro de proyectos» o utilice la ruta completa **«el chat que está dentro de la página plantilla de proyectos que está dentro de la página de Compartidos del módulo Tareas»**, la solicitud se refiere únicamente a esta función integrada.

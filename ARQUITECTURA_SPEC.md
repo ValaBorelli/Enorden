@@ -1,545 +1,670 @@
-# Arquitectura — especificación general de proveedores, fuentes, almacenamiento y actualizaciones
+# EnOrden — Arquitectura y organización técnica
 
-Estado: decisiones acordadas y pendientes identificados.  
-Alcance: arquitectura transversal de EnOrden y especificaciones relacionadas con proveedores, fuentes, créditos, almacenamiento, caché, actualizaciones y preparación comercial.  
-Rama de trabajo: `EnOrden-Desarrollo`.
+**Documento de referencia arquitectónica:** define la arquitectura objetivo de EnOrden, la organización del código, las responsabilidades de sus capas, la comunicación entre módulos y los requisitos transversales de funcionamiento.
 
-Este documento conserva las especificaciones detalladas de arquitectura acordadas. Las reglas rectoras de toda la aplicación permanecen en `ENORDEN_RULES.md`; las reglas funcionales particulares permanecen en el SPEC del módulo correspondiente.
+**Documento canónico:** `ARQUITECTURA_SPEC.md`. Esta versión reúne en un único documento las especificaciones generales y técnicas que antes estaban separadas. Es la única referencia arquitectónica vigente; no debe esperarse ni utilizarse un documento técnico de arquitectura separado.
 
-## 1. Arquitectura general de EnOrden
-
-- Cada módulo tendrá su propia configuración, proveedores, fuentes de datos, caché y reglas de funcionamiento.
-- Cambiar un proveedor en un módulo no debe alterar otros módulos, aunque compartan una fuente.
-- Los proveedores deben poder reemplazarse sin reconstruir la interfaz ni la lógica del módulo.
-- Los errores de un proveedor no deben detener el funcionamiento de otros módulos.
-- Las credenciales de API deben mantenerse protegidas y nunca exponerse en el código público del navegador.
-- La arquitectura debe permitir utilizar intermediarios o servicios de servidor para conectar proveedores externos.
-- La aplicación debe prepararse técnicamente para una futura explotación comercial, sin asumir que eso concede autorización legal para monetizarla.
-
-## 2. Fuentes y créditos
-
-- En Configuración, debajo de Ayuda, existirá un desplegable llamado **Fuentes y créditos**.
-- Cada nueva base de datos, API o proveedor externo deberá registrarse allí.
-- La sección será centralizada: los módulos no tendrán que mantener sus propias copias de las atribuciones.
-- Las atribuciones dependerán del proveedor configurado y de la procedencia real de los datos. Si se reemplaza un proveedor, deberán actualizarse las referencias correspondientes.
-- Se distinguirán proveedores actuales y fuentes históricas.
-- Se conservarán los créditos de fuentes anteriores mientras existan datos que dependan de ellas o sus condiciones exijan mantenerlos.
-- No es necesario atribuir individualmente cada pequeño texto de una ficha si una atribución conjunta representa correctamente las fuentes involucradas.
-
-### 2.1. Categorías y visibilidad
-
-| Categoría | Visibilidad |
-|---|---|
-| Proveedores | Visible |
-| Fuentes originales | Visible |
-| Atribuciones | Visible |
-| Licencias y condiciones (parte informativa) | Visible |
-| Estado de conexión | Interna |
-| Países y regiones configurados | Interna |
-| Fechas de consulta | Interna |
-| Procedencia detallada de cada dato | Interna |
-| Historial de cambios | Interna |
-| Credenciales API | Nunca visibles |
-
-### 2.2. Atribuciones de Entretención
-
-En la ficha de Entretención se mostrará:
-
-**Disponibilidad informada por JustWatch a través de TMDB.**
-
-La atribución de TMDB incluirá su logotipo oficial y el aviso:
-
-> This product uses the TMDB API but is not endorsed or certified by TMDB.
-
-La atribución de JustWatch identificará su participación en los datos de disponibilidad, sin presentarlo como fuente del catálogo, los pósteres o las sinopsis.
-
-Las atribuciones aparecerán según la procedencia real de los datos, no solamente porque el módulo tenga esos proveedores configurados.
-
-## 3. Almacenamiento mínimo necesario
-
-Regla general:
-
-> EnOrden almacenará únicamente los datos necesarios para el funcionamiento de sus módulos, la experiencia del usuario, la administración de caché, la trazabilidad de las fuentes y la conservación de información que el usuario haya decidido guardar.
-
-Cada módulo definirá los datos concretos que necesita conservar en su propio SPEC.
-
-### 3.1. Criterios de almacenamiento
-
-- Conservar únicamente datos necesarios para el funcionamiento de los módulos, la experiencia del usuario, la administración de caché, la trazabilidad de fuentes y la información que el usuario decidió guardar.
-- No conservar respuestas completas de API cuando solo se utiliza una parte.
-- No conservar copias duplicadas.
-- No conservar historiales de todas las consultas.
-- No conservar fechas individuales de cada consulta exitosa como historial.
-- No conservar datos sin utilidad funcional.
-- No conservar versiones antiguas innecesarias.
-- No conservar registros técnicos con información sensible innecesaria.
-
-## 4. Reglas de caché de Entretención
-
-Los períodos acordados son:
-
-| Tipo de información | Duración |
-|---|---:|
-| Títulos y sinopsis | 1 mes |
-| Pósteres e imágenes | 1 año |
-| Disponibilidad de streaming | 1 semana |
-
-Además:
-
-- Los períodos serán configurables.
-- Cada tipo de información tendrá su propio vencimiento.
-- La caché de Entretención será independiente de la de otros módulos.
-- Se respetarán las condiciones de almacenamiento de cada proveedor.
-- Los datos vencidos deberán actualizarse antes de presentarse como vigentes.
-- Si falla la actualización, se conservarán temporalmente los últimos datos válidos.
-- No se informará al usuario que esos datos no pudieron verificarse recientemente.
-- Una consulta fallida no renovará la referencia de última actualización exitosa.
-- No se mostrarán fechas de consulta ni actualización en la ficha de resultados.
-- Se conservará internamente la referencia de la última actualización exitosa de cada conjunto de datos, sin crear un historial.
-- Los datos se organizarán independientemente por contenido, tipo de información y región cuando corresponda.
-- Una consulta exitosa que no encuentre plataformas también renovará la referencia interna de caché de disponibilidad por una semana.
-
-### 4.1. Reintentos
-
-- Primer fallo: programar otro intento para 24 horas después.
-- Si vuelve a fallar, programar el siguiente intento otras 24 horas después.
-- Repetir hasta obtener una respuesta válida.
-- Cuando tenga éxito, actualizar la información y eliminar el reintento pendiente.
-- No conservar un historial de fallos, solamente la referencia necesaria para el próximo intento.
-- Se desea que los reintentos puedan ejecutarse en segundo plano, aunque la aplicación esté cerrada. Esto dependerá de las capacidades de la infraestructura y del sistema operativo.
-- Si no existe ejecución en segundo plano, al reactivarse el servicio se deberá ejecutar el reintento pendiente cuando ya hayan transcurrido las 24 horas.
-
-## 5. Disponibilidad de películas y series en Entretención
-
-- Se utilizará TMDB inicialmente para consultar la disponibilidad mediante su API.
-- JustWatch será reconocido como fuente original de la información de disponibilidad.
-- Se consultará la región correspondiente, inicialmente Chile.
-- La sección «Dónde verla» permanecerá en la ficha del resultado.
-- Las plataformas se mostrarán mediante sus nombres escritos, no mediante logotipos.
-- La información se mostrará agrupada por modalidad cuando corresponda: suscripción, alquiler, compra, gratis y gratis con publicidad.
-- Si existe una sola opción, se mostrará directamente sin crear una sección innecesaria.
-- No se inventarán plataformas ni disponibilidad.
-- Si una consulta falla y existen datos anteriores, se conservarán esos datos sin mostrar una alerta ni una fecha.
-- Si falla y no existen datos anteriores, se informará que no fue posible obtener la disponibilidad.
-- Si una consulta exitosa no encuentra plataformas, no se mostrarán opciones de plataformas ni se ofrecerá una consulta alternativa desde EnOrden.
-- Una respuesta exitosa sin plataformas se considera una consulta exitosa y renueva la referencia interna de caché por una semana.
-
-## 6. Plataformas y enlaces
-
-### 6.1. Nombres y marcas
-
-- Se podrán mostrar nombres como Netflix, Prime Video, HBO Max, Disney+, Apple TV, Mercado Play, TCL, Crunchyroll y otras plataformas.
-- Se utilizarán para identificar dónde está disponible el contenido.
-- EnOrden deberá presentarse como una aplicación independiente.
-- No se insinuará una asociación, patrocinio o recomendación oficial sin autorización.
-- No se utilizarán logotipos de streaming en la primera etapa.
-- La arquitectura podrá admitir logotipos en el futuro si se confirma su autorización.
-
-### 6.2. Primera etapa de enlaces
-
-Cuando el usuario presione el nombre de una plataforma:
-
-- EnOrden intentará abrir su aplicación y buscar el título seleccionado.
-- Si no está instalada, intentará llevar al usuario a la tienda de aplicaciones con la búsqueda de esa plataforma.
-- El usuario seleccionará el contenido dentro de la plataforma.
-
-Los datos de cada servicio podrán incluir, cuando existan, enlaces universal/de aplicación, web y tienda. La interfaz podrá priorizar un enlace universal/de aplicación y utilizar el enlace de tienda como alternativa cuando el proveedor o el entorno permitan determinar que la aplicación no está disponible.
-
-Un enlace web normal no garantiza que se abra la aplicación instalada ni permite detectar por sí solo si está instalada. No se prometerá ese comportamiento hasta implementar y probar enlaces universales/deep links y fallback específicos para Android e iOS.
-
-### 6.3. Segunda etapa
-
-- Se podrán incorporar enlaces directos a películas o series específicas, cuando exista una dirección confiable y válida para la región correspondiente.
-- Cada plataforma deberá probarse individualmente. No se asumirá que todas permiten los mismos enlaces ni que todos los dispositivos se comportan igual.
-
-## 7. Reemplazo de proveedores
-
-- Se utilizará una única base de datos activa para cada catálogo.
-- Cuando se decida reemplazarla, se preparará y probará la nueva conexión antes de eliminar la anterior.
-- Se evitará mezclar registros de dos catálogos distintos.
-- El cambio completo eliminará del sistema activo la base anterior y su caché.
-- Se avisará previamente a los usuarios de que la actualización podría afectar sus favoritos.
-- Se intentará recuperar favoritos mediante correspondencias confiables.
-- No se inventarán equivalencias cuando los identificadores no coincidan.
-- La nueva base deberá funcionar con la misma estructura funcional que la anterior.
-
-### 7.1. Pendiente sobre favoritos
-
-La intención expresada es que, el día en que la actualización se haga para todos los usuarios de la app, idealmente se reemplace por completo.
-
-Queda pendiente revisar, cuando llegue el momento de cambiar proveedores, cuánto tiempo se conservará una copia temporal de los favoritos para intentar recuperarlos durante la migración y cuándo se eliminará definitivamente esa copia.
-
-## 8. Actualizaciones y usuarios de prueba
-
-Estas reglas se aplican a futuras actualizaciones importantes de EnOrden, no solamente a cambios de proveedores.
-
-- Habrá usuarios específicos de prueba.
-- Las actualizaciones se probarán primero con ese grupo.
-- Los usuarios de prueba recibirán notificaciones manuales indicando qué deben probar.
-- Después de validar la actualización, los usuarios generales recibirán un aviso con al menos 24 horas de anticipación.
-- La publicación general ocurrirá después de la aprobación.
-- El sistema permitirá activar una versión para determinados usuarios sin que los demás la reciban accidentalmente.
-
-### 8.1. Pendiente
-
-Queda pendiente desarrollar el sistema de usuarios y grupos de publicación gradual.
-
-## 9. Preparación comercial y condiciones legales
-
-- EnOrden no será comercial por ahora.
-- La arquitectura se preparará técnicamente para una futura versión comercial.
-- Las condiciones, licencias, permisos, costos y contratos de cada proveedor deberán revisarse antes de monetizar.
-- Tener una API gratuita no significa tener autorización comercial.
-- La preparación técnica y la autorización legal serán estados independientes.
-- Se revisarán los derechos de imágenes, marcas y enlaces antes de incorporar recursos gráficos o funcionalidades que los requieran.
-
-## 10. Pendientes
-
-1. **Reintentos en segundo plano:** escoger la infraestructura que realizará los reintentos cuando EnOrden no esté abierto. No basta con programar un temporizador dentro de la página.
-2. **Usuarios y publicación gradual:** desarrollar el sistema de usuarios y grupos de publicación gradual.
-3. **Favoritos al reemplazar el catálogo:** revisar cuánto tiempo se conservará una copia temporal de los favoritos para intentar recuperarlos durante la migración y cuándo se eliminará definitivamente esa copia. La intención expresada es reemplazar por completo el catálogo el día en que la actualización se haga para todos los usuarios.
-4. **Autorizaciones comerciales y legales:** antes de monetizar, revisar las condiciones, licencias, permisos, costos y contratos de cada proveedor, además de los derechos de imágenes, marcas y enlaces que correspondan.
-
-## 11. Relación con otros documentos
-
-- Las reglas generales de EnOrden se registran en `ENORDEN_RULES.md`.
-- Las reglas funcionales particulares de Entretención se registran en `ENTRETENCION_SPEC.md`.
-- Este documento conserva las especificaciones de arquitectura transversal y los detalles compartidos de proveedores, fuentes, créditos, almacenamiento y actualizaciones.
-- Los SPEC particulares deben respetar las reglas generales de `ENORDEN_RULES.md`.
-
+**Estado:** especificación de arquitectura objetivo. Describe cómo deberá quedar construida EnOrden; no declara que todo esté implementado ni autoriza por sí sola cambios de código, instalaciones, incorporación de servicios o publicación.
 
 ---
 
-# Anexo: arquitectura offline-first y multiplataforma
+## 1. Propósito y relación con los demás documentos
 
-Este anexo incorpora la propuesta de arquitectura offline-first y multiplataforma conversada con Vale. Se conserva la distinción entre requisitos definidos, propuestas que todavía deben confirmarse y decisiones técnicas pendientes. Su incorporación no significa que estas funciones ya estén implementadas en el código.
+Esta especificación establece una arquitectura modular, por capas, desacoplada de tecnologías concretas y preparada para la evolución multiplataforma de EnOrden.
 
-## 12. Arquitectura offline-first y multiplataforma
+Cada documento cumple una función diferente y no debe sustituir ni duplicar a los demás:
 
-### 12.1. Visión general de la arquitectura
+- **`PLAN_DE_MIGRACION.md`:** define el objetivo, método, secuencia, límites y reglas para ejecutar la migración. Determina qué trabajo está autorizado en cada etapa.
+- **Este documento (`ARQUITECTURA_SPEC.md`):** define la arquitectura objetivo y las reglas técnicas que debe respetar el resultado.
+- **`INVENTARIO_PARA_MIGRACION.md`:** registra los elementos que existen en la aplicación actual y funciona como checklist de conservación y verificación. Es la referencia para saber qué debe migrarse; no debe confundirse con la estructura futura.
+- **`MIGRACION_CHECKLIST.md`:** es la bitácora oficial. Registra el estado real, entradas, salidas, acuerdos, verificaciones, incidentes, pruebas y pendientes. No se debe deducir que algo está terminado si la bitácora y las verificaciones no lo demuestran.
+- **Especificaciones funcionales `*_SPEC.md`:** definen las reglas, datos, funciones e interacciones particulares de cada módulo o área.
+- **`ENORDEN_RULES.md`:** conserva las reglas generales rectoras del proyecto mientras siga vigente. Esta arquitectura desarrolla sus reglas técnicas; no las invalida. Cualquier contradicción debe resolverse según el procedimiento allí establecido y con Vale antes de implementar la parte afectada.
 
-1. EnOrden deberá diseñarse desde el principio como una aplicación *offline-first*.
-2. La aplicación no deberá depender de una conexión permanente a internet para ofrecer sus funciones principales.
-3. Los módulos deberán poder funcionar de manera independiente de la conexión, según las capacidades offline que se definan para cada uno.
-4. Los datos deberán almacenarse localmente en los dispositivos para permitir su utilización sin conexión.
-5. Cuando exista conexión a internet, EnOrden deberá sincronizar automáticamente los datos entre los dispositivos autorizados.
-6. La arquitectura deberá permitir utilizar EnOrden desde:
-   - Teléfonos Android.
-   - Teléfonos iOS.
-   - Tablets.
-   - Computadores mediante navegador web.
-   - Futuras aplicaciones instalables para computadores.
-7. La experiencia y las funcionalidades principales deberán mantenerse consistentes entre plataformas, considerando las limitaciones particulares de cada sistema operativo.
+### 1.1. Autoridad y resolución de discrepancias
 
-### 12.2. Funcionamiento sin conexión por módulo
+1. Las instrucciones expresas de Vale determinan el alcance autorizado de cada trabajo.
+2. El Plan determina el proceso y los límites de la migración; este documento determina la arquitectura objetivo.
+3. El Inventario determina qué elementos existentes deben conservarse y verificarse.
+4. La Bitácora determina qué se hizo realmente, qué está cerrado y qué permanece pendiente.
+5. Los SPEC de cada área determinan su comportamiento funcional, respetando las reglas generales y la arquitectura.
+6. Si dos documentos discrepan, el chat debe identificar la contradicción, explicar qué parte afecta y detener únicamente esa parte hasta recibir una definición. No debe escoger una interpretación por su cuenta.
+
+La arquitectura descrita aquí es el destino técnico, no un inventario del estado actual. Para conocer los archivos existentes, módulos ya migrados, recursos, persistencia, claves, conexiones y estado de avance, se deben consultar el Inventario y la Bitácora.
+
+## 2. Principios arquitectónicos fundamentales
+
+### 2.1. Modularidad e independencia
+
+- EnOrden se organizará en módulos funcionales autocontenidos y servicios compartidos con responsabilidades transversales reales.
+- Cada módulo será responsable de sus propias reglas, modelos, estado y datos funcionales.
+- Los módulos se comunicarán mediante contratos públicos, eventos internos o coordinación de aplicación; no accederán directamente a implementaciones privadas de otros módulos.
+- Un cambio interno de un módulo no deberá alterar otros módulos fuera de las interfaces documentadas.
+- No se crearán dependencias circulares entre módulos ni entre capas.
+- Compartir una capacidad técnica no significa compartir las reglas de negocio que pertenecen a cada módulo.
+
+### 2.2. Independencia tecnológica y sustituibilidad
+
+- EnOrden debe conservar el control de su arquitectura y no quedar estructuralmente atado a un proveedor, plataforma, servicio, infraestructura, framework o herramienta concreta.
+- La lógica de negocio y los modelos internos no deberán depender de APIs, SDK, formatos, clientes ni particularidades de proveedores externos o sistemas operativos.
+- Las integraciones se realizarán mediante contratos internos y adaptadores reemplazables.
+- Los proveedores de una misma función deberán poder sustituirse sin reconstruir la interfaz ni la lógica de negocio de los módulos consumidores.
+- Sustituir un proveedor puede exigir adaptar conectores, configuración, datos o validaciones; la independencia no significa que el cambio sea automático, sino que no obligue a reconstruir EnOrden ni a modificar módulos ajenos innecesariamente.
+- Los fallos o cambios de un proveedor no deberán propagarse a módulos o servicios independientes.
+- Antes de incorporar una dependencia externa se deberá evaluar cómo podría reemplazarse en el futuro.
+
+### 2.3. Separación entre arquitectura y comportamiento
+
+- La reorganización técnica no deberá modificar por accidente el diseño, las funcionalidades, las reglas ni la experiencia de usuario existentes.
+- Las reglas funcionales pertenecen al SPEC del módulo correspondiente; la arquitectura define dónde y mediante qué límites se implementan.
+- No se debe simplificar ni eliminar una interacción entre módulos para resolver un problema de dependencias.
+- Ninguna decisión técnica pendiente debe completarse mediante suposiciones.
+
+## 3. Arquitectura general y plataformas
+
+EnOrden deberá funcionar como una aplicación coherente cuyo núcleo funcional sea independiente del entorno donde se ejecute.
+
+### 3.1. Entornos previstos
+
+La arquitectura deberá permitir utilizar EnOrden desde:
+
+- Navegadores web en computadores.
+- Teléfonos Android.
+- Teléfonos iOS.
+- Tablets.
+- Futuras aplicaciones instalables para computadores.
+
+La experiencia y las funcionalidades principales deberán mantenerse consistentes entre plataformas, respetando las capacidades y restricciones de cada sistema operativo.
+
+La versión web seguirá siendo una plataforma soportada durante y después de la migración. **Una PWA no es el objetivo del proyecto.** La dirección prevista contempla preparar la aplicación para una integración móvil con Capacitor y conservar la posibilidad de sustituir esa tecnología posteriormente. La incorporación efectiva de Capacitor, plugins o servicios nativos se realizará únicamente cuando corresponda y esté expresamente autorizada; no forma parte automática de cada etapa de migración.
+
+### 3.2. Separación por responsabilidades de plataforma
+
+Conceptualmente, la arquitectura se organiza en:
+
+1. **EnOrden Core:** reglas, modelos, casos de uso y comportamiento propio de los módulos.
+2. **Servicios y adaptadores:** almacenamiento, sincronización, seguridad, conectividad y capacidades compartidas o externas.
+3. **Adaptadores de plataforma:** conectan los contratos internos con navegador, Capacitor, Android, iOS o futuras plataformas.
+4. **Entornos de ejecución:** web, aplicaciones móviles y, en el futuro, escritorio.
+
+La lógica central no dependerá de la tecnología de ejecución. Las implementaciones concretas podrán sustituirse sin reconstruir los módulos.
+
+### 3.3. Independencia respecto de Capacitor
+
+- Capacitor se contempla como puente inicial para conectar la aplicación con funciones nativas móviles.
+- Ningún módulo deberá importar ni depender directamente de Capacitor o de sus plugins.
+- Los módulos solicitarán capacidades del dispositivo mediante contratos o servicios propios de EnOrden.
+- La implementación inicial de esos contratos podrá utilizar Capacitor; otra implementación podrá reemplazarla posteriormente.
+- La arquitectura deberá permitir incorporar progresivamente funciones nativas específicas, por ejemplo en Kotlin para Android o Swift para iOS, sin trasladar detalles de plataforma al dominio.
+- Las capacidades y restricciones de Android e iOS deberán evaluarse por separado. No se asumirá que ambos sistemas permiten exactamente las mismas operaciones.
+
+## 4. Estructura técnica objetivo del proyecto
+
+La estructura lógica prevista es la siguiente. Los nombres o ubicaciones físicas podrán ajustarse al cerrar decisiones de construcción, siempre que se mantengan las responsabilidades y límites aquí definidos.
+
+```text
+EnOrden/
+├── index.html
+├── public/
+│   └── assets/
+│       ├── fonts/
+│       ├── images/
+│       ├── icons/
+│       └── emojis/
+├── src/
+│   ├── app/
+│   │   ├── bootstrap/
+│   │   ├── navigation/
+│   │   ├── composition/
+│   │   └── configuration/
+│   ├── modules/
+│   │   └── <modulo>/
+│   │       ├── ui/
+│   │       ├── application/
+│   │       ├── domain/
+│   │       ├── data/
+│   │       ├── contracts/
+│   │       └── tests/
+│   ├── shared/
+│   │   ├── ui/
+│   │   ├── contracts/
+│   │   ├── services/
+│   │   ├── security/
+│   │   ├── synchronization/
+│   │   ├── storage/
+│   │   ├── notifications/
+│   │   ├── files/
+│   │   ├── connectivity/
+│   │   ├── location/
+│   │   └── utilities/
+│   ├── infrastructure/
+│   │   └── providers/
+│   ├── platform/
+│   │   ├── web/
+│   │   ├── android/
+│   │   ├── ios/
+│   │   └── desktop/
+│   └── styles/
+├── tests/
+│   ├── integration/
+│   └── end-to-end/
+├── documentation/
+└── archivos de configuración y construcción
+```
+
+Esta estructura es un objetivo lógico, no una afirmación sobre el estado actual del repositorio. El Inventario identifica qué carpetas y archivos existen hoy y cuáles faltan por migrar.
+
+La base tecnológica definida para la migración actual es HTML, CSS y JavaScript modular, con Vite y npm, sin incorporar un framework de interfaz. Estas decisiones se mantienen conforme al Plan de migración; no deben reabrirse como si siguieran pendientes ni sustituirse por iniciativa del chat. La elección de herramientas adicionales, dependencias o tecnologías de plataforma requiere revisión y autorización según el alcance.
+
+### 4.1. `index.html` y punto de entrada
+
+- `index.html` podrá permanecer como punto de entrada web, pero no como contenedor permanente de la implementación completa.
+- La estructura HTML deberá limitarse a lo necesario para iniciar y alojar la aplicación.
+- Los estilos, estados, lógica y funcionalidades deberán trasladarse progresivamente a sus ubicaciones correspondientes.
+- Durante la transición podrán mantenerse puentes temporales si son necesarios para conservar el funcionamiento; deberán eliminarse cuando sus responsabilidades estén migradas y verificadas.
+
+### 4.2. `src/app/` — composición de la aplicación
+
+Será responsable de inicializar y conectar EnOrden:
+
+- Inicializar la aplicación y coordinar su ciclo de inicio y cierre.
+- Registrar y conectar módulos.
+- Configurar la navegación global.
+- Componer servicios compartidos y enlazar contratos con implementaciones.
+- Cargar configuración general.
+
+No deberá contener reglas internas de los módulos ni convertirse en un depósito de funciones sin responsabilidad definida. La composición es el lugar autorizado para conocer contratos e implementaciones concretas y conectarlos.
+
+### 4.3. `src/modules/` — módulos funcionales
+
+Cada módulo confirmado tendrá exactamente la misma estructura interna de seis capas: `ui/`, `application/`, `domain/`, `data/`, `contracts/` y `tests/`.
+
+La uniformidad se mantiene incluso en módulos pequeños. Si una capa todavía no necesita archivos, su carpeta se conservará vacía; no se eliminarán capas para crear excepciones. La existencia de una carpeta no significa que la función esté implementada.
+
+La lista y el estado de los módulos existentes se consultan en el Inventario y en sus SPEC. Las distinciones de pertenencia deben conservarse:
+
+- **Compartidos** es una página/subsistema dentro de Tareas, no un módulo independiente.
+- El chat de proyectos de Compartidos es distinto del módulo Chat.
+- Configuración y Notificaciones son capacidades generales de la aplicación, no módulos funcionales independientes por el solo hecho de tener documentación o pantallas propias.
+- Plan de emergencia está en evaluación y no se considerará módulo aprobado hasta que Vale confirme su creación. Si se aprueba, deberá seguir la misma estructura uniforme.
+
+#### `ui/` — interfaz
+
+Contendrá pantallas, componentes visuales propios del módulo, controles, presentación de estados y adaptación de interacción.
+
+Puede mostrar información recibida desde aplicación, recibir acciones del usuario, solicitar casos de uso y presentar errores, cargas y resultados.
+
+No deberá implementar reglas de negocio complejas, acceder directamente a bases de datos o almacenamiento del dispositivo, comunicarse directamente con proveedores ni programar funciones nativas por su cuenta.
+
+#### `application/` — casos de uso
+
+Coordinará las acciones que el usuario puede realizar dentro del módulo. Recibirá solicitudes de la interfaz, coordinará las reglas del dominio, solicitará operaciones de datos mediante contratos y utilizará servicios compartidos cuando corresponda.
+
+Devolverá resultados y errores comprensibles para la interfaz. No dependerá de componentes visuales ni de implementaciones concretas de almacenamiento, proveedores o sistemas operativos.
+
+#### `domain/` — dominio y lógica de negocio
+
+Contendrá los modelos, estados, validaciones, políticas y decisiones funcionales propias del módulo.
+
+La lógica deberá ser independiente de la interfaz y de la plataforma. Cuando una regla dependa de una fecha, hora u otro dato externo, lo recibirá mediante parámetros o contratos; no consultará directamente el reloj, navegador o sistema operativo.
+
+#### `data/` — acceso y persistencia de datos
+
+Contendrá las implementaciones que permiten leer, guardar, actualizar y eliminar los datos del módulo.
+
+Implementará los contratos de repositorio correspondientes, convertirá los modelos internos a los formatos de almacenamiento y viceversa, y ocultará los detalles de bases de datos o proveedores al dominio.
+
+La tecnología y ubicación física del almacenamiento se definirán de forma transversal; no deberán quedar fijadas por conveniencia dentro de cada módulo.
+
+#### `contracts/` — contratos públicos del módulo
+
+Definirá las interfaces mediante las cuales otras partes autorizadas podrán solicitar capacidades del módulo o intercambiar información con él. Solo expondrá lo necesario; los detalles internos permanecerán privados.
+
+#### `tests/` — pruebas del módulo
+
+Contendrá pruebas de dominio, casos de uso y adaptadores del módulo, según las herramientas que se definan.
+
+### 4.4. `src/shared/` — capacidades compartidas
+
+Contendrá capacidades utilizadas por más de un módulo y con una responsabilidad transversal real:
+
+- `ui/`: componentes visuales reutilizables y neutrales respecto de las reglas de negocio, como botones, modales, selectores, tarjetas y controles comunes.
+- `contracts/`: contratos de servicios y capacidades comunes.
+- `services/`: coordinación de capacidades transversales que no pertenecen a un módulo concreto.
+- `security/`: servicios generales de seguridad y acceso, sin sustituir la autorización del servidor.
+- `synchronization/`: coordinación de operaciones pendientes, reintentos y sincronización entre dispositivos.
+- `storage/`: contratos y coordinación de almacenamiento común.
+- `notifications/`: solicitudes y administración de notificaciones y alarmas mediante adaptadores.
+- `files/`: operaciones generales sobre archivos y recursos.
+- `connectivity/`: estado y eventos de conectividad.
+- `location/`: acceso general a capacidades de ubicación.
+- `utilities/`: utilidades realmente transversales, sin reglas particulares de módulos.
+
+Reglas:
+
+1. Un servicio compartido no incorporará reglas funcionales exclusivas de un módulo.
+2. Un servicio compartido no importará ni dependerá de implementaciones internas de módulos.
+3. Los módulos utilizarán contratos compartidos, no el código interno de los adaptadores.
+4. Una capacidad no se incorporará a `shared/` solo por una posibilidad hipotética de reutilización: debe existir una necesidad transversal real.
+5. El contrato general de un servicio y su implementación concreta de plataforma/proveedor permanecerán separados.
+
+### 4.5. `src/infrastructure/providers/` — proveedores externos
+
+Contendrá los adaptadores de proveedores externos y servicios de terceros, separados de los adaptadores de plataforma.
+
+Puede incluir integraciones de catálogos, mapas, backend, bases de datos, almacenamiento remoto, autenticación externa u otros servicios que se decidan incorporar.
+
+Cada adaptador implementará contratos internos de EnOrden. Los módulos no importarán directamente SDK, clientes, claves ni formatos propios del proveedor. La carpeta no obliga a utilizar un proveedor específico.
+
+### 4.6. `src/platform/` — adaptadores de entorno
+
+Contendrá implementaciones específicas de web, Android, iOS y, cuando corresponda, escritorio. Los adaptadores de plataforma implementarán contratos de EnOrden y encapsularán las APIs del navegador, Capacitor, plugins o sistemas operativos.
+
+No contendrán reglas funcionales de módulos ni serán importados directamente por sus capas de dominio o interfaz.
+
+### 4.7. Estilos, recursos y pruebas generales
+
+- `src/styles/` contendrá estilos globales y recursos visuales realmente compartidos. Los estilos particulares permanecerán cerca de la interfaz del módulo cuando la herramienta lo permita.
+- Los recursos estáticos se organizarán en la ubicación definitiva que corresponda a la herramienta de construcción. No se asumirán rutas públicas a partir de la ruta física del archivo.
+- Los recursos deberán conservar sus licencias, atribuciones y procedencia. No se eliminará ni reemplazará un recurso sin revisar sus referencias y verificar el reemplazo.
+- En la revisión documentada del directorio actual `assets/` se identificaron `assets/fonts/Caveat-Variable.ttf`, fuente «EnOrden Pizarra», y `assets/fonts/OFL.txt`, su licencia SIL Open Font License 1.1. Ambos archivos deben conservarse y migrarse juntos. Esa revisión no autoriza a asumir que no puedan existir recursos nuevos en el futuro.
+- Antes de mover recursos se deberán localizar todas sus referencias en el código y la documentación. Después se actualizarán las rutas que correspondan y se comprobará que sigan cargando en la aplicación web y en los futuros empaquetados.
+- La ruta física dentro del repositorio y la URL pública no son necesariamente iguales. No se deberá construir una URL como `/public/assets/...` por asumir que esa será la ruta servida; se verificará el comportamiento de Vite y del entorno de ejecución.
+- No se eliminarán ni reemplazarán recursos por considerarlos innecesarios sin comprobar sus referencias, licencias, atribuciones y procedencia.
+- El logo de TMDB que se identificó en la revisión original se cargaba desde una URL externa; no formaba parte de la carpeta local `assets/`. Las atribuciones y condiciones de ese recurso se rigen por `ENTRETENCION_SPEC.md`.
+- `tests/integration/` contendrá pruebas entre módulos, servicios y adaptadores; `tests/end-to-end/` contendrá pruebas de recorridos completos. Las pruebas internas de módulo permanecerán en su carpeta `tests/`.
+
+## 5. Contratos, dependencias y comunicación
+
+### 5.1. Definición y propiedad de los contratos
+
+Un contrato describe una capacidad que una parte del sistema ofrece o necesita. Define la operación, los datos de entrada, el resultado y los errores comunicables, sin incluir la implementación técnica.
+
+Reglas de propiedad:
+
+1. El módulo consumidor define o declara el contrato de la capacidad que necesita, salvo que sea una capacidad realmente transversal cuyo contrato pertenezca a `shared/contracts/`.
+2. Los contratos públicos de un módulo proveedor describen las capacidades que este permite utilizar a otros módulos.
+3. Las implementaciones concretas no se colocan en el dominio ni en los contratos.
+4. Los adaptadores de datos implementan los contratos de repositorio correspondientes.
+5. Los adaptadores de plataforma implementan contratos de capacidades del entorno o sistema operativo.
+6. Los adaptadores de proveedores implementan los contratos que aíslan APIs y SDK externos.
+7. La composición de la aplicación conecta los contratos con sus implementaciones concretas.
+
+Ejemplo: Tareas solicita guardar una tarea mediante su contrato de repositorio. El contrato no conoce la base de datos. Un adaptador implementa la persistencia elegida y la composición conecta ambas partes. Si cambia la tecnología de almacenamiento, se sustituye o adapta la implementación sin hacer que Tareas conozca los detalles nuevos.
+
+### 5.2. Dirección de dependencias
+
+```text
+UI
+ ↓
+APPLICATION ─────→ DOMAIN
+      │
+      ├──────────→ CONTRATOS que necesita
+      │                         ↑
+      │                 ADAPTADORES concretos
+      │                 (datos / plataforma /
+      │                  proveedores)
+      │
+APP / COMPOSITION ROOT
+conecta contratos con implementaciones
+```
+
+La representación es conceptual: las capas internas conocen contratos y modelos, no implementaciones concretas. Los adaptadores implementan contratos. La composición central conoce ambos lados y los conecta.
+
+| Origen | Puede depender de | No debe depender directamente de |
+|---|---|---|
+| UI de un módulo | Casos de uso y modelos de presentación | Bases de datos, proveedores, APIs nativas o lógica interna de otros módulos |
+| Aplicación de un módulo | Dominio, contratos propios y compartidos | Componentes visuales, SDK de proveedor o APIs del sistema operativo |
+| Dominio de un módulo | Modelos y reglas propias; abstracciones puras | UI, almacenamiento concreto, red, Capacitor, navegador o sistema operativo |
+| Datos de un módulo | Contratos del módulo y adaptadores de infraestructura | UI y detalles internos de otros módulos |
+| Servicio compartido | Contratos comunes y otros servicios compartidos mediante interfaces | Implementaciones internas de módulos |
+| Adaptador de plataforma | Contratos que implementa y APIs de su plataforma | Reglas de negocio de módulos |
+| Adaptador de proveedor | Contratos internos y SDK/API del proveedor | UI y reglas de negocio de los módulos |
+| Aplicación/composición | Interfaces públicas e implementaciones para conectarlas | Reglas de negocio duplicadas |
+
+### 5.3. Comunicación entre módulos
+
+Un módulo no importará archivos internos de otro ni manipulará directamente sus estados, repositorios o almacenamiento.
+
+Cuando necesite información o una acción de otro módulo, utilizará una vía explícita y documentada:
+
+1. Un contrato público del módulo proveedor, cuando se solicite una capacidad que este ofrece.
+2. Un caso de uso o servicio de aplicación expuesto mediante ese contrato.
+3. Eventos o notificaciones internas cuando se necesite comunicar un hecho sin acoplar directamente a los participantes.
+
+Los contratos definirán operación, información intercambiada, resultado y errores. La elección de biblioteca, bus de eventos o protocolo queda pendiente de evaluación; no se presupone una tecnología concreta.
+
+### 5.4. Dependencias circulares
+
+Quedan prohibidas las dependencias circulares entre módulos y entre capas. Esto no prohíbe la comunicación ni autoriza a eliminar funcionalidades existentes.
+
+- Los módulos no importarán archivos internos, estados, repositorios ni componentes privados de otros módulos.
+- La comunicación utilizará contratos públicos documentados o mecanismos explícitos aprobados.
+- Las operaciones que involucren varios módulos se coordinarán desde un caso de uso de aplicación o un orquestador de nivel aplicación, sin duplicar reglas de negocio.
+- Los eventos internos podrán comunicar hechos sin crear dependencias directas entre emisor y receptor.
+- La composición podrá conocer varios módulos para conectarlos, pero no duplicará sus reglas funcionales.
+- Antes de reorganizar una interacción existente se identificará qué comportamiento produce y cómo se conservará. Si no existe una vía clara para mantenerlo sin ciclos, se detendrá esa parte y se solicitará definición.
+
+La migración deberá revisar el grafo de dependencias para comprobar que no contiene ciclos.
+
+## 6. Datos, almacenamiento y sincronización
+
+### 6.1. Propiedad y minimización de datos
+
+- Cada módulo define sus modelos funcionales y la información que necesita conservar.
+- EnOrden almacenará únicamente datos necesarios para el funcionamiento, la experiencia del usuario, la administración de caché, la trazabilidad de fuentes y la información que el usuario decidió guardar.
+- No se conservarán respuestas completas de APIs cuando solo se usa una parte, copias duplicadas, historiales innecesarios, datos sin utilidad funcional ni registros técnicos con información sensible innecesaria.
+- Cada módulo definirá en su SPEC sus necesidades particulares de almacenamiento y caché.
+- Los servicios compartidos podrán proporcionar mecanismos generales de almacenamiento y sincronización, pero no serán propietarios de las reglas funcionales de los módulos.
+
+### 6.2. Almacenamiento local
+
+La arquitectura deberá permitir que cada dispositivo conserve localmente los datos necesarios para el uso de EnOrden sin conexión.
+
+- Los módulos deberán poder consultar sus datos locales sin depender de un servidor.
+- Las modificaciones offline deberán guardarse localmente y quedar pendientes de sincronización.
+- Las operaciones pendientes deberán poder recuperarse después de cerrar o reiniciar la aplicación.
+- Los datos sensibles deberán protegerse mediante cifrado y mecanismos seguros de gestión de claves.
+- El almacenamiento deberá contemplar archivos y recursos descargados, incluidos los mapas.
+- Los datos locales deberán mantenerse coherentes con los datos sincronizados, sin perder acceso a la información local si la sincronización falla temporalmente.
+
+### 6.3. Sistema central de sincronización
+
+EnOrden deberá contar con un sistema común de sincronización que pueda ser utilizado por los módulos sin absorber sus reglas particulares.
+
+- Cada módulo conserva sus datos, modelos y reglas, pero utiliza el sistema común para coordinar la sincronización.
+- Los cambios realizados sin conexión se guardan localmente y quedan pendientes.
+- Las operaciones se sincronizan automáticamente cuando se recupera la conexión y mediante una estrategia periódica aún por definir.
+- La sincronización funciona entre dispositivos autorizados del mismo hogar o cuenta, de acuerdo con el modelo de acceso de EnOrden.
+- Se deberán evitar operaciones duplicadas o registros repetidos al reintentar una sincronización.
+- Se deberán contemplar cambios simultáneos desde distintos dispositivos y definir un mecanismo de resolución de conflictos.
+- Los datos locales seguirán disponibles aunque falle temporalmente la sincronización.
+- Cada módulo aportará las reglas necesarias para sincronizar correctamente sus datos. No se asumirá que todos comparten idénticas reglas de conflicto.
+
+No se define todavía una base de datos, backend, motor, protocolo ni proveedor de sincronización.
+
+### 6.4. Requisitos offline por módulo
 
 Cada módulo deberá declarar formalmente:
 
 - Qué información debe estar disponible sin conexión.
 - Qué acciones podrá realizar el usuario offline.
-- Qué información deberá almacenarse localmente.
-- Qué operaciones deberán quedar pendientes de sincronización.
+- Qué información se almacenará localmente.
+- Qué operaciones quedarán pendientes de sincronización.
 - Qué funciones requieren necesariamente internet.
-- Qué ocurre cuando existen modificaciones realizadas desde distintos dispositivos.
+- Qué ocurrirá cuando existan modificaciones desde distintos dispositivos.
 
-#### 12.2.1. Mapas
+Requisitos ya expresados:
 
-Requisitos:
+**Mapa**
 
-1. El usuario deberá poder utilizar el módulo Mapas sin conexión a internet.
-2. Al configurar su hogar e instalar la aplicación, EnOrden deberá descargar automáticamente el mapa correspondiente a la zona geográfica del hogar.
-3. El mapa descargado deberá almacenarse localmente en el dispositivo.
-4. El usuario deberá poder visualizar el mapa sin conexión.
-5. El módulo deberá utilizar el GPS nativo del dispositivo móvil para determinar la ubicación del usuario.
-6. El GPS deberá poder situar al usuario sobre el mapa descargado sin necesitar internet.
-7. La descarga inicial de la zona del hogar no deberá repetirse innecesariamente.
-8. El usuario podrá descargar otras zonas geográficas cuando lo necesite.
-9. Las actualizaciones de mapas deberán realizarse cuando exista conexión.
-10. La aplicación deberá permitir administrar el almacenamiento ocupado por los mapas descargados.
+1. El usuario deberá poder visualizar sin conexión el mapa descargado de la zona de su hogar.
+2. Al configurar el hogar e instalar la aplicación, se contempla descargar automáticamente el mapa de esa zona y almacenarlo localmente.
+3. La descarga inicial no deberá repetirse innecesariamente.
+4. El usuario podrá descargar otras zonas cuando lo necesite.
+5. Las actualizaciones de mapas se realizarán cuando exista conexión.
+6. La aplicación permitirá administrar el almacenamiento ocupado por mapas descargados.
+7. El GPS nativo podrá determinar la ubicación sin internet y situar al usuario sobre el mapa, siempre que los datos cartográficos estén descargados.
+8. GPS y visualización cartográfica son capacidades distintas: la señal de GPS no reemplaza los datos del mapa.
 
-Consideración técnica: la ubicación GPS y la visualización del mapa son funciones distintas. El GPS puede determinar la posición sin internet, mientras que la representación visual dependerá de que los datos cartográficos estén descargados previamente.
+**Rutinas**
 
-#### 12.2.2. Rutinas
+1. Consultar, crear, editar, modificar, ejecutar y completar rutinas sin conexión.
+2. Almacenar localmente las rutinas y sincronizarlas entre dispositivos del usuario.
+3. Permitir crear una rutina en el teléfono y consultarla o modificarla posteriormente desde la web.
+4. Incorporar en el teléfono los cambios recibidos desde otros dispositivos al recuperar conexión.
+5. Registrar localmente las alarmas en el dispositivo donde deban sonar.
+6. Las alarmas ya programadas deberán funcionar sin internet.
+7. Los cambios sincronizados deberán actualizar las alarmas locales correspondientes.
 
-Requisitos:
+**Calendario**
 
-1. El módulo deberá funcionar sin conexión a internet.
-2. Todas las rutinas deberán poder almacenarse localmente.
-3. El usuario podrá consultar sus rutinas sin conexión.
-4. Podrá crear nuevas rutinas sin conexión.
-5. Podrá editar y modificar rutinas sin conexión.
-6. Podrá ejecutar y completar rutinas sin conexión.
-7. Las rutinas deberán sincronizarse entre los dispositivos del usuario.
-8. El usuario podrá crear una rutina desde el teléfono y posteriormente consultarla o modificarla desde el computador mediante la página web.
-9. Las modificaciones realizadas desde otros dispositivos deberán llegar al teléfono cuando vuelva a conectarse.
-10. Las alarmas de las rutinas deberán registrarse localmente en el dispositivo donde deban sonar.
-11. Las alarmas previamente programadas deberán funcionar sin internet.
-12. Los cambios recibidos desde otros dispositivos deberán actualizar las alarmas locales correspondientes.
+1. Consultar, crear, editar y eliminar eventos sin conexión.
+2. Almacenar localmente los eventos.
+3. Dejar los cambios pendientes de sincronización.
+4. Sincronizar periódicamente cuando exista conexión y también al recuperarla después de un período offline.
+5. Reflejar los cambios en los demás dispositivos autorizados.
 
-Ejemplo de funcionamiento:
+**Tareas — alcance offline pendiente de confirmación expresa**
 
-- El usuario crea una rutina desde su teléfono.
-- Programa una alarma para las 08:00.
-- La rutina queda almacenada en el teléfono y sincronizada con EnOrden.
-- Desde el computador modifica la alarma para las 09:00.
-- Cuando el teléfono recibe la actualización, modifica la alarma local.
-- La alarma seguirá funcionando aunque el teléfono no tenga conexión a internet.
+Se han propuesto consultar, crear, editar y completar tareas sin conexión, guardar los cambios localmente y sincronizarlos posteriormente. Estos puntos no deben tratarse como alcance definitivamente aprobado hasta que Vale lo confirme.
 
-#### 12.2.3. Calendario
+**Plan de emergencia — propuesta, no módulo aprobado**
 
-Requisitos:
+Se ha planteado permitir consultar el plan, la mochila y las instrucciones sin conexión, así como sincronizar después los cambios. La creación del módulo y el alcance de estas funciones siguen sujetos a definición expresa de Vale.
 
-1. El calendario deberá funcionar sin conexión.
-2. Los eventos deberán almacenarse localmente.
-3. El usuario podrá consultar eventos sin internet.
-4. Podrá crear eventos sin internet.
-5. Podrá editar y modificar eventos sin internet.
-6. Podrá eliminar eventos sin internet.
-7. Los cambios deberán quedar pendientes de sincronización.
-8. La aplicación deberá sincronizar los cambios periódicamente cuando exista conexión.
-9. También deberá sincronizar cuando se recupere la conexión después de un período offline.
-10. Los cambios deberán reflejarse en los demás dispositivos autorizados.
+Los requisitos específicos de otros módulos deberán completarse en sus respectivos SPEC sin asumir que todos tienen idéntico alcance offline.
 
-#### 12.2.4. Tareas
+## 7. Funciones nativas y servicios del dispositivo
 
-Requisitos propuestos a partir de la definición general offline-first; alcance pendiente de confirmación expresa:
+EnOrden deberá poder acceder, mediante contratos y adaptadores, a capacidades del dispositivo que sean necesarias para sus funciones. Entre ellas se contemplan:
 
-1. Consultar tareas sin conexión.
-2. Crear tareas sin conexión.
-3. Editar tareas sin conexión.
-4. Marcar tareas como terminadas sin conexión.
-5. Guardar los cambios localmente.
-6. Sincronizar posteriormente con los demás dispositivos.
-
-#### 12.2.5. Plan de emergencia
-
-Requisitos propuestos a partir de la definición general offline-first; alcance pendiente de confirmación expresa:
-
-1. Consultar la información del plan sin conexión.
-2. Consultar la mochila de emergencia y sus elementos.
-3. Acceder a las instrucciones del plan de acción.
-4. Ejecutar las instrucciones almacenadas localmente.
-5. Sincronizar posteriormente los cambios realizados.
-
-Los puntos 12.2.4 y 12.2.5 son una aplicación de los principios generales, pero todavía debe confirmarse expresamente el alcance de cada función.
-
-### 12.3. Sistema central de sincronización
-
-1. EnOrden deberá contar con un sistema centralizado de sincronización que pueda ser utilizado por todos los módulos.
-2. Cada módulo conservará sus propios datos y reglas, pero utilizará el sistema común para sincronizar la información.
-3. Los cambios realizados sin conexión deberán guardarse localmente.
-4. Las operaciones pendientes deberán sincronizarse automáticamente cuando el dispositivo recupere conexión.
-5. La sincronización deberá funcionar entre los dispositivos autorizados de un mismo hogar o cuenta, según el modelo de acceso de EnOrden.
-6. El sistema deberá contemplar sincronización periódica cuando exista conexión.
-7. También deberá intentar sincronizar al recuperar conexión.
-8. Deberá evitar duplicar operaciones o generar registros repetidos cuando una sincronización se reintente.
-9. Deberá contemplar modificaciones simultáneas desde diferentes dispositivos.
-10. Se deberá implementar un sistema de resolución de conflictos para evitar que los cambios de un dispositivo sobrescriban incorrectamente los de otro.
-11. Los datos locales deberán seguir disponibles aunque la sincronización falle temporalmente.
-
-### 12.4. Sistema de almacenamiento local
-
-1. Cada dispositivo deberá disponer de almacenamiento local para los datos necesarios de EnOrden.
-2. Los módulos deberán poder consultar sus datos locales sin depender de servidores.
-3. El almacenamiento deberá permitir guardar modificaciones pendientes de sincronización.
-4. La información sensible deberá protegerse mediante mecanismos de cifrado y gestión segura de claves.
-5. Los datos locales deberán mantenerse coherentes con los datos sincronizados.
-6. Deberán existir mecanismos para recuperar operaciones pendientes después de cerrar o reiniciar la aplicación.
-7. El almacenamiento deberá contemplar el espacio ocupado por archivos y recursos descargados, como los mapas.
-
-### 12.5. Integración con funciones nativas del dispositivo
-
-EnOrden deberá poder utilizar funciones propias de los sistemas operativos móviles, entre ellas:
-
-1. GPS y servicios de ubicación.
-2. Alarmas locales.
-3. Notificaciones locales.
-4. Ejecución de tareas en segundo plano, dentro de los límites de cada sistema operativo.
-5. Biometría y autenticación del dispositivo.
-6. Acceso a funciones de seguridad del sistema.
-7. Widgets del sistema operativo.
-8. Integraciones futuras con dispositivos y sistemas externos.
+- GPS y servicios de ubicación.
+- Alarmas locales.
+- Notificaciones locales.
+- Tareas en segundo plano, dentro de las posibilidades de cada sistema operativo.
+- Biometría y autenticación del dispositivo.
+- Funciones de seguridad del sistema.
+- Widgets del sistema operativo.
+- Integraciones futuras con dispositivos y sistemas externos.
 
 Reglas:
 
-- Estas funciones deberán poder utilizarse sin que todos los módulos tengan que conocer los detalles técnicos del sistema operativo.
-- La arquitectura deberá contar con servicios y adaptadores que permitan solicitar estas funciones.
-- Las funciones que requieran permisos deberán respetar los permisos y las restricciones de cada sistema operativo.
-- No se deberá asumir que Android e iOS permiten exactamente las mismas operaciones en segundo plano.
-- EnOrden no deberá depender de que la aplicación permanezca permanentemente abierta para ejecutar alarmas locales previamente programadas.
+1. Los módulos no invocarán directamente APIs del sistema operativo ni plugins nativos.
+2. Las capacidades se solicitarán mediante servicios o contratos propios de EnOrden y se ejecutarán mediante el adaptador de plataforma activo.
+3. Los permisos del usuario y las restricciones del sistema operativo deberán respetarse.
+4. No se asumirá que Android, iOS y web permiten las mismas operaciones, especialmente en segundo plano.
+5. Las alarmas locales previamente programadas no deberán depender de que EnOrden permanezca permanentemente abierta, dentro de las capacidades reales de la plataforma.
+6. Los módulos serán responsables de decidir cuándo necesitan una función; el servicio compartido será responsable de ejecutar la capacidad solicitada.
 
-### 12.6. Independencia tecnológica y posibilidad de reemplazar Capacitor
+### 7.1. Eventos internos y notificaciones del sistema
 
-Principio arquitectónico acordado:
+Son conceptos diferentes:
 
-1. Capacitor podrá utilizarse inicialmente como puente entre la aplicación web y las funciones nativas del dispositivo.
-2. Ningún módulo deberá depender directamente de Capacitor.
-3. La lógica de negocio de EnOrden deberá permanecer independiente del framework utilizado para ejecutar la aplicación.
-4. Las funciones nativas deberán solicitarse mediante interfaces o servicios propios de EnOrden.
-5. Capacitor será inicialmente una implementación de esos servicios, no el propietario de la lógica del sistema.
-6. La arquitectura deberá permitir reemplazar Capacitor por otra tecnología sin tener que reconstruir todos los módulos.
-7. Si en el futuro se decide desarrollar funciones directamente en Kotlin para Android o Swift para iOS, deberá ser posible incorporarlas progresivamente.
-8. La sustitución de una tecnología no deberá obligar a modificar las reglas de negocio de los módulos.
-9. La elección de Capacitor no deberá impedir una futura transición hacia aplicaciones completamente nativas.
+- **Eventos internos:** comunican que ocurrió algo dentro de EnOrden para que otras partes reaccionen. No implican necesariamente mostrar un aviso al usuario ni usar funciones del sistema operativo.
+- **Notificaciones y alarmas del sistema:** avisos visibles o programados mediante capacidades del dispositivo o plataforma, como notificaciones locales de Android o iOS.
 
-### 12.7. Separación de las capas de EnOrden
+Un evento interno podrá originar una notificación del sistema cuando las reglas del módulo y las preferencias y permisos del usuario lo determinen, pero ambos mecanismos no son equivalentes y tendrán contratos y responsabilidades diferenciados.
 
-La arquitectura deberá separar responsabilidades:
+Ejemplo: Rutinas determina, según sus reglas, que debe programar una alarma; solicita la operación mediante el contrato de notificaciones; el servicio compartido coordina la solicitud; el adaptador de plataforma la ejecuta y devuelve el resultado.
 
-**ENORDEN CORE**
+El mismo principio se aplicará a ubicación, archivos, biometría, widgets y otras integraciones futuras.
 
-Contendrá las reglas, la lógica y el comportamiento de los módulos.
+## 8. Seguridad y límites de confianza
 
-**SERVICIOS Y ADAPTADORES**
+La seguridad local y la seguridad del servidor son capas distintas y complementarias.
 
-Permitirán utilizar almacenamiento, sincronización y funciones del dispositivo.
+### 8.1. Seguridad local
 
-**APLICACIÓN MÓVIL**
+- Protege los datos almacenados en el dispositivo, claves locales, sesiones y acceso a capacidades del equipo.
+- Los datos sensibles deberán cifrarse y las claves gestionarse mediante mecanismos seguros del dispositivo o de la infraestructura elegida.
+- El acceso a almacenamiento sensible se realizará mediante mecanismos aprobados de seguridad y persistencia.
 
-Utilizará los servicios nativos mediante la tecnología elegida inicialmente.
+### 8.2. Seguridad del servidor
 
-**APLICACIÓN WEB**
+- Protege los datos y operaciones remotas mediante autenticación, autorización, validación de permisos y controles del lado del servidor.
+- La autorización para acceder o modificar datos remotos deberá verificarse en el servidor; no bastará con ocultar botones o controles.
+- La sincronización comprobará que el usuario tenga permiso para acceder o modificar la información.
+- El funcionamiento offline no deberá habilitar acceso a información para la que el usuario no tenga autorización.
 
-Permitirá acceder a EnOrden desde un navegador.
+### 8.3. Reglas comunes
 
-**APLICACIÓN DE ESCRITORIO**
+- Una protección local, PIN o biometría no reemplaza la autorización del servidor; la protección del servidor tampoco elimina la necesidad de proteger las copias locales.
+- La interfaz no se considerará una frontera de seguridad.
+- Las validaciones visuales deberán complementarse con validaciones de dominio y, cuando corresponda, de servidor.
+- Las credenciales y secretos de proveedores externos nunca se expondrán en el código público del navegador.
+- Las conexiones remotas utilizarán canales seguros.
+- Los adaptadores validarán y limitarán los datos recibidos de APIs, archivos, plataformas y proveedores.
+- Los módulos no accederán a información de otros módulos o usuarios fuera de los permisos establecidos.
+- Los mecanismos concretos de autenticación, autorización, cifrado y gestión de claves siguen sujetos a decisiones técnicas pendientes.
 
-Podrá incorporarse posteriormente sin modificar la lógica central.
+## 9. Proveedores, fuentes, créditos y reemplazos
 
-Reglas:
+### 9.1. Aislamiento y fallos
 
-1. La comunicación entre las capas deberá realizarse mediante interfaces definidas, evitando dependencias innecesarias.
-2. La lógica central deberá mantenerse independiente de las tecnologías específicas de cada plataforma.
-3. Las implementaciones de los servicios podrán cambiar sin alterar las reglas de negocio de los módulos.
+- Cada módulo mantiene independientes su configuración, proveedores, fuentes, caché y reglas, aunque comparta una fuente externa con otro módulo.
+- Cambiar un proveedor en un módulo no deberá alterar otros módulos.
+- Los errores de un proveedor no deberán detener el funcionamiento de módulos independientes.
+- Las credenciales se mantendrán protegidas y fuera del cliente público.
+- Cuando corresponda, las conexiones externas utilizarán un intermediario o servicio de servidor seguro.
 
-Representación conceptual:
+### 9.2. Reemplazo de proveedores y catálogos
 
-```text
-ENORDEN CORE
-(Reglas de negocio · Módulos · Lógica · Permisos)
-                    ↕
-SERVICIOS Y ADAPTADORES
-(Almacenamiento · Sincronización · GPS · Alarmas · Seguridad)
-                    ↕
-       ┌────────────┼────────────┐
-       │            │            │
-     MÓVIL          WEB       ESCRITORIO
-  Capacitor     Navegador    Implementación
- inicialmente                  futura
-```
+- Para cada catálogo deberá existir una única fuente/base de datos activa como referencia funcional.
+- Antes de retirar un proveedor se preparará y probará la conexión sustituta.
+- No se mezclarán registros de catálogos distintos de manera que se confundan sus identificadores o procedencias.
+- La nueva fuente deberá adaptarse a los modelos y contratos internos de EnOrden y conservar la misma estructura funcional que esperan los módulos consumidores.
+- Los datos personales relacionados, como favoritos, deberán conservarse o recuperarse mediante correspondencias confiables cuando sea posible.
+- No se inventarán equivalencias entre identificadores de proveedores.
+- Si un reemplazo puede afectar favoritos u otros datos del usuario, se deberá comunicar previamente el impacto y definir una estrategia de conservación/recuperación.
+- La duración de copias temporales y el momento de eliminación definitiva deberán definirse antes de la sustitución correspondiente.
+- Tras validar el reemplazo y completar la migración de los datos necesarios, la fuente y caché anteriores se retirarán del sistema activo para evitar mantener catálogos mezclados o referencias obsoletas.
+- Los detalles de cada integración y sus reglas particulares pertenecen al SPEC del módulo respectivo.
 
-### 12.8. Seguridad y protección de datos
+### 9.3. Fuentes y créditos
 
-1. La protección de datos deberá formar parte de la arquitectura desde el principio.
-2. Los datos sensibles almacenados localmente deberán cifrarse.
-3. La comunicación con los servicios remotos deberá utilizar conexiones seguras.
-4. La autenticación y autorización deberán mantenerse independientemente de la tecnología móvil.
-5. Las claves y credenciales deberán gestionarse mediante mecanismos seguros del dispositivo o del servidor.
-6. La sincronización deberá verificar que el usuario tenga autorización para acceder o modificar los datos.
-7. El funcionamiento offline no deberá permitir el acceso a información para la que el usuario no tenga autorización.
+En Configuración, dentro de Ayuda, existirá una sección centralizada denominada **Fuentes y créditos**. Cada base de datos, API o proveedor externo utilizado deberá registrarse allí; los módulos no mantendrán copias independientes de las atribuciones.
 
-### 12.9. Distribución e instalación
+Las atribuciones dependerán de la procedencia real de los datos y deberán actualizarse al cambiar proveedores. Se distinguirán proveedores actuales y fuentes históricas. Los créditos anteriores se conservarán mientras existan datos que dependan de esas fuentes o sus condiciones así lo exijan.
 
-1. EnOrden deberá conservar una versión accesible desde la web.
-2. Deberá poder instalarse en dispositivos móviles sin que la publicación en una tienda de aplicaciones sea obligatoria desde el primer momento.
-3. En Android deberá contemplarse la posibilidad de distribuir directamente un instalador APK.
-4. Se deberá diseñar un mecanismo seguro de actualización para las instalaciones distribuidas fuera de las tiendas.
-5. En iOS se deberán evaluar las alternativas de distribución permitidas por Apple, considerando sus restricciones.
-6. La arquitectura deberá permitir incorporar posteriormente versiones publicadas en Google Play y App Store.
-7. También deberá permitir desarrollar versiones instalables para computadores.
+La sección podrá mostrar:
 
-### 12.10. Puntos que requieren investigación técnica
+- Proveedores.
+- Fuentes originales.
+- Atribuciones.
+- Información de licencias y condiciones.
 
-Los siguientes puntos todavía no tienen una decisión técnica definitiva:
+Se mantendrán como información interna:
 
-| Tema | Qué debemos determinar |
-|---|---|
-| Base de datos local | Tecnología y estructura de almacenamiento |
-| Sincronización | Motor, frecuencia, reintentos y conflictos |
-| Servidor | Qué servicios necesitamos y cuáles no |
-| Mapas offline | Proveedor, formato, licencias y descarga de zonas |
-| GPS | Integración y funcionamiento en segundo plano |
-| Alarmas | Implementación nativa en Android e iOS |
-| Seguridad | Cifrado local, claves y autenticación |
-| Escritorio | Tecnología para una futura aplicación instalable |
-| Capacitor | Plugins existentes y posibles reemplazos |
-| Actualizaciones | Distribución y actualización de aplicaciones |
+- Estado de conexión.
+- Países y regiones configurados.
+- Fechas de consulta.
+- Procedencia detallada de cada dato.
+- Historial técnico de cambios.
 
-### 12.11. Principios rectores de la arquitectura offline-first
+Las credenciales de API nunca serán visibles.
 
-1. EnOrden debe seguir funcionando aunque no exista internet.
-2. Los datos del usuario no deben depender exclusivamente de un servidor.
-3. La sincronización debe ser automática y confiable.
-4. Las alarmas locales deben funcionar sin conexión.
-5. Los módulos deben conservar su independencia.
-6. Las funciones nativas deben estar desacopladas de los módulos.
-7. Capacitor no debe convertirse en una dependencia estructural.
-8. La arquitectura debe permitir incorporar nuevas tecnologías sin reconstruir toda la aplicación.
-9. La seguridad debe contemplarse desde el diseño.
-10. Las limitaciones de cada sistema operativo deben respetarse sin prometer funciones imposibles.
+No es necesario atribuir individualmente cada pequeño texto si una atribución conjunta representa correctamente las fuentes involucradas. Los créditos de TMDB y JustWatch, así como el texto, logotipo y condiciones aplicables a Entretención, se rigen por `ENTRETENCION_SPEC.md`; no se duplican aquí.
 
-### 12.12. Decisiones y aclaraciones pendientes
+### 9.4. Caché y actualización de datos externos
 
-Estos puntos deben permanecer pendientes hasta que Vale los defina. No se deben completar mediante suposiciones.
+- La caché será limitada, temporal y separada de los datos personales.
+- Cada módulo será responsable de los datos externos que necesita y de sus reglas de actualización.
+- Las cachés de distintos módulos permanecerán independientes, incluso si consultan al mismo proveedor.
+- Se respetarán las condiciones de almacenamiento de cada proveedor.
+- Los datos vencidos no deberán presentarse como vigentes sin la actualización que corresponda.
+- Cuando una actualización falle, la política del módulo determinará si se conservan temporalmente los últimos datos válidos y cómo se presentan.
+- Se conservarán solo las referencias técnicas necesarias; no se generarán historiales de consultas sin utilidad funcional.
 
-#### 12.12.1. Otros módulos offline
+Los períodos, reintentos y presentación de caché de Entretención están definidos en `ENTRETENCION_SPEC.md` y no deben duplicarse ni reinterpretarse en esta arquitectura.
 
-Definir qué otros módulos deben funcionar sin internet, además de Mapas, Rutinas, Calendario, Tareas y Plan de emergencia.
+### 9.5. Actualizaciones y preparación comercial
 
-Alternativas planteadas para revisar:
+- Las actualizaciones importantes se probarán primero con un grupo específico de usuarios de prueba.
+- Los usuarios de prueba recibirán notificaciones manuales indicando qué deben revisar.
+- Después de validar la actualización, los usuarios generales recibirán un aviso con al menos 24 horas de anticipación.
+- La publicación general ocurrirá después de la aprobación.
+- El sistema deberá permitir activar una versión para determinados usuarios sin que los demás la reciban accidentalmente.
+- La administración de usuarios y grupos para la publicación gradual todavía debe desarrollarse. La arquitectura contempla esa capacidad, pero no significa que el sistema ya esté implementado ni autoriza por sí sola su construcción o publicación.
+- EnOrden no será comercial por ahora, aunque la arquitectura deberá evitar decisiones que impidan una futura versión comercial.
+- La preparación técnica no equivale a autorización legal para monetizar.
+- Antes de monetizar deberán revisarse términos, licencias, permisos, atribuciones, costos y contratos de cada proveedor, además de derechos de imágenes, marcas y enlaces.
+- Una API gratuita no implica autorización para uso comercial.
 
-- Todos los módulos que sea técnicamente posible.
-- Solo los módulos que se definan expresamente.
-- Revisarlos uno por uno.
+## 10. Distribución e instalación
 
-#### 12.12.2. Frecuencia y estrategia de sincronización
+La arquitectura deberá permitir:
 
-Definir cómo deberá sincronizarse la información.
+1. Mantener una versión accesible desde la web.
+2. Instalar aplicaciones móviles sin que la publicación en una tienda sea obligatoria desde el primer momento.
+3. Evaluar la distribución directa de un APK en Android y disponer de un mecanismo seguro de actualización para instalaciones fuera de tiendas.
+4. Evaluar las alternativas de distribución para iOS conforme a las reglas y restricciones de Apple.
+5. Incorporar posteriormente versiones de Google Play y App Store.
+6. Permitir en el futuro una aplicación instalable para computadores.
 
-Alternativas planteadas para revisar:
+No se debe prometer una modalidad de distribución ni una capacidad de actualización hasta revisar las condiciones técnicas y de cada plataforma.
 
-- Al recuperar internet y periódicamente.
-- Continuamente mientras haya conexión, además de al recuperar internet.
-- Que el sistema determine la mejor frecuencia.
+## 11. Pruebas y criterios de aceptación arquitectónica
 
-#### 12.12.3. Descarga inicial del mapa
+La separación no se considerará lograda solo porque el código esté distribuido en varios archivos o carpetas.
 
-Definir si la descarga del mapa inicial será obligatoria.
+Se contemplan cuatro niveles complementarios:
 
-Alternativas planteadas para revisar:
+- **Unitarias:** verifican reglas de dominio y casos de uso de forma aislada.
+- **De contratos:** verifican que los adaptadores respeten entradas, salidas y errores establecidos por los contratos.
+- **De integración:** verifican que módulos, servicios y adaptadores funcionen correctamente al conectarse.
+- **De extremo a extremo:** verifican recorridos relevantes desde la interfaz hasta el resultado observable.
 
-- Obligatoria para completar la configuración.
-- Automática, pero permitir continuar si falla.
-- Preguntar al usuario antes de descargar.
+Deberá poder verificarse que:
 
-#### 12.12.4. Resolución de cambios simultáneos
+1. Las reglas de negocio principales pueden probarse sin renderizar pantallas.
+2. Los casos de uso pueden probarse sin depender de una base de datos real o sistema operativo específico.
+3. Los módulos no importan archivos internos de otros módulos.
+4. Los módulos no importan directamente Capacitor, plugins, SDK de proveedores ni APIs nativas.
+5. Los adaptadores pueden sustituirse por implementaciones de prueba sin reescribir el dominio.
+6. Los servicios compartidos no contienen reglas funcionales exclusivas de un módulo.
+7. Las operaciones de datos pasan por los contratos definidos.
+8. Los cambios de un módulo no alteran otros fuera de las interfaces documentadas.
+9. La aplicación web conserva su comportamiento durante la transición.
+10. Las pruebas realizadas se registran distinguiendo pruebas automáticas, revisión manual, revisión visual y pruebas en dispositivos reales.
+11. Las pruebas de contratos detectan implementaciones que no respetan sus contratos.
+12. Las pruebas de integración cubren comunicaciones entre módulos y servicios compartidos.
+13. Las pruebas de migración verifican que los datos preexistentes sigan disponibles y mantengan su significado.
 
-Definir cómo resolver cambios realizados desde distintos dispositivos sobre un mismo elemento.
+La herramienta de pruebas, cobertura mínima y automatización quedan sujetas a decisiones técnicas y autorizaciones posteriores. La Bitácora registra qué pruebas se ejecutaron realmente; no se declarará una prueba realizada si no se ejecutó.
 
-Alternativas planteadas para revisar:
+## 12. Reglas arquitectónicas para la transición desde la implementación actual
 
-- Resolver automáticamente cuando sea seguro y preguntar cuando exista conflicto real.
-- Siempre conservar la última modificación.
-- Preguntar siempre al usuario.
+La implementación actual concentra buena parte del HTML, CSS y JavaScript en `index.html`, mientras que algunos módulos ya cuentan con una separación modular. El Inventario y la Bitácora describen el estado exacto y los avances comprobados.
 
-#### 12.12.5. Futura aplicación de escritorio
+La transición deberá cumplir estas reglas:
 
-Definir qué se espera de la futura aplicación instalable para computadores, además de la página web.
+1. La migración será progresiva, incremental y verificable; no se reescribirá toda la aplicación de una sola vez.
+2. La nueva arquitectura será la implementación principal al finalizar; no se mantendrá el HTML original como una segunda aplicación paralela.
+3. La aplicación web deberá seguir funcionando durante el proceso.
+4. Antes de mover código se identificarán sus responsabilidades, consumidores, datos que modifica y comportamientos que dependen de él.
+5. Se preservarán funcionalidades completas o parciales, prototipos, reglas, estados, persistencia, conexiones, preferencias, configuraciones y recursos existentes, según el Inventario.
+6. No se eliminará código original hasta verificar que su reemplazo funciona, cubre sus responsabilidades y no conserva dependencias ocultas con el legado.
+7. La migración de datos, formatos, claves, almacenamiento, recursos y rutas deberá contar con una estrategia de conservación, validación y recuperación antes de ejecutarse.
+8. Las interacciones entre módulos deberán conservarse después de reorganizar sus dependencias.
+9. No se cambiará el diseño o comportamiento funcional como efecto secundario de una reorganización técnica.
+10. No se modificarán módulos ajenos al alcance de una etapa.
+11. No se incorporará Capacitor, plugins móviles ni servicios nativos automáticamente como parte de la migración modular.
+12. No se considerará migrado un módulo si solo se movieron sus archivos y todavía depende de variables globales, funciones o implementaciones privadas del legado.
+13. Un módulo solo podrá considerarse arquitectónicamente migrado cuando respete los límites entre capas y módulos, conserve su comportamiento aprobado y haya superado las verificaciones pertinentes.
+14. Si una separación exige cambiar una regla funcional o una decisión pendiente, se detendrá esa parte y se solicitará definición.
+15. Los cambios deberán ser acotados, revisables y trazables para identificar qué módulo o capa originó un problema.
 
-Alternativas planteadas para revisar:
+El Plan de migración determina el orden, las etapas y las autorizaciones. El Inventario indica qué elementos revisar. La Bitácora documenta entradas, salidas y evidencia de cada proceso. Esta sección no reemplaza esos documentos.
 
-- Una aplicación instalable con funciones similares a la web.
-- Una aplicación de escritorio con integraciones propias del sistema.
-- Dejarlo sin definir por ahora.
+## 13. Decisiones técnicas pendientes
 
-#### 12.12.6. Alcance offline de Tareas y Plan de emergencia
+La arquitectura define responsabilidades y límites, pero no selecciona por anticipado herramientas o proveedores cuando aún no existe una decisión aprobada.
 
-Confirmar expresamente el alcance de las funciones offline enumeradas en las secciones 12.2.4 y 12.2.5.
+Permanecen pendientes de investigación o definición, según corresponda:
 
-#### 12.12.7. Decisiones técnicas
+1. Tecnología y estructura del almacenamiento local y remoto.
+2. Necesidades y arquitectura de servidor/backend.
+3. Motor, protocolo, frecuencia, reintentos e idempotencia de sincronización.
+4. Estrategia para detectar y resolver cambios simultáneos y conflictos entre dispositivos.
+5. Autenticación, autorización, cifrado, protección de claves y recuperación.
+6. Adaptadores concretos de web, Capacitor, Android e iOS; plugins disponibles y alternativas nativas.
+7. Ejecución en segundo plano y límites reales de cada sistema operativo.
+8. Proveedor, formato, licencias, descarga y actualización de mapas offline.
+9. Integración nativa de GPS, alarmas, notificaciones, biometría y widgets.
+10. Estrategia y tecnología de una futura aplicación instalable de escritorio.
+11. Convenciones detalladas para representar errores, nombrar eventos y evolucionar contratos entre módulos. La composición de dependencias será manual, conforme a la decisión ya acordada.
+12. Ubicación definitiva de recursos estáticos, rutas de carga y configuración por entorno. Los estilos se organizarán por módulo y mediante recursos compartidos, conforme a la base ya acordada.
+13. Herramientas de pruebas, cobertura y automatización, respetando las decisiones y restricciones vigentes del proyecto.
+14. Alcance offline de otros módulos, además de los ya definidos.
+15. Confirmación del alcance offline de Tareas y del eventual Plan de emergencia.
+16. Si la descarga inicial del mapa del hogar será obligatoria, automática con posibilidad de continuar si falla, o solicitada al usuario.
+17. Frecuencia y política de sincronización: al recuperar conexión, periódica, continua u otra estrategia técnicamente adecuada.
+18. Política de resolución de conflictos: resolución automática cuando sea segura y consulta cuando corresponda, última modificación u otra regla que Vale defina.
+19. Sistema de administración de usuarios y grupos para probar actualizaciones, limitar su activación a grupos específicos y gestionar la publicación general. Las reglas de prueba y el aviso previo de 24 horas ya están definidos; falta desarrollar el sistema que los haga operativos.
 
-Resolver los temas de investigación enumerados en la sección 12.10 antes de seleccionar e implementar tecnologías concretas.
+Estas decisiones no deberán resolverse mediante suposiciones durante una migración. Cuando alguna sea necesaria para una etapa concreta, se documentará el problema y se solicitará definición antes de implementar.
 
 ---
 
-**Estado de este anexo:** incorporado como especificación de arquitectura para revisión. Los requisitos descritos se conservan como definición arquitectónica; los elementos identificados como propuestas o pendientes no se consideran decisiones técnicas cerradas. Su incorporación documental no autoriza por sí sola cambios de código ni implementación de funcionalidades.
+**Principio rector:** EnOrden debe conservar todo lo que existe, reorganizarse progresivamente como una aplicación modular y mantener sus capacidades independientes de la implementación original, de los proveedores y de las plataformas concretas. Su arquitectura debe permitir evolucionar hacia web, móvil y escritorio, con funcionamiento offline-first y sincronización, sin perder los datos, las funcionalidades ni las interacciones que forman parte del producto.

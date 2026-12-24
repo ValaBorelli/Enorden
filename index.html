@@ -1166,7 +1166,15 @@ const appearanceThemes={natural:{name:'Natural',bg:'#EDE8DA',header:'#344E40',te
 let appTheme=localStorage.getItem('enorden_theme')||'natural';if(!appearanceThemes[appTheme])appTheme='natural';let selectedAppearanceTheme=appTheme;
 let headerPanelReturn='inicio';
 let tasks=JSON.parse(localStorage.getItem('enorden_tasks')||'[]');
-let products=JSON.parse(localStorage.getItem('enorden_products')||'[]');
+let bootstrapProducts=JSON.parse(localStorage.getItem('enorden_products')||'[]');
+let persistListasProducts=()=>localStorage.setItem('enorden_products',JSON.stringify(bootstrapProducts));
+window.enordenListasPersistence={
+ persist(){persistListasProducts()},
+ connect(persist){
+  if(typeof persist!=='function')throw new TypeError('La persistencia de Listas debe ser una función.');
+  persistListasProducts=persist;
+ }
+};
 let events=JSON.parse(localStorage.getItem('enorden_events')||'[]').map(ev=>ev.taskId!=null?{...ev,type:'event_task'}:ev.type==='special'?{...ev,type:'normal'}:ev);
 let routines=(()=>{try{const value=JSON.parse(localStorage.getItem('enorden_routines')||'[]');return Array.isArray(value)?value:[]}catch{return []}})();
 let routineExpandedId=null,routineSuppressClick=false,routineTaskSuppressClick=false,routineEditorId=null,routineTaskEditorId=null,routineTaskParentId=null,routineCardDrag=null,routineDragId=null,routineExecutionTimers=[];
@@ -1254,8 +1262,8 @@ function pruneExpiredCompletedTasks(){
 function save(){
  pruneExpiredCompletedTasks();
  localStorage.setItem('enorden_tasks',JSON.stringify(tasks));
- localStorage.setItem('enorden_products',JSON.stringify(products));
- localStorage.setItem('enorden_events',JSON.stringify(events));
+ window.enordenListasPersistence.persist();
+ if(window.enordenCalendar)window.enordenCalendar.persistEvents(events);else localStorage.setItem('enorden_events',JSON.stringify(events));
 
 }
 if(pruneExpiredCompletedTasks())save();
@@ -1370,25 +1378,17 @@ function render(){
  else if(current==='chat')renderChat();
  else if(current==='entretenimiento')renderEntertainment();
  else if(current==='rutinas')renderRoutines();
- else if(current==='notas')renderNotes();
+ else if(current==='notas')window.enordenNotas?.render();
  else renderOther(current);
  applyLanguage();
 }
-function getUpcomingCalendarEvents(){
- const today=new Date();today.setHours(0,0,0,0);
- const upcoming=[];
- for(let offset=0;offset<7;offset++){
-  const day=new Date(today);day.setDate(today.getDate()+offset);
-  events.filter(ev=>eventOccursOn(ev,day)).forEach(ev=>upcoming.push({...ev,date:keyDate(day),occurrenceDate:keyDate(day)}));
- }
- return upcoming.sort((a,b)=>a.date.localeCompare(b.date)||(Number(b.allDay)-Number(a.allDay))||(a.time||'').localeCompare(b.time||''));
-}
+function getUpcomingCalendarEvents(){if(window.enordenCalendarContract)return window.enordenCalendarContract.getUpcomingEvents();const today=new Date();today.setHours(0,0,0,0);const upcoming=[];for(let offset=0;offset<7;offset++){const day=new Date(today);day.setDate(today.getDate()+offset);events.filter(ev=>eventOccursOn(ev,day)).forEach(ev=>upcoming.push({...ev,date:keyDate(day),occurrenceDate:keyDate(day)}));}return upcoming.sort((a,b)=>a.date.localeCompare(b.date)||(Number(b.allDay)-Number(a.allDay))||(a.time||'').localeCompare(b.time||''));}
 function renderHome(){
  const d=new Date();
  const day=d.toLocaleDateString('es-CL',{weekday:'long'});
  const date=d.toLocaleDateString('es-CL',{day:'numeric',month:'long'});
  const pending=tasks.filter(t=>!t.done).length;
- const shopping=products.filter(p=>!p.bought).length;
+ const shopping=window.enordenListas.getPendingCount();
  const todayKey=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const upcoming=getUpcomingCalendarEvents().length;
  screen.innerHTML=`
@@ -1441,41 +1441,18 @@ function voiceSearch(){
 }
 /* El orden de módulos es fijo y está definido en el arreglo modules. */
 function renderCalendar(){
- const d=selectedDate,y=d.getFullYear(),m=d.getMonth(),on=date=>events.filter(ev=>eventOccursOn(ev,date)).map(ev=>({...ev,occurrenceDate:keyDate(date)}));
- const borderColor=list=>{const ev=list.find(x=>x.priority==='high'&&x.color);return ev?ev.color:''};
- const typeLabel={normal:'Evento normal',event_task:'Evento Tarea',birthday:'Cumpleaños',anniversary:'Aniversario',film:'Evento Film',routine:'Evento Rutina'};
- const eventCard=(ev,showDate=false)=>'<button type="button" class="card calendar-event-card" onclick="openEventDetails(\''+escapeHTML(String(ev.id))+'\',\''+escapeHTML(ev.occurrenceDate||ev.date)+'\')" style="display:block;width:100%;text-align:left;cursor:pointer;margin-top:10px;border-left:5px solid '+(ev.priority==='high'&&ev.color?ev.color:'var(--line)')+'"><strong>'+({birthday:'🎂 ',anniversary:'🌹 ',normal:'📌 ',event_task:'🗒 ',film:'🎬 ',routine:'🔄 '}[ev.type]||'📌 ')+escapeHTML(ev.title)+'</strong><div class="muted" style="font-size:12px;margin-top:5px">'+(showDate?new Date(ev.date+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})+' · ':'')+(ev.allDay?'Todo el día':escapeHTML(ev.time||''))+' · '+(typeLabel[ev.type]||'Evento')+'</div>'+((ev.alertEnabled??!!ev.alerts?.length)?'<span class="pill">🔔 '+(ev.alerts?.length?ev.alerts.length+' alerta(s)':'Alerta al inicio')+'</span>':'')+'</button>';
- const selectedKey=keyDate(d),today=new Date();today.setHours(0,0,0,0);const todayKey=keyDate(today);
- let content='';
- if(calendarView==='Año'){
-  content='<div class="year-grid">'+months.map((name,i)=>{
-   const first=(new Date(y,i,1).getDay()+6)%7,total=new Date(y,i+1,0).getDate();
-   const cells=Array.from({length:first},()=>'<span></span>').concat(Array.from({length:total},(_,n)=>{
-    const date=new Date(y,i,n+1),key=keyDate(date),list=on(date),color=borderColor(list);
-    return '<button type="button" class="calendar-day '+(date.getDay()===0?'sunday ':'')+(key===todayKey?'today ':'')+(key===selectedKey?'selected ':'')+(list.length?'has-event ':'')+(color?'high-priority':'')+'" style="'+(color?'--event-border:'+color+';':'')+'" aria-label="'+date.toLocaleDateString('es-CL')+'" aria-pressed="'+(key===selectedKey)+'" onclick="selectCalendarDate('+y+','+i+','+(n+1)+')">'+(n+1)+'</button>';
-   })).join('');
-   return '<div class="year-month"><button type="button" class="year-month-title" onclick="selectedDate=new Date('+y+','+i+',1);calendarView=\'Mes\';render()">'+name+'</button><div class="year-days">'+weekdays.map(w=>'<span>'+w[0]+'</span>').join('')+cells+'</div></div>';
-  }).join('')+'</div>';
- }else if(calendarView==='Día'){
-  const list=on(d).sort((a,b)=>(Number(b.allDay)-Number(a.allDay))||(a.time||'').localeCompare(b.time||''));content='<strong>'+d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})+'</strong>'+(list.map(ev=>eventCard(ev)).join('')||'<div class="empty">No hay eventos para este día.</div>');
- }else if(calendarView==='Semana'){
-  const start=new Date(d);start.setDate(d.getDate()-((d.getDay()+6)%7));
-  content='<div class="calendar-grid">'+weekdays.map(w=>'<div class="weekday">'+w+'</div>').join('')+Array.from({length:7},(_,i)=>{
-   const x=new Date(start);x.setDate(start.getDate()+i);const key=keyDate(x),list=on(x),color=borderColor(list);
-   return '<button type="button" class="calendar-day '+(x.getDay()===0?'sunday ':'')+(key===todayKey?'today ':'')+(key===selectedKey?'selected ':'')+(list.length?'has-event ':'')+(color?'high-priority':'')+'" style="'+(color?'--event-border:'+color+';':'')+'" aria-pressed="'+(key===selectedKey)+'" onclick="selectCalendarDate('+x.getFullYear()+','+x.getMonth()+','+x.getDate()+')">'+x.getDate()+'</button>';
-  }).join('')+'</div>';
- }else{
-  const offset=(new Date(y,m,1).getDay()+6)%7,total=new Date(y,m+1,0).getDate();
-  content='<div class="calendar-grid">'+weekdays.map(w=>'<div class="weekday">'+w+'</div>').join('')+Array.from({length:offset},()=>'<div></div>').join('')+Array.from({length:total},(_,i)=>{
-   const n=i+1,date=new Date(y,m,n),key=keyDate(date),list=on(date),color=borderColor(list);
-   return '<button type="button" class="calendar-day '+(date.getDay()===0?'sunday ':'')+(key===todayKey?'today ':'')+(key===selectedKey?'selected ':'')+(list.length?'has-event ':'')+(color?'high-priority':'')+'" style="'+(color?'--event-border:'+color+';':'')+'" aria-pressed="'+(key===selectedKey)+'" onclick="selectCalendarDate('+y+','+m+','+n+')">'+n+'</button>';
-  }).join('')+'</div>';
- }
- const selectedEvents=on(d).sort((a,b)=>(Number(b.allDay)-Number(a.allDay))||(a.time||'').localeCompare(b.time||''));
- const selectedDaySection=calendarView==='Día'?'':'<div class="section selected-day-events"><h2>Eventos del '+d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})+'</h2>'+(selectedEvents.map(ev=>eventCard(ev)).join('')||'<div class="card empty">No hay eventos para este día.</div>')+'</div>';
- const upcoming=getUpcomingCalendarEvents();
- const upcomingSection='<div class="section upcoming-events"><h2>Próximos eventos</h2>'+(upcoming.map(ev=>eventCard(ev,true)).join('')||'<div class="card empty">No hay eventos en los próximos 7 días.</div>')+'</div>';
- screen.innerHTML='<div class="page-heading calendar-page-heading"><div class="calendar-heading-row"><h1>Calendario</h1><button type="button" class="small-btn calendar-search-toggle" aria-label="Buscar eventos" title="Buscar eventos" onclick="toggleCalendarSearch()">🔍</button></div><p>Organiza las fechas importantes de tu hogar.</p></div>'+(calendarSearchOpen?'<div class="calendar-search-panel"><input id="calendarSearchInput" type="search" placeholder="Buscar eventos por nombre, fecha o tipo..." value="'+escapeHTML(calendarSearchQuery)+'" oninput="updateCalendarSearch(this.value)" autofocus><div id="calendarSearchResults">'+renderCalendarSearchResults()+'</div></div>':'')+'<div class="toolbar">'+['Año','Mes','Semana','Día'].map(v=>'<button class="small-btn '+(calendarView===v?'active':'')+'" onclick="calendarView=\''+v+'\';render()">'+v+'</button>').join('')+'<button type="button" class="small-btn calendar-today-button" aria-label="Ir a hoy" title="Ir a hoy" onclick="goToToday()">Hoy</button></div><div class="card"><div class="card-row"><button class="small-btn" onclick="changeDate(-1)">‹</button><strong>'+(calendarView==='Año'?y:calendarView==='Día'?d.toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}):months[m]+' '+y)+'</strong><button class="small-btn" onclick="changeDate(1)">›</button></div><div style="margin-top:16px">'+content+'</div></div>'+selectedDaySection+upcomingSection+'<div class="bottom-space"></div>';
+ if(!window.enordenCalendar)return;
+ window.enordenCalendar.renderCalendar({
+  screen,
+  events,
+  selectedDate,
+  calendarView,
+  calendarSearchOpen,
+  calendarSearchQuery,
+  escapeHTML,
+  renderCalendarSearchResults,
+  getUpcomingEvents:getUpcomingCalendarEvents,
+ });
 }
 function selectCalendarDate(year,month,day){selectedDate=new Date(year,month,day);render()}
 function goToToday(){selectedDate=new Date();render()}
@@ -2178,13 +2155,10 @@ function taskHTML(t){
 function toggleTask(id){const t=tasks.find(x=>Number(x.id)===Number(id));if(t){setTaskTreeDone(t,!t.done);expandTaskDisclosure(t.id)}save();render()}
 function deleteTask(id){const task=tasks.find(x=>Number(x.id)===Number(id));if(task)events=events.filter(ev=>String(ev.taskId)!==String(task.id));tasks=tasks.filter(x=>Number(x.id)!==Number(id));save();closeModal();render()}
 function renderLists(){
- const sections=['Despensa','Congelados','Frutas','Verduras','Limpieza','Cocina','Baño','Personales','Extras','Listo'];
- screen.innerHTML=`<div class="page-heading"><h1>Listas</h1><p>Tu lista de compras.</p></div>
- ${sections.map(s=>`<div class="card list-section"><h3>${s}</h3>
- ${products.filter(p=>p.section===s).map(p=>`<div class="task-row"><input type="checkbox" ${p.bought?'checked':''} onchange="toggleProduct(${p.id})"><span class="task-name ${p.bought?'done':''}">${escapeHTML(p.name)}</span><button class="small-btn" onclick="deleteProduct(${p.id})">×</button></div>`).join('')||'<small class="muted">Sin productos</small>'}</div>`).join('')}<div class="bottom-space"></div>`;
+ window.enordenListas.render(screen,escapeHTML);
 }
-function toggleProduct(id){const p=products.find(x=>x.id===id);if(p)p.bought=!p.bought;save();render()}
-function deleteProduct(id){products=products.filter(x=>x.id!==id);save();render()}
+function toggleProduct(id){window.enordenListas.toggleProduct(id);save();render()}
+function deleteProduct(id){window.enordenListas.deleteProduct(id);save();render()}
 function addProduct(){
  const input=document.getElementById('newValue');
  const sectionSelect=document.getElementById('newSection');
@@ -2193,7 +2167,7 @@ function addProduct(){
  if(!name){input.focus();showWindowNotice('Falta el nombre del producto','Escribe el nombre del producto antes de agregarlo.');return;}
  const section=sectionSelect.value;
  if(!section){sectionSelect.focus();showWindowNotice('Falta seleccionar una sección','Elige la sección donde quieres guardar el producto.');return;}
- products.push({id:Date.now(),name,section,bought:false});
+ window.enordenListas.addProduct(name,section);
  save();
  closeModal();
  render();
@@ -2518,14 +2492,12 @@ let chatLocalState=chatLocalData.load();
  * No graba, envía ni almacena archivos de audio.
  */
 const CHAT_FAMILY_RETENTION=7*24*60*60*1000;
-const CHAT_NOTE_RETENTION=24*60*60*1000;
 function chatEnsureState(){
  if(!chatLocalState||!chatLocalState.messages||!chatLocalState.meta)chatLocalState=chatLocalData.load();
  if(!chatLocalState.meta.family)chatLocalState.meta.family={cycleStartedAt:null,notifiedCycle:null,introSeen:false};
  if(!chatLocalState.messages.familia)chatLocalState.messages.familia=[];
 }
 function chatSave(){chatLocalData.save(chatLocalState)}
-function chatNoteId(note){return 'nota:'+String(note.id)}
 function chatPrepare(){
  chatEnsureState();
  const now=Date.now(),family=chatLocalState.meta.family;
@@ -2542,27 +2514,12 @@ function chatPrepare(){
    family.notifiedCycle=family.cycleStartedAt;
   }
  }
- const activeNotes=notesRecords.filter(note=>Number.isFinite(Date.parse(note.createdAt))&&now-Date.parse(note.createdAt)<CHAT_NOTE_RETENTION);
- const activeIds=new Set(activeNotes.map(chatNoteId));
- Object.keys(chatLocalState.messages).forEach(id=>{
-  if(id.startsWith('nota:')&&!activeIds.has(id))delete chatLocalState.messages[id];
- });
- Object.keys(chatLocalState.meta).forEach(id=>{
-  if(id.startsWith('nota:')&&!activeIds.has(id))delete chatLocalState.meta[id];
- });
- activeNotes.forEach(note=>{
-  const id=chatNoteId(note);
-  if(!chatLocalState.messages[id])chatLocalState.messages[id]=[];
-  if(!chatLocalState.meta[id])chatLocalState.meta[id]={createdAt:note.createdAt};
- });
  chatSave();
- return activeNotes.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
+ return [];
 }
 function chatGetConversation(id){
- if(id==='familia')return {id:'familia',name:'Familia',kind:'family',createdAt:chatLocalState.meta.family.cycleStartedAt};
- const note=notesRecords.find(item=>chatNoteId(item)===id);
- if(!note||Date.now()-Date.parse(note.createdAt)>=CHAT_NOTE_RETENTION)return null;
- return {id,name:(note.text||'').trim().slice(0,54)||'Nota',kind:'note',createdAt:note.createdAt,note};
+ if(id!=='familia')return null;
+ return {id:'familia',name:'Familia',kind:'family',createdAt:chatLocalState.meta.family.cycleStartedAt};
 }
 function chatSendMessage(){
  chatStopTranscription();
@@ -2642,7 +2599,7 @@ function chatFormatTime(value){
 function chatRenderMessages(conversation){
  const messages=chatLocalState.messages[conversation.id]||[];
  if(!messages.length){
-  const copy=conversation.kind==='family'?'Cuando alguien de la familia envíe el primer mensaje, comenzará un nuevo ciclo de 7 días.':'Este espacio está disponible para conversar sobre esta nota durante sus primeras 24 horas.';
+  const copy='Cuando alguien de la familia envíe el primer mensaje, comenzará un nuevo ciclo de 7 días.';
   return '<div class="chat-empty"><div class="chat-empty-icon">💬</div><strong>Comienza la conversación</strong><p>'+escapeHTML(copy)+'</p></div>';
  }
  return messages.map(message=>'<article class="chat-bubble '+(message.mine?'mine':'')+'">'+(message.replyTo?'<div class="chat-reply-preview"><strong>'+escapeHTML(message.replyTo.sender)+'</strong><br>'+escapeHTML(message.replyTo.text)+'</div>':'')+'<div class="chat-bubble-author">'+escapeHTML(message.sender||'Integrante')+'</div><div class="chat-bubble-text">'+escapeHTML(message.text).replace(/\n/g,'<br>')+'</div>'+(message.format==='transcription'?'<span class="chat-transcript-tag">Transcripción</span>':'')+'<div class="chat-bubble-meta">'+chatFormatTime(message.createdAt)+'</div><button class="chat-reply-action" type="button" onclick="chatReplyTo(\''+escapeHTML(message.id)+'\')">Responder</button></article>').join('');
@@ -2652,22 +2609,22 @@ function chatRenderMessages(conversation){
  * Presentación desacoplada de las reglas y del adaptador de almacenamiento.
  */
 function renderChat(){
- const noteChats=chatPrepare();
- if(chatActiveId!=='familia'&&!chatGetConversation(chatActiveId)){chatActiveId='familia';chatMobileDetail=false}
- const conversations=[{id:'familia',name:'Familia',kind:'family'},...noteChats.map(note=>({id:chatNoteId(note),name:(note.text||'').trim().slice(0,54)||'Nota',kind:'note',createdAt:note.createdAt}))];
+ chatPrepare();
+ if(chatActiveId!=='familia'){chatActiveId='familia';chatMobileDetail=false}
+ const conversations=[{id:'familia',name:'Familia',kind:'family'}];
  const active=chatGetConversation(chatActiveId)||chatGetConversation('familia');
  const list=conversations.map(item=>{
   const msgs=chatLocalState.messages[item.id]||[],last=msgs[msgs.length-1];
-  const preview=last?last.text:(item.kind==='family'?'Conversación familiar':'Chat de esta nota');
-  return '<button type="button" class="chat-list-item '+(active.id===item.id?'active':'')+'" onclick="chatSelectConversation(\''+escapeHTML(item.id)+'\')"><span class="chat-avatar">'+(item.kind==='family'?'👨‍👩‍👧‍👦':'📝')+'</span><span class="chat-list-copy"><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(preview)+'</small></span><span class="chat-list-meta">'+(last?chatFormatTime(last.createdAt):(item.kind==='family'?'7 días':'24 h'))+'</span></button>';
+  const preview=last?last.text:'Conversación familiar';
+  return '<button type="button" class="chat-list-item '+(active.id===item.id?'active':'')+'" onclick="chatSelectConversation(\''+escapeHTML(item.id)+'\')"><span class="chat-avatar">'+(item.kind==='family'?'👨‍👩‍👧‍👦':'📝')+'</span><span class="chat-list-copy"><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(preview)+'</small></span><span class="chat-list-meta">'+(last?chatFormatTime(last.createdAt):'7 días')+'</span></button>';
  }).join('');
  const familyStart=chatLocalState.meta.family.cycleStartedAt?Date.parse(chatLocalState.meta.family.cycleStartedAt):null;
  const familyEnd=familyStart?familyStart+CHAT_FAMILY_RETENTION:null;
- const expiryText=active.kind==='family'?(familyEnd?'Este ciclo termina el '+new Date(familyEnd).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'El período de 7 días comenzará cuando se envíe el primer mensaje.'):'Este chat se elimina 24 horas después de crear la nota.';
+ const expiryText=active.kind==='family'?(familyEnd?'Este ciclo termina el '+new Date(familyEnd).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'El período de 7 días comenzará cuando se envíe el primer mensaje.'):'Este chat renueva sus conversaciones cada 7 días.';
  const replyMarkup=chatReplyDraft?'<div class="chat-replying"><span>Respondiendo a '+escapeHTML(chatReplyDraft.sender)+': '+escapeHTML(chatReplyDraft.text)+'</span><button type="button" onclick="chatCancelReply()" aria-label="Cancelar respuesta">×</button></div>':'';
  const isMobileDetail=chatMobileDetail?'':'chat-mobile-hidden';
  const isMobileList=chatMobileDetail?'chat-mobile-hidden':'';
- screen.innerHTML='<div class="chat-page"><div class="chat-heading"><div><h1>Chat</h1><p>Conversaciones del hogar.</p></div></div><div class="chat-layout"><aside class="chat-list-panel '+isMobileList+'"><div class="chat-list-head"><strong>Conversaciones</strong><small>Familia y chats de tus notas</small></div><div class="chat-list">'+(list||'<div class="chat-empty">Todavía no hay conversaciones.</div>')+'</div></aside><section class="chat-room '+isMobileDetail+'"><div class="chat-room-head"><button type="button" class="chat-back" onclick="chatBackToList()" aria-label="Volver a conversaciones">‹</button><span class="chat-avatar">'+(active.kind==='family'?'👨‍👩‍👧‍👦':'📝')+'</span><div class="chat-room-title"><strong>'+escapeHTML(active.name)+'</strong><small>'+(active.kind==='family'?'Chat familiar':'Conversación de nota')+'</small></div><span class="chat-room-info">⋯</span></div><div class="chat-expiry-note">'+escapeHTML(expiryText)+'</div><div class="chat-messages" id="chatMessages">'+chatRenderMessages(active)+'</div><div class="chat-composer">'+replyMarkup+'<div class="chat-compose-row"><textarea id="chatMessageInput" rows="1" maxlength="4000" placeholder="Escribe un mensaje…" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();chatSendMessage()}"></textarea>'+(active.kind==='family'?'<button type="button" id="chatTranscribeButton" class="chat-transcribe-button" onclick="chatToggleTranscription()" aria-label="Iniciar transcripción por voz" aria-pressed="false">🎙</button>':'')+'<button type="button" class="chat-send" onclick="chatSendMessage()" aria-label="Enviar mensaje">➤</button></div>'+(active.kind==='family'?'<div id="chatTranscriptionStatus" class="chat-transcription-status" aria-live="polite">'+escapeHTML(chatRecognitionStatus||chatTranscriptionCopy('ready'))+'</div>':'')+'<div class="chat-footnote">Puedes escribir o dictar tu mensaje. EnOrden convierte tu voz en texto y no guarda el audio.</div></div></section></div></div>';
+ screen.innerHTML='<div class="chat-page"><div class="chat-heading"><div><h1>Chat</h1><p>Conversaciones del hogar.</p></div></div><div class="chat-layout"><aside class="chat-list-panel '+isMobileList+'"><div class="chat-list-head"><strong>Conversaciones</strong><small>Familia</small></div><div class="chat-list">'+(list||'<div class="chat-empty">Todavía no hay conversaciones.</div>')+'</div></aside><section class="chat-room '+isMobileDetail+'"><div class="chat-room-head"><button type="button" class="chat-back" onclick="chatBackToList()" aria-label="Volver a conversaciones">‹</button><span class="chat-avatar">'+(active.kind==='family'?'👨‍👩‍👧‍👦':'📝')+'</span><div class="chat-room-title"><strong>'+escapeHTML(active.name)+'</strong><small>'+'Chat familiar'+'</small></div><span class="chat-room-info">⋯</span></div><div class="chat-expiry-note">'+escapeHTML(expiryText)+'</div><div class="chat-messages" id="chatMessages">'+chatRenderMessages(active)+'</div><div class="chat-composer">'+replyMarkup+'<div class="chat-compose-row"><textarea id="chatMessageInput" rows="1" maxlength="4000" placeholder="Escribe un mensaje…" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();chatSendMessage()}"></textarea>'+(active.kind==='family'?'<button type="button" id="chatTranscribeButton" class="chat-transcribe-button" onclick="chatToggleTranscription()" aria-label="Iniciar transcripción por voz" aria-pressed="false">🎙</button>':'')+'<button type="button" class="chat-send" onclick="chatSendMessage()" aria-label="Enviar mensaje">➤</button></div>'+(active.kind==='family'?'<div id="chatTranscriptionStatus" class="chat-transcription-status" aria-live="polite">'+escapeHTML(chatRecognitionStatus||chatTranscriptionCopy('ready'))+'</div>':'')+'<div class="chat-footnote">Puedes escribir o dictar tu mensaje. EnOrden convierte tu voz en texto y no guarda el audio.</div></div></section></div></div>';
  const messages=document.getElementById('chatMessages');if(messages)messages.scrollTop=messages.scrollHeight;
 }
 function startFinanceLockTimer(){
@@ -3280,12 +3237,21 @@ function toggleFilmScheduleAllDay(){const allDay=!!document.getElementById('film
 function requestCloseEntertainmentSchedule(){entertainmentScheduleCancelConfirm=true;renderEntertainment()}
 function continueFilmSchedule(){entertainmentScheduleCancelConfirm=false;renderEntertainment()}
 function closeEntertainmentSchedule(){entertainmentScheduleOpen=false;entertainmentScheduleCancelConfirm=false;entertainmentScheduleItem=null;entertainmentScheduleDraft={date:'',time:'20:00',allDay:false};renderEntertainment()}
-function saveFilmSchedule(){const item=entertainmentScheduleItem||entertainmentCurrent,date=document.getElementById('filmScheduleDate')?.value||entertainmentScheduleDraft.date,allDay=!!document.getElementById('filmScheduleAllDay')?.checked;if(!item||!date){showWindowNotice('Falta elegir una fecha','Selecciona una fecha para programar tu Film.');return}const time=allDay?null:(document.getElementById('eventTime')?.value||entertainmentScheduleDraft.time||'20:00'),id=Date.now()+Math.floor(Math.random()*1000);events.push({id,seriesId:'series-'+id,title:'Ver '+item.title,type:'film',date,time,allDay,scope:'personal',priority:'high',color:'#C3B091',repeat:'none',weekdays:[],alerts:allDay?[]:[{amount:15,unit:'minutes'}],links:[{type:'entertainment',id:item.id,label:item.title}],filmId:item.id,createdAt:new Date().toISOString(),notificationSentFor:''});save();closeEntertainmentSchedule();render();const savedDate=new Date(date+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});showTaskModal('Tu Film se programó con éxito!', '<div class="film-schedule-success"><p><strong>Fecha:</strong> '+escapeHTML(savedDate)+'</p><p><strong>Hora:</strong> '+(allDay?'Todo el día':escapeHTML(time))+'</p>'+(allDay?'':'<p class="film-schedule-success-reminder">Te llegará una notificación 15 minutos antes de la hora seleccionada</p>')+'<p class="film-schedule-success-hint">Puedes modificar tu evento Film en el calendario</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div></div>');document.getElementById('backdrop').classList.add('film-success-overlay');setModalWindowBase('confirmation')}
-function processFilmEventNotifications(){processCalendarEventAlerts()}
+function saveFilmSchedule(){
+ const item=entertainmentScheduleItem||entertainmentCurrent,date=document.getElementById('filmScheduleDate')?.value||entertainmentScheduleDraft.date,allDay=!!document.getElementById('filmScheduleAllDay')?.checked;
+ if(!item||!date){showWindowNotice('Falta elegir una fecha','Selecciona una fecha para programar tu Film.');return}
+ const time=allDay?null:(document.getElementById('eventTime')?.value||entertainmentScheduleDraft.time||'20:00');
+ if(window.enordenCalendarContract)window.enordenCalendarContract.createFilmEvent({item,date,time,allDay});
+ else{const id=Date.now()+Math.floor(Math.random()*1000);events.push({id,seriesId:'series-'+id,title:'Ver '+item.title,type:'film',date,time,allDay,scope:'personal',priority:'high',color:'#C3B091',repeat:'none',weekdays:[],alerts:allDay?[]:[{amount:15,unit:'minutes'}],links:[{type:'entertainment',id:item.id,label:item.title}],filmId:item.id,createdAt:new Date().toISOString(),notificationSentFor:''});}
+ save();closeEntertainmentSchedule();render();const savedDate=new Date(date+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ showTaskModal('Tu Film se programó con éxito!', '<div class="film-schedule-success"><p><strong>Fecha:</strong> '+escapeHTML(savedDate)+'</p><p><strong>Hora:</strong> '+(allDay?'Todo el día':escapeHTML(time))+'</p>'+(allDay?'':'<p class="film-schedule-success-reminder">Te llegará una notificación 15 minutos antes de la hora seleccionada</p>')+'<p class="film-schedule-success-hint">Puedes modificar tu evento Film en el calendario</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div></div>');
+ document.getElementById('backdrop').classList.add('film-success-overlay');setModalWindowBase('confirmation');
+}
+function processFilmEventNotifications(){window.enordenCalendar?.processEventAlerts()}
 
 
 /* RUTINAS — reglas funcionales en RUTINAS_SPEC.md */
-function saveRoutines(){localStorage.setItem('enorden_routines',JSON.stringify(routines));localStorage.setItem('enorden_events',JSON.stringify(events))}
+function saveRoutines(){localStorage.setItem('enorden_routines',JSON.stringify(routines));if(window.enordenCalendar)window.enordenCalendar.persistEvents(events);else localStorage.setItem('enorden_events',JSON.stringify(events))}
 function routineDateKey(date){return keyDate(date)}
 function routineWeekdayIndex(date){return (date.getDay()+6)%7}
 function routineDateFromKey(key){return new Date(key+'T12:00:00')}
@@ -3314,13 +3280,8 @@ function routinePeriodDates(routine){
  return result;
 }
 function syncRoutineCalendar(routine){
- events=events.filter(ev=>String(ev.routineId)!==String(routine.id));
- if(routine.scheduleEnabled&&routine.startDate&&routine.endDate){
-  routinePeriodDates(routine).forEach(date=>{
-   const id='routine-event-'+routine.id+'-'+date;
-   events.push({id,seriesId:'routine-series-'+routine.id,routineId:routine.id,type:'routine',title:routine.name,date,time:null,allDay:true,scope:'personal',priority:'normal',alerts:[],repeat:'none',weekdays:[],routineGenerated:true});
-  });
- }
+ if(window.enordenCalendarContract)window.enordenCalendarContract.syncRoutineEvents(routine,routinePeriodDates(routine));
+ else{events=events.filter(ev=>String(ev.routineId)!==String(routine.id));if(routine.scheduleEnabled&&routine.startDate&&routine.endDate){routinePeriodDates(routine).forEach(date=>{const id='routine-event-'+routine.id+'-'+date;events.push({id,seriesId:'routine-series-'+routine.id,routineId:routine.id,type:'routine',title:routine.name,date,time:null,allDay:true,scope:'personal',priority:'normal',alerts:[],repeat:'none',weekdays:[],routineGenerated:true})})}}
  saveRoutines();
 }
 function renderRoutines(){
@@ -3689,7 +3650,7 @@ function saveTaskEditor(){
  if(scope==='shared'){const clearAssignments=item=>{if(!item)return;delete item.assignedTo;delete item.assignedToUserId;(item.subtasks||[]).forEach(clearAssignments)};clearAssignments(savedTask)}
  syncTaskCalendarEvent(savedTask);const saveAsTemplate=!!document.getElementById('saveTaskTemplate')?.checked;const savedTemplate=saveAsTemplate?storeTaskTemplate(savedTask):null;save();taskEditorId=null;taskScheduleDate='';closeModal();render();if(savedTemplate){showTaskModal('Tarea y plantilla guardadas','<p>«'+escapeHTML(savedTemplate.title)+'» se guardó como tarea y también en Mis plantillas de tareas.'+(savedTemplate.wasScheduled?' La plantilla se guardó sin fecha de programación; tendrás que programarla nuevamente al reutilizarla.':'')+'</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div>');setModalWindowBase('confirmation')}
 }
-function syncTaskCalendarEvent(task){let ev=events.find(x=>String(x.taskId)===String(task.id));if(!task.scheduledDate||task.scope==='shared'){if(ev)events=events.filter(x=>x!==ev);task.calendarEventId=null;return;}if(ev){ev.title=task.title;ev.date=task.scheduledDate;ev.scope=task.scope;ev.type='event_task';ev.priority='high';ev.taskId=task.id;ev.color='#f28c28';}else{const id=Date.now()+Math.floor(Math.random()*1000);ev={id,seriesId:'series-'+id,title:task.title,type:'event_task',date:task.scheduledDate,time:null,allDay:true,scope:task.scope,priority:'high',color:'#f28c28',repeat:'none',weekdays:[],alerts:[],links:[{type:'task',id:task.id}],taskId:task.id,createdAt:new Date().toISOString()};events.push(ev);task.calendarEventId=id;}}
+function syncTaskCalendarEvent(task){if(window.enordenCalendarContract){window.enordenCalendarContract.syncTaskEvent(task);return;}let ev=events.find(x=>String(x.taskId)===String(task.id));if(!task.scheduledDate||task.scope==='shared'){if(ev)events=events.filter(x=>x!==ev);task.calendarEventId=null;return;}if(ev){ev.title=task.title;ev.date=task.scheduledDate;ev.scope=task.scope;ev.type='event_task';ev.priority='high';ev.taskId=task.id;ev.color='#f28c28';}else{const id=Date.now()+Math.floor(Math.random()*1000);ev={id,seriesId:'series-'+id,title:task.title,type:'event_task',date:task.scheduledDate,time:null,allDay:true,scope:task.scope,priority:'high',color:'#f28c28',repeat:'none',weekdays:[],alerts:[],links:[{type:'task',id:task.id}],taskId:task.id,createdAt:new Date().toISOString()};events.push(ev);task.calendarEventId=id;}}
 function addTask(){saveTaskEditor()}
 function eventRepeatLabel(ev){const names=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];if(ev.repeat==='yearly')return 'Anualmente';if(ev.repeat==='monthly')return 'Cada mes';if(ev.repeat==='daily')return 'Diariamente';if(ev.repeat==='weekly')return 'Semanalmente';if(ev.repeat==='custom')return 'Personalizado: '+(ev.weekdays||[]).map(i=>names[i]).join(', ');return 'No se repite'}
 function eventDetailMarkup(ev){
@@ -3716,6 +3677,7 @@ function confirmDeleteEvent(id,occurrenceDate=null){
  }
  showWindowCaution({title:'¿Quieres eliminar este evento?',message:'Esta acción no se puede deshacer.',subject:ev.title,cancelLabel:'Cancelar',confirmLabel:'Sí, eliminar',danger:true,onConfirm:()=>deleteEvent(id)});
 }
+function removeEventCountdown(id){if(window.enordenCalendar)window.enordenCalendar.deleteCountdown(id);else{eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));}}
 function deleteEvent(id,mode='all',occurrenceDate=null){
  const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
  if(mode==='one'&&ev.repeat&&ev.repeat!=='none'){
@@ -3723,11 +3685,11 @@ function deleteEvent(id,mode='all',occurrenceDate=null){
  }
  if(mode==='future'&&ev.repeat&&ev.repeat!=='none'){
   const date=occurrenceDate||selectedEventOccurrenceDate||ev.date,previous=new Date(date+'T12:00:00');previous.setDate(previous.getDate()-1);const cutoff=keyDate(previous);
-  if(cutoff<ev.date){events=events.filter(x=>String(x.id)!==String(id));eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));}
+  if(cutoff<ev.date){events=events.filter(x=>String(x.id)!==String(id));removeEventCountdown(id);}
   else ev.endDate=cutoff;
   save();closeModal();render();return;
  }
- if(ev.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(ev.taskId));if(linkedTask){linkedTask.scheduledDate=null;linkedTask.calendarEventId=null;}}events=events.filter(x=>String(x.id)!==String(id));eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));save();closeModal();render();
+ if(ev.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(ev.taskId));if(linkedTask){linkedTask.scheduledDate=null;linkedTask.calendarEventId=null;}}events=events.filter(x=>String(x.id)!==String(id));removeEventCountdown(id);save();closeModal();render();
 }
 function duplicateEvent(id){
  const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
@@ -3749,21 +3711,15 @@ function confirmDeleteEventCountdown(id){
  showWindowCaution({title:'¿Quieres eliminar esta cuenta regresiva?',message:'La cuenta regresiva se quitará de Inicio. El evento seguirá en tu calendario.',subject:ev.title,cancelLabel:'Cancelar',confirmLabel:'Sí, eliminar',danger:true,onConfirm:()=>deleteEventCountdown(id)});
 }
 function deleteEventCountdown(id){
- eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));
- localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));
+ if(window.enordenCalendar)window.enordenCalendar.deleteCountdown(id);else{eventCountdowns=eventCountdowns.filter(x=>String(x.eventId)!==String(id));localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));}
  closeModal();render();
 }
 function createEventCountdown(id){
  const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
  if(!ev.date||new Date(ev.date+'T23:59:59')<new Date()){showWindowNotice('No se puede crear la cuenta regresiva','La fecha del evento ya pasó. Edita el evento y elige una fecha futura para crear su cuenta regresiva.');return}
- if(!eventCountdowns.some(x=>String(x.eventId)===String(id)))eventCountdowns.push({eventId:ev.id,title:ev.title,date:ev.date});
- localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));closeModal();render();
+ if(window.enordenCalendar)window.enordenCalendar.createCountdown(ev);else{if(!eventCountdowns.some(x=>String(x.eventId)===String(id)))eventCountdowns.push({eventId:ev.id,title:ev.title,date:ev.date});localStorage.setItem('enorden_event_countdowns',JSON.stringify(eventCountdowns));}closeModal();render();
 }
-function renderCountdownWidgets(){
- if(!eventCountdowns.length)return '';
- const today=new Date();today.setHours(0,0,0,0);
- return '<section class="section" aria-label="Cuentas regresivas">'+eventCountdowns.map(c=>{const target=new Date(c.date+'T00:00:00'),days=Math.max(0,Math.ceil((target-today)/86400000));return '<button type="button" class="countdown-card" onclick="openEventDetails('+c.eventId+')" style="display:block;width:100%;text-align:left;cursor:pointer;color:inherit"><div class="muted" style="font-size:11px">CUENTA REGRESIVA</div><strong>'+escapeHTML(c.title)+'</strong><div class="countdown-number">'+(days===0?'¡Es hoy!':days+' '+(days===1?'día':'días'))+'</div><div class="countdown-caption">'+target.toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'})+'</div></button>'}).join('')+'</section>';
-}
+function renderCountdownWidgets(){if(window.enordenCalendar)return window.enordenCalendar.renderCountdownWidgets();if(!eventCountdowns.length)return '';const today=new Date();today.setHours(0,0,0,0);return '<section class="section" aria-label="Cuentas regresivas">'+eventCountdowns.map(c=>{const target=new Date(c.date+'T00:00:00'),days=Math.max(0,Math.ceil((target-today)/86400000));return '<button type="button" class="countdown-card" onclick="openEventDetails('+c.eventId+')" style="display:block;width:100%;text-align:left;cursor:pointer;color:inherit"><div class="muted" style="font-size:11px">CUENTA REGRESIVA</div><strong>'+escapeHTML(c.title)+'</strong><div class="countdown-number">'+(days===0?'¡Es hoy!':days+' '+(days===1?'día':'días'))+'</div><div class="countdown-caption">'+target.toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'})+'</div></button>'}).join('')+'</section>';}
 function openEditEvent(id){
  const ev=events.find(x=>String(x.id)===String(id));if(!ev)return;
  editingEventId=ev.id;
@@ -3866,12 +3822,12 @@ function closeAnalogTimePicker(apply){
  }
  backdrop.classList.remove('show');
 }
-function defaultEventEndTime(time){const parts=String(time||'09:00').split(':').map(Number),total=((parts[0]||0)*60+(parts[1]||0)+60)%1440;return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')}
+function defaultEventEndTime(time){if(window.enordenCalendar)return window.enordenCalendar.defaultEventEndTime(time);const parts=String(time||'09:00').split(':').map(Number),total=((parts[0]||0)*60+(parts[1]||0)+60)%1440;return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')}
  function updateDefaultEventEndTime(){if(eventEndTimeTouched)return;const start=document.getElementById('eventTime')?.value,end=document.getElementById('eventEndTime'),label=document.getElementById('eventEndTimeText');if(!start||!end||!label)return;const value=defaultEventEndTime(start);end.value=value;label.textContent=value}
  function toggleEventAllDay(){const v=document.getElementById('eventAllDay').checked;document.getElementById('eventTimeWrap').classList.toggle('hidden',v);updateEventPreview()}
 function toggleEventColor(){document.getElementById('eventColorWrap').classList.toggle('hidden',document.getElementById('eventPriority').value!=='high');updateEventPreview()}
 function toggleCustomDays(){document.getElementById('eventCustomDays').classList.toggle('hidden',document.getElementById('eventRepeat').value!=='custom')}
-function customEventDefaultEndDate(start,days){const base=new Date(start+'T12:00:00');if(!start||isNaN(base.getTime())||!days.length)return start;const startDay=(base.getDay()+6)%7,weekEnd=new Date(base);weekEnd.setDate(base.getDate()+(6-startDay));let last=null;for(let d=new Date(base);d<=weekEnd;d.setDate(d.getDate()+1)){if(days.includes((d.getDay()+6)%7))last=new Date(d)}if(!last){for(let d=new Date(base);d<=new Date(base.getFullYear(),base.getMonth(),base.getDate()+13);d.setDate(d.getDate()+1)){if(d>weekEnd&&days.includes((d.getDay()+6)%7)){last=new Date(d);break}}}return last?keyDate(last):start}
+function customEventDefaultEndDate(start,days){if(window.enordenCalendar)return window.enordenCalendar.customEventDefaultEndDate(start,days);const base=new Date(start+'T12:00:00');if(!start||isNaN(base.getTime())||!days.length)return start;const startDay=(base.getDay()+6)%7,weekEnd=new Date(base);weekEnd.setDate(base.getDate()+(6-startDay));let last=null;for(let d=new Date(base);d<=weekEnd;d.setDate(d.getDate()+1)){if(days.includes((d.getDay()+6)%7))last=new Date(d)}if(!last){for(let d=new Date(base);d<=new Date(base.getFullYear(),base.getMonth(),base.getDate()+13);d.setDate(d.getDate()+1)){if(d>weekEnd&&days.includes((d.getDay()+6)%7)){last=new Date(d);break}}}return last?keyDate(last):start}
 function toggleEventEndDateMode(){const repeat=document.getElementById('eventRepeat')?.value||'none',indefinite=['daily','weekly','monthly','yearly'].includes(repeat),check=document.getElementById('eventNoEndDate'),wrap=document.getElementById('eventEndDatePickerWrap');if(check){check.closest('.event-choice').classList.toggle('hidden',!indefinite);if(!indefinite)check.checked=false;else if(!eventEndDateTouched)check.checked=true}if(wrap)wrap.classList.toggle('hidden',!!check?.checked);if(!eventEndDateTouched&&!check?.checked)updateDefaultEventEndDate()}
 function updateDefaultEventEndDate(){const date=document.getElementById('eventDate')?.value,repeat=document.getElementById('eventRepeat')?.value||'none',days=[...document.querySelectorAll('input[name="eventWeekday"]:checked')].map(x=>Number(x.value)),input=document.getElementById('eventEndDate');if(!input||!date)return;if(repeat==='none')input.value=date;else if(repeat==='custom')input.value=customEventDefaultEndDate(date,days);else input.value='';updateEventEndDateButtonLabel(false)}
 function toggleEventNoEndDate(){const check=document.getElementById('eventNoEndDate');if(!check)return;eventEndDateTouched=true;document.getElementById('eventEndDatePickerWrap').classList.toggle('hidden',check.checked);if(!check.checked&&!document.getElementById('eventEndDate').value)updateDefaultEventEndDate();updateEventPreview()}
@@ -3884,7 +3840,8 @@ function updateEventPreview(){const p=document.getElementById('eventPreview');if
 function collectEventAlerts(){if(document.getElementById('eventAlertState').value!=='on')return [];const seen=new Set();return [...document.querySelectorAll('#eventAlertRows .event-alert-row')].map(r=>({amount:Number(r.querySelector('input').value)||0,unit:r.querySelector('select').value})).filter(a=>{const key=a.amount+'|'+a.unit;if(a.amount<=0||seen.has(key))return false;seen.add(key);return true})}
 function normalizedEventName(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim()}
 function similarEventName(a,b){const x=normalizedEventName(a),y=normalizedEventName(b);if(!x||!y)return false;if(x===y)return true;const ax=new Set(x.split(' ').filter(w=>w.length>2)),by=new Set(y.split(' ').filter(w=>w.length>2));if(!ax.size||!by.size)return false;const shared=[...ax].filter(w=>by.has(w)).length;return shared/Math.min(ax.size,by.size)>=0.6}
-function eventOccursOn(ev,date){const base=new Date((ev.date||'')+'T12:00:00'),target=new Date(date.getFullYear(),date.getMonth(),date.getDate());if(!ev.date||isNaN(base.getTime())||target<new Date(base.getFullYear(),base.getMonth(),base.getDate()))return false;const baseKey=keyDate(base),targetKey=keyDate(target),endKey=ev.endDate||null;if(endKey&&targetKey>endKey)return false;if((ev.excludedDates||[]).includes(targetKey))return false;const diff=Math.round((target-new Date(base.getFullYear(),base.getMonth(),base.getDate()))/86400000);if(!ev.repeat||ev.repeat==='none'){const last=endKey?new Date(endKey+'T12:00:00'):base;return target<=last}if(ev.repeat==='daily')return true;if(ev.repeat==='weekly')return diff%7===0;if(ev.repeat==='monthly'){const lastDay=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();return target.getDate()===Math.min(base.getDate(),lastDay)}if(ev.repeat==='yearly'){const lastDay=new Date(target.getFullYear(),base.getMonth()+1,0).getDate();return target.getMonth()===base.getMonth()&&target.getDate()===Math.min(base.getDate(),lastDay)}if(ev.repeat==='custom')return Array.isArray(ev.weekdays)&&ev.weekdays.includes((target.getDay()+6)%7);return diff===0}
+function eventOccursOn(ev,date){if(window.enordenCalendar)return window.enordenCalendar.eventOccursOn(ev,date);return eventOccursOnLegacy(ev,date)}
+function eventOccursOnLegacy(ev,date){const base=new Date((ev.date||'')+'T12:00:00'),target=new Date(date.getFullYear(),date.getMonth(),date.getDate());if(!ev.date||isNaN(base.getTime())||target<new Date(base.getFullYear(),base.getMonth(),base.getDate()))return false;const baseKey=keyDate(base),targetKey=keyDate(target),endKey=ev.endDate||null;if(endKey&&targetKey>endKey)return false;if((ev.excludedDates||[]).includes(targetKey))return false;const diff=Math.round((target-new Date(base.getFullYear(),base.getMonth(),base.getDate()))/86400000);if(!ev.repeat||ev.repeat==='none'){const last=endKey?new Date(endKey+'T12:00:00'):base;return target<=last}if(ev.repeat==='daily')return true;if(ev.repeat==='weekly')return diff%7===0;if(ev.repeat==='monthly'){const lastDay=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();return target.getDate()===Math.min(base.getDate(),lastDay)}if(ev.repeat==='yearly'){const lastDay=new Date(target.getFullYear(),base.getMonth()+1,0).getDate();return target.getMonth()===base.getMonth()&&target.getDate()===Math.min(base.getDate(),lastDay)}if(ev.repeat==='custom')return Array.isArray(ev.weekdays)&&ev.weekdays.includes((target.getDay()+6)%7);return diff===0}
 function addEvent(forceDuplicate=false){
  const name=document.getElementById('eventName')?.value.trim(),date=document.getElementById('eventDate')?.value;
  const old=editingEventId!==null?events.find(e=>String(e.id)===String(editingEventId)):null,type=document.getElementById('eventType')?.value;
@@ -3892,44 +3849,13 @@ function addEvent(forceDuplicate=false){
  const repeat=document.getElementById('eventRepeat').value,days=[...document.querySelectorAll('input[name="eventWeekday"]:checked')].map(x=>Number(x.value));if(repeat==='custom'&&!days.length){showWindowNotice('Falta seleccionar días','Selecciona al menos un día de la semana para la repetición personalizada.');return}
  const allDay=document.getElementById('eventAllDay').checked,scope=document.querySelector('input[name="eventScope"]:checked')?.value||'personal',priority=document.getElementById('eventPriority').value,alerts=collectEventAlerts(),links=(old?.links||eventPrefill?.links||[]).map(link=>({...link}));
  const dup=events.find(e=>String(e.id)!==String(editingEventId)&&e.date===date&&similarEventName(e.title,name));if(dup&&!forceDuplicate){showWindowCaution({title:'¿Crear un evento similar?',message:'Ya existe un evento similar en esa fecha.',subject:dup.title,cancelLabel:'Volver',confirmLabel:old?'Guardar de todas formas':'Crear de todas formas',danger:false,onConfirm:()=>addEvent(true)});return}
- const noEnd=!!document.getElementById('eventNoEndDate')?.checked,endDate=noEnd?null:(document.getElementById('eventEndDate')?.value||date);if(endDate&&endDate<date){showWindowNotice('Fecha de término inválida','La fecha de término no puede ser anterior a la fecha de inicio.');return}const startTime=allDay?null:document.getElementById('eventTime').value,endTime=allDay?null:(document.getElementById('eventEndTime').value||defaultEventEndTime(startTime));const alertEnabled=document.getElementById('eventAlertState').value==='on';const changes={title:name,type,date,endDate,time:startTime,endTime,allDay,scope,priority,color:priority==='high'?document.getElementById('eventColor').value:null,repeat,weekdays:repeat==='custom'?days:[],excludedDates:old?.excludedDates||[],alertEnabled,alerts,links};
- if(old){const previousFilmReminder=old.type==='film'?(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))):null;Object.assign(old,changes);if(old.type==='film'&&previousFilmReminder!==(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))))old.notificationSentFor='';if(old.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(old.taskId));if(linkedTask)linkedTask.scheduledDate=date;}}else{const id=Date.now();events.push({id,seriesId:'series-'+id,...changes,createdAt:new Date().toISOString()})}
+ const noEnd=!!document.getElementById('eventNoEndDate')?.checked,endDate=noEnd?null:(document.getElementById('eventEndDate')?.value||date);if(endDate&&endDate<date){showWindowNotice('Fecha de término inválida','La fecha de término no puede ser anterior a la fecha de inicio.');return}const startTime=allDay?null:document.getElementById('eventTime').value,endTime=allDay?null:(document.getElementById('eventEndTime').value||defaultEventEndTime(startTime));const alertEnabled=document.getElementById('eventAlertState').value==='on';let changes={title:name,type,date,endDate,time:startTime,endTime,allDay,scope,priority,color:priority==='high'?document.getElementById('eventColor').value:null,repeat,weekdays:repeat==='custom'?days:[],excludedDates:old?.excludedDates||[],alertEnabled,alerts,links};if(window.enordenCalendar)changes=window.enordenCalendar.normalizeEventEndDate(changes);
+ if(old){const previousFilmReminder=old.type==='film'?(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))):null;Object.assign(old,changes);window.enordenCalendar?.syncCountdown(old);if(old.type==='film'&&previousFilmReminder!==(old.date+'|'+(old.allDay?'all-day':(old.time||'20:00'))))old.notificationSentFor='';if(old.taskId!=null){const linkedTask=tasks.find(t=>String(t.id)===String(old.taskId));if(linkedTask)linkedTask.scheduledDate=date;}}else{const id=Date.now();events.push({id,seriesId:'series-'+id,...changes,createdAt:new Date().toISOString()})}
  const isNewEvent=!old;
  editingEventId=null;eventPrefill=null;save();closeModal();render();
  if(isNewEvent){showTaskModal('Evento creado con éxito','<p>«'+escapeHTML(name)+'» se agregó correctamente al calendario.</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div>');setModalWindowBase('confirmation')}
  else{showTaskModal('Evento actualizado con éxito','<p>«'+escapeHTML(name)+'» se actualizó correctamente en el calendario.</p><div class="event-detail-actions"><button type="button" class="primary-btn" onclick="closeModal()">Entendido</button></div>');setModalWindowBase('confirmation')}
 }
-function processCalendarEventAlerts(){
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),sentWindow=60000;
- let changed=false;
- events.forEach(ev=>{
-  if(!ev||ev.type==='routine'||ev.type==='event_task')return;
-  const enabled=ev.alertEnabled??!!ev.alerts?.length;
-  if(!enabled||!ev.date)return;
-  const reminders=Array.isArray(ev.alerts)&&ev.alerts.length?ev.alerts:[{amount:0,unit:'minutes'}];
-  const sent=Array.isArray(ev.alertNotificationsSent)?ev.alertNotificationsSent:[];
-  for(let offset=0;offset<=30;offset++){
-   const occurrence=new Date(today);occurrence.setDate(today.getDate()+offset);
-   const occurrenceKey=keyDate(occurrence);
-   if(ev.repeat==='none'&&occurrenceKey!==ev.date)continue;
-   if(!eventOccursOn(ev,occurrence))continue;
-   const eventStart=new Date(occurrenceKey+'T'+(ev.allDay?'00:00':(ev.time||'09:00'))+':00');
-   reminders.forEach(reminder=>{
-    const amount=Math.max(0,Number(reminder.amount)||0),unit=reminder.unit||'minutes';
-    const delta=unit==='days'?amount*86400000:unit==='hours'?amount*3600000:amount*60000;
-    const trigger=new Date(eventStart.getTime()-delta),triggerKey=trigger.toISOString(),sentKey=occurrenceKey+'|'+triggerKey;
-    if(sent.includes(sentKey)||now<trigger||now>=new Date(trigger.getTime()+sentWindow))return;
-    const exactTime=ev.allDay?'00:00':(ev.time||'09:00');
-    const whenText=amount===0?'Comienza ahora':('En '+amount+' '+(unit==='minutes'?'minuto(s)':unit==='hours'?'hora(s)':'día(s)'));
-    notifications.push({id:'calendar-event-'+ev.id+'-'+encodeURIComponent(sentKey),emoji:'📅',title:whenText+': '+ev.title,description:amount===0?'Tu evento comienza ahora'+(ev.allDay?'.':' a las '+exactTime+'.'):'Tu evento está programado para las '+exactTime+'.',module:'Calendario',when:'Ahora',createdAt:now.toISOString()});
-    notifications=notifications.slice(-50);sent.push(sentKey);changed=true;
-   });
-  }
-  ev.alertNotificationsSent=sent.slice(-200);
- });
- if(changed){localStorage.setItem('enorden_notifications',JSON.stringify(notifications));localStorage.setItem('enorden_events',JSON.stringify(events));}
-}
-processCalendarEventAlerts();setInterval(processCalendarEventAlerts,1000);
 
 function processRoutineCalendarNotifications(){
  const now=new Date(),today=keyDate(now);let changed=false;
@@ -3965,10 +3891,8 @@ function processRoutineAutoStarts(){
  });
 }
 processRoutineCalendarNotifications();processRoutineAutoStarts();setInterval(()=>{processRoutineCalendarNotifications();processRoutineAutoStarts()},30000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&current==='finanzas')startFinanceLockTimer();else if(!document.hidden){if(pruneExpiredCompletedTasks())save();processCalendarEventAlerts()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&current==='finanzas')startFinanceLockTimer();else if(!document.hidden){if(pruneExpiredCompletedTasks())save();window.enordenCalendar?.processEventAlerts()}});
 window.addEventListener('pagehide',()=>{if(current==='finanzas')startFinanceLockTimer()});
-render();
-
 /* Selector de Fecha EnOrden */
 let enordenDatePickerState=null;
 const enordenDateMonths=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -4019,7 +3943,18 @@ function saveEnordenDatePicker(){
 function updateRoutineStartDate(){const value=document.getElementById('routineStartDate')?.value||'',button=document.getElementById('routineStartDateButton');if(button)button.textContent=value?new Date(value+'T12:00:00').toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}):'Seleccionar fecha';updateRoutineRepeatWeeks();updateRoutinePreview()}
 function updateRoutineEndDate(){const value=document.getElementById('routineEndDate')?.value||'',button=document.getElementById('routineEndDateButton');if(button)button.textContent=value?new Date(value+'T12:00:00').toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}):'Seleccionar fecha';updateRoutinePreview()}
 
+window.enordenNotesDependencies = { screen, escapeHTML, showWindowNotice };
+window.enordenCalendarDependencies = {
+ getEvents:()=>events,
+ replaceEvents(next){events=next;},
+ getCountdowns:()=>eventCountdowns,
+ replaceCountdowns(next){eventCountdowns=next;},
+ getNotifications:()=>notifications,
+ replaceNotifications(next){notifications=next;},
+ persistNotifications(next){localStorage.setItem('enorden_notifications',JSON.stringify(next));},
+};
 </script>
 <div id="enordenDatePickerRoot"></div>
+<script type="module" src="/src/app/main.js"></script>
 </body>
 </html>
