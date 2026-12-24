@@ -260,5 +260,5 @@ Para cada plataforma, el orden de enlaces será: `universalUrl`, `appUrl`, `webU
 
 ### Selector de hora
 
-- La programación de un Film utilizará el selector de hora analógico personalizado y compartido de EnOrden, definido en `ENORDEN_RULES.md`.
+- La programación de un Film utilizará el **Reloj Rueda**, único selector de hora oficial y compartido de EnOrden, definido en `ENORDEN_RULES.md`.
 - No utilizar controles nativos de hora del navegador o del sistema operativo. El selector debe mantener la misma apariencia y comportamiento que el utilizado en Calendario y Rutinas.
